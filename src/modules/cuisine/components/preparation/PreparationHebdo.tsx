@@ -646,8 +646,11 @@ function SelecteurRecettesModal({ categorie, onConfirmer, onAnnuler }: {
   )
 
   const sousFiltresDisponibles = useMemo(() => {
-    if (categorie === 'gouters_petitdej') {
-      return TYPES_PREP.filter(t => ['gouter', 'petit_dejeuner', 'snack'].includes(t.key))
+    if (categorie === 'gouters') {
+      return TYPES_PREP.filter(t => ['gouter', 'snack'].includes(t.key))
+    }
+    if (categorie === 'petits_dej') {
+      return TYPES_PREP.filter(t => t.key === 'petit_dejeuner')
     }
     return []
   }, [categorie])
@@ -885,9 +888,9 @@ export function PreparationHebdo() {
           <h2 className="prep-title">Batch cooking</h2>
           <p className="prep-subtitle">Goûters, desserts, repas maison</p>
         </div>
-        {etape === 'idle' && !sessionEnCours && (
+        {etape === 'idle' && (
           <button className="prep-btn-new" onClick={() => setEtape('categorie')}>
-            + Planifier
+            + Préparer
           </button>
         )}
       </div>

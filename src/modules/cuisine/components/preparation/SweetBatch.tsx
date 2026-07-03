@@ -15,8 +15,8 @@ import { SwipeGouters } from '../gouters/SwipeGouters'
 type SweetBatchMode = 'parent' | 'enfants' | 'historique'
 
 const MODES: { key: SweetBatchMode; label: string }[] = [
-  { key: 'parent',     label: 'Ma sélection' },
-  { key: 'enfants',    label: 'Mode enfants' },
+  { key: 'parent',     label: 'Sélection' },
+  { key: 'enfants',    label: 'Match' },
   { key: 'historique', label: 'Historique' },
 ]
 

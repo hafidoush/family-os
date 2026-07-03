@@ -694,7 +694,7 @@ export interface SessionPreparation extends AuditWithDevice {
   recetteIds: string[]             // Recette.id[] sélectionnées
   statut: 'planifiee' | 'en_cours' | 'terminee'
   notes?: string
-  categorieSession?: 'gouters_petitdej' | 'desserts' | 'repas'  // tag pour l'anticipation
+  categorieSession?: 'gouters' | 'petits_dej' | 'desserts' | 'repas'  // tag pour l'anticipation
   planning?: PlanningGenere        // généré par IA après création, instantané immuable
 }
 

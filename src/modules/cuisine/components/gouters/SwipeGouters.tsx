@@ -177,7 +177,7 @@ function ResultScreen({
   onReset: () => void
 }) {
   const [saving, setSaving] = useState(false)
-  const catLabel = labelForCategorie(categorie, true).toLowerCase()
+  const catLabel = labelForCategorie(categorie).toLowerCase()
 
   const handleConfirm = async () => {
     setSaving(true)
@@ -250,9 +250,10 @@ function KidsCategoryPicker({ onChoisir }: { onChoisir: (cat: BatchCategorie) =>
               textAlign: 'left',
             }}
           >
+            <span style={{ fontSize: '1.4rem' }}>{cat.emoji}</span>
             <div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text)' }}>{cat.labelKids}</div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: 2 }}>{cat.descriptionKids}</div>
+              <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--color-text)' }}>{cat.label}</div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--color-muted)', marginTop: 2 }}>{cat.description}</div>
             </div>
           </button>
         ))}
@@ -270,7 +271,7 @@ function KidsIntro({ categorie, targetCount, onTargetChange, onStart }: {
   onStart: () => void
 }) {
   const cat = BATCH_CATEGORIES.find(c => c.key === categorie)!
-  const label = labelForCategorie(categorie, true)
+  const label = labelForCategorie(categorie)
   return (
     <div style={{
       display: 'flex', flexDirection: 'column', alignItems: 'center',
@@ -413,7 +414,7 @@ function SwipeGoutersGame({ categorie, targetCount, onSessionCreated }: {
     }
   }, [selected, skipped])
 
-  const catLabel = labelForCategorie(categorie, true).toLowerCase()
+  const catLabel = labelForCategorie(categorie).toLowerCase()
   const catEmoji = BATCH_CATEGORIES.find(c => c.key === categorie)?.emoji ?? '🍽'
 
   const handleConfirm = async () => {
