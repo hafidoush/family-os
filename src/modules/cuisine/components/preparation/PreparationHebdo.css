@@ -1467,6 +1467,32 @@
   font-style: italic;
 }
 
+.courses-envoyer-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 11px 0;
+  border-radius: 12px;
+  border: 1.5px solid rgba(75,70,96,0.2);
+  background: rgba(201,184,232,0.15);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4B4660;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.courses-envoyer-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.courses-envoyer-btn--done {
+  background: rgba(94,200,122,0.15);
+  border-color: rgba(94,200,122,0.4);
+  color: #2C7A46;
+}
+
 /* ── Avant de commencer ── */
 .prep-amont-liste {
   list-style: none;

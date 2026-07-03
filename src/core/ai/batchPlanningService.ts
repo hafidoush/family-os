@@ -17,13 +17,14 @@
  */
 
 import { db } from '../db/database'
-import { withUpdate } from '../db/helpers'
+import { newEntity, withUpdate } from '../db/helpers'
 import { appelOpenAI } from './openaiService'
 import type {
   Recette,
   EtapeStructuree,
   PlanningGenere,
   SessionPreparation,
+  CoursesItem,
   IngredientAgrege,
   EtapePreparation,
 } from '../../shared/types'
@@ -92,6 +93,33 @@ export async function structurerEtapesRecette(recette: Recette): Promise<EtapeSt
 
 // ─── 2. Agrégation des ingrédients (code, pas IA) ────────────────────────────
 
+// Normalisation : lowercase + suppression diacritiques + ligatures → base comparable
+function normaliserBase(nom: string): string {
+  return nom
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')   // supprime accents décomposés
+    .replace(/[œŒ]/g, 'oe')
+    .replace(/[æÆ]/g, 'ae')
+    .trim()
+}
+
+// Deux noms désignent-ils le même ingrédient ?
+// Règles (aucun impact sur les données sources — lecture pure) :
+//   1. Noms identiques après normalisation → fusionner
+//   2. Singulier/pluriel (± 's' ou ± 'x' final) → fusionner
+//   3. L'un est le générique de l'autre (préfixe + espace) → fusionner
+//      ex: "beurre" ⊂ "beurre doux" → oui / "beurre salé" ⊄ "beurre doux" → non
+function memeIngredient(nomA: string, nomB: string): boolean {
+  const a = normaliserBase(nomA)
+  const b = normaliserBase(nomB)
+  if (a === b) return true
+  if (a + 's' === b || b + 's' === a) return true
+  if (a + 'x' === b || b + 'x' === a) return true
+  if (b.startsWith(a + ' ') || a.startsWith(b + ' ')) return true
+  return false
+}
+
 export async function agregerIngredients(
   recetteIds: string[],
   recettesParId: Map<string, string>,
@@ -110,13 +138,11 @@ export async function agregerIngredients(
     if (p) produitNom.set(p.id, p.nom)
   }
 
-  // Clé = produitId + '|' + (unite ?? '') — deux lignes si même produit mais unités différentes
+  // Passe 1 : agrégation par produitId + unite (identique à avant)
   const map = new Map<string, IngredientAgrege>()
-
   for (const ligne of lignes) {
     const key = `${ligne.produit}|${ligne.unite ?? ''}`
     const recetteNom = recettesParId.get(ligne.recette) ?? ligne.recette
-
     if (map.has(key)) {
       const entry = map.get(key)!
       entry.quantiteTotale += ligne.quantite
@@ -135,7 +161,71 @@ export async function agregerIngredients(
     }
   }
 
-  return [...map.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+  // Passe 2 : fusion intelligente des doublons sémantiques (même unité obligatoire)
+  const entries = [...map.values()]
+  const used = new Set<number>()
+  const merged: IngredientAgrege[] = []
+
+  for (let i = 0; i < entries.length; i++) {
+    if (used.has(i)) continue
+    const base = { ...entries[i], recettesConcernees: [...entries[i].recettesConcernees] }
+
+    for (let j = i + 1; j < entries.length; j++) {
+      if (used.has(j)) continue
+      const other = entries[j]
+      if (other.unite !== base.unite) continue           // unités différentes → pas de fusion
+      if (!memeIngredient(other.nom, base.nom)) continue // noms différents → pas de fusion
+
+      base.quantiteTotale += other.quantiteTotale
+      if (other.optionnel) base.optionnel = true
+      base.recettesConcernees.push(...other.recettesConcernees)
+
+      // Garde le nom le plus court (= le plus générique)
+      if (normaliserBase(other.nom).length < normaliserBase(base.nom).length) {
+        base.nom = other.nom
+        base.produitId = other.produitId  // produitId du nom retenu
+      }
+      used.add(j)
+    }
+
+    merged.push(base)
+    used.add(i)
+  }
+
+  return merged.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+}
+
+// ─── Envoi de la liste de courses vers le module Courses ─────────────────────
+
+export async function envoyerAuxCourses(items: IngredientAgrege[]): Promise<number> {
+  let nbAjoutes = 0
+
+  for (const item of items) {
+    // Cherche un CoursesItem existant pour ce produit (non coché, non archivé)
+    const existing = await db.coursesItems
+      .where('produit').equals(item.produitId)
+      .filter(c => !c.coche && !c.archive)
+      .first()
+
+    if (existing) {
+      await db.coursesItems.update(existing.id, withUpdate<CoursesItem>({
+        quantite: (existing.quantite ?? 0) + item.quantiteTotale,
+      }))
+    } else {
+      await db.coursesItems.add(newEntity<CoursesItem>({
+        produit: item.produitId,
+        nom: item.nom,
+        quantite: item.quantiteTotale,
+        unite: item.unite,
+        coche: false,
+        source: 'recette',
+        dateAjout: new Date(),
+      }))
+      nbAjoutes++
+    }
+  }
+
+  return nbAjoutes
 }
 
 // ─── 3. Génération du planning (prompt complet 3 phases) ─────────────────────

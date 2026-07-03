@@ -17,6 +17,7 @@ import {
   cocherTachePlanning,
   cocherEtapePreparation,
   cocherIngredientCourses,
+  envoyerAuxCourses,
 } from '../../../../core/ai/batchPlanningService'
 import type {
   Recette, SessionPreparation, BlocTimeline, ConservationRecette, PlanningGenere,
@@ -315,32 +316,55 @@ function SectionListeCourses({ items, sessionId }: {
   items: IngredientAgrege[]
   sessionId: string
 }) {
+  const [envoi, setEnvoi] = useState<'idle' | 'loading' | 'done'>('idle')
+
+  const handleEnvoyerAuxCourses = async () => {
+    setEnvoi('loading')
+    try {
+      await envoyerAuxCourses(items)
+      setEnvoi('done')
+      setTimeout(() => setEnvoi('idle'), 3000)
+    } catch {
+      setEnvoi('idle')
+    }
+  }
+
   if (items.length === 0) return (
     <p className="modal-section__vide">Aucun ingrédient renseigné sur ces recettes.</p>
   )
+
   return (
-    <ul className="courses-liste">
-      {items.map(item => (
-        <li
-          key={`${item.produitId}|${item.unite ?? ''}`}
-          className={`courses-item${item.fait ? ' courses-item--fait' : ''}${item.optionnel ? ' courses-item--optionnel' : ''}`}
-        >
-          <button
-            className={`courses-item__check${item.fait ? ' courses-item__check--fait' : ''}`}
-            onClick={() => void cocherIngredientCourses(sessionId, item.produitId, item.unite, !item.fait)}
-            aria-label={item.fait ? 'Décocher' : 'Cocher'}
+    <>
+      <ul className="courses-liste">
+        {items.map(item => (
+          <li
+            key={`${item.produitId}|${item.unite ?? ''}`}
+            className={`courses-item${item.fait ? ' courses-item--fait' : ''}${item.optionnel ? ' courses-item--optionnel' : ''}`}
           >
-            {item.fait ? '✓' : ''}
-          </button>
-          <span className="courses-item__nom">{item.nom}</span>
-          <span className="courses-item__quantite">
-            {item.quantiteTotale % 1 === 0 ? item.quantiteTotale : item.quantiteTotale.toFixed(1)}
-            {item.unite ? ` ${item.unite}` : ''}
-          </span>
-          {item.optionnel && <span className="courses-item__opt">facultatif</span>}
-        </li>
-      ))}
-    </ul>
+            <button
+              className={`courses-item__check${item.fait ? ' courses-item__check--fait' : ''}`}
+              onClick={() => void cocherIngredientCourses(sessionId, item.produitId, item.unite, !item.fait)}
+              aria-label={item.fait ? 'Décocher' : 'Cocher'}
+            >
+              {item.fait ? '✓' : ''}
+            </button>
+            <span className="courses-item__nom">{item.nom}</span>
+            <span className="courses-item__quantite">
+              {item.quantiteTotale % 1 === 0 ? item.quantiteTotale : item.quantiteTotale.toFixed(1)}
+              {item.unite ? ` ${item.unite}` : ''}
+            </span>
+            {item.optionnel && <span className="courses-item__opt">facultatif</span>}
+          </li>
+        ))}
+      </ul>
+      <button
+        className={`courses-envoyer-btn${envoi === 'done' ? ' courses-envoyer-btn--done' : ''}`}
+        onClick={() => void handleEnvoyerAuxCourses()}
+        disabled={envoi === 'loading'}
+      >
+        {envoi === 'loading' ? 'Ajout en cours…' : envoi === 'done' ? 'Ajouté aux courses' : 'Envoyer aux courses'}
+      </button>
+    </>
   )
 }
 
