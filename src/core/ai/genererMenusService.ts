@@ -204,11 +204,22 @@ export async function genererMenusIA(
     )
   }
 
-  // 4. Supprimer les slots existants du menu
-  const slotsExistants = await db.menuSlots.filter(s => s.menu === menuId && !s.archive).toArray()
-  await Promise.all(slotsExistants.map(s => db.menuSlots.delete(s.id)))
+  // 4. Supprimer uniquement les slots LIBRES (sans jour assigné) — préserver les slots manuels
+  const slotsExistants = await db.menuSlots.filter(s => s.menu === menuId && !s.archive && !s.deletedAt).toArray()
+  const slotsLibres    = slotsExistants.filter(s => !s.jour)
+  const slotsAssignes  = slotsExistants.filter(s => !!s.jour)
 
-  // 5. Créer les nouveaux slots
+  await Promise.all(slotsLibres.map(s => db.menuSlots.delete(s.id)))
+
+  // Index des jour+repas déjà occupés par des slots manuels
+  type CleSlot = string // `${jour}__${repas}`
+  const occupes = new Set<CleSlot>(
+    slotsAssignes
+      .filter(s => s.jour && s.repas)
+      .map(s => `${s.jour}__${s.repas}`)
+  )
+
+  // 5. Créer les nouveaux slots pour les créneaux non encore occupés
   let slotsCreés      = 0
   let recettesMatchées = 0
 
@@ -224,6 +235,10 @@ export async function genererMenusIA(
     for (const { key, type } of repasTypes) {
       const ids = jourPlan[key]
       if (!Array.isArray(ids) || ids.length === 0) continue
+
+      // Ne pas écraser un créneau déjà assigné manuellement
+      const cle: CleSlot = `${jour}__${type}`
+      if (assignerJours && occupes.has(cle)) continue
 
       for (const recetteId of ids) {
         if (!recetteId) continue

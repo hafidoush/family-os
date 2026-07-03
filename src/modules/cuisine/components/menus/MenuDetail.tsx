@@ -115,6 +115,14 @@ export function MenuDetail({ menuId, onBack }: MenuDetailProps) {
     });
   };
 
+  const handleAssignerJour = async (slotId: string, jour: JourMenu | '') => {
+    if (!jour) {
+      await MenuService.updateSlot({ slotId, jour: null });
+    } else {
+      await MenuService.assignerSlotAuJour(slotId, jour, 'diner');
+    }
+  };
+
   return (
     <div className="menu-detail">
       {/* En-tête */}
@@ -192,7 +200,7 @@ export function MenuDetail({ menuId, onBack }: MenuDetailProps) {
             <h3 className="menu-detail__section-title">🗓 Recettes de la semaine</h3>
             <span className="menu-detail__section-count">{slotsLibres.length}</span>
           </div>
-          <p className="menu-detail__section-hint">Sans jour assigné</p>
+          <p className="menu-detail__section-hint">Attribuez un jour pour les voir dans le planning</p>
           <ul className="menu-detail__slot-list">
             {slotsLibres.map((slot) => (
               <MenuSlotItem
@@ -200,6 +208,18 @@ export function MenuDetail({ menuId, onBack }: MenuDetailProps) {
                 slot={slot}
                 onToggleRealise={() => handleToggleRealise(slot.id, slot.statut ?? 'prevue')}
                 onRemove={() => handleRemoveSlot(slot.id)}
+                jourSelect={
+                  <select
+                    className="menu-detail__jour-select"
+                    value={slot.jour ?? ''}
+                    onChange={(e) => handleAssignerJour(slot.id, e.target.value as JourMenu | '')}
+                  >
+                    <option value="">— Jour —</option>
+                    {JOURS.map((j) => (
+                      <option key={j} value={j}>{JOURS_LABELS[j]}</option>
+                    ))}
+                  </select>
+                }
               />
             ))}
           </ul>
@@ -225,6 +245,18 @@ export function MenuDetail({ menuId, onBack }: MenuDetailProps) {
                       showJour={false}
                       onToggleRealise={() => handleToggleRealise(slot.id, slot.statut ?? 'prevue')}
                       onRemove={() => handleRemoveSlot(slot.id)}
+                      jourSelect={
+                        <select
+                          className="menu-detail__jour-select"
+                          value={slot.jour ?? ''}
+                          onChange={(e) => handleAssignerJour(slot.id, e.target.value as JourMenu | '')}
+                        >
+                          <option value="">— Jour —</option>
+                          {JOURS.map((j) => (
+                            <option key={j} value={j}>{JOURS_LABELS[j]}</option>
+                          ))}
+                        </select>
+                      }
                     />
                   ))}
                 </ul>

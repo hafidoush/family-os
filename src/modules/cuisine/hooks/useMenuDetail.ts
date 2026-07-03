@@ -43,20 +43,8 @@ export function useMenuDetail(menuId: string | undefined) {
       slotsResolus.filter((s) => !!s.jour && !!s.recette).map((s) => s.recette as string)
     );
 
-    // Nettoyer les slots libres doublonnés en base (recette déjà assignée à un jour)
-    const doublons = slotsResolus.filter(
-      (s) => !s.jour && s.recette && recettesAssignees.has(s.recette)
-    );
-    if (doublons.length > 0) {
-      const now = new Date();
-      await Promise.all(
-        doublons.map((s) =>
-          db.menuSlots.update(s.id, { archive: true, deletedAt: now, updatedAt: now })
-        )
-      );
-    }
-
-    // Slots libres (sans jour assigné), doublons exclus
+    // Slots libres (sans jour assigné), doublons exclus en mémoire
+    // Les doublons persistants sont nettoyés par MenuService.assignerSlotAuJour et addSlot
     const slotsLibres = slotsResolus.filter(
       (s) => !s.jour && !(s.recette && recettesAssignees.has(s.recette))
     );

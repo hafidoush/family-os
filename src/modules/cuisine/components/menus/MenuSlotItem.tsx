@@ -4,6 +4,7 @@
  * Affiche nom, jour (optionnel), repas (optionnel), statut.
  */
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import type { JourMenu, RepasMenu } from '@shared/types';
 import './MenuSlotItem.css';
 
@@ -33,6 +34,7 @@ interface MenuSlotItemProps {
   showJour?: boolean;
   onToggleRealise: () => void;
   onRemove: () => void;
+  jourSelect?: ReactNode;
 }
 
 export function MenuSlotItem({
@@ -40,6 +42,7 @@ export function MenuSlotItem({
   showJour = true,
   onToggleRealise,
   onRemove,
+  jourSelect,
 }: MenuSlotItemProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -90,6 +93,8 @@ export function MenuSlotItem({
           />
         </div>
       )}
+
+      {jourSelect}
 
       {/* Supprimer */}
       <button
