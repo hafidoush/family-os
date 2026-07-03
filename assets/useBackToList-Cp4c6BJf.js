@@ -1,0 +1,1 @@
+import{r as n}from"./vendor-react-fwmUM2PW.js";function s(t,r){n.useEffect(()=>{if(!t)return;window.history.pushState({internalDetail:!0},"");const e=()=>r();return window.addEventListener("popstate",e),()=>window.removeEventListener("popstate",e)},[t])}export{s as u};
