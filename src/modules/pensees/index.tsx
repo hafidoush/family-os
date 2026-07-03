@@ -291,8 +291,10 @@ function PenseeCard({ pensee, onTraiter, onSupprimer, onTransformer }: {
             onClick={() => onTransformer('achat')}>
             {estAlimentaire(pensee.contenu) ? '→ Courses' : '→ Acheter'}
           </button>
-          <button className="pensee-card__chip pensee-card__chip--cal"
-            onClick={() => onTransformer('calendrier')}>→ Planifier</button>
+          <button className={`pensee-card__chip pensee-card__chip--cal${pensee.actionSuggeree === 'Prendre rendez-vous' ? ' pensee-card__chip--suggested' : ''}`}
+            onClick={() => onTransformer('calendrier')}>
+            {pensee.actionSuggeree === 'Prendre rendez-vous' ? 'Planifier ce rdv' : '→ Planifier'}
+          </button>
         </div>
       )}
     </div>
