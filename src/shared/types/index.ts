@@ -694,6 +694,7 @@ export interface SessionPreparation extends AuditWithDevice {
   recetteIds: string[]             // Recette.id[] sélectionnées
   statut: 'planifiee' | 'en_cours' | 'terminee'
   notes?: string
+  categorieSession?: 'gouters_petitdej' | 'desserts' | 'repas'  // tag pour l'anticipation
   planning?: PlanningGenere        // généré par IA après création, instantané immuable
 }
 
@@ -747,14 +748,19 @@ export interface SearchResult {
 /** Jour de la semaine numérique : 0 = dimanche, 1 = lundi … 6 = samedi (getDay()) */
 export type JourSemaineNum = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
+export interface HabitBatchCooking {
+  actif: boolean
+  intervalleJours: number   // configurable librement — défaut goûters: 14, petits-dej: 30
+}
+
 export interface Habitudes {
   // Rythme semaine
   jourCourses?: JourSemaineNum          // jour habituel pour faire les courses
-  jourBatchCooking?: JourSemaineNum     // jour de préparation batch cooking
+  jourBatchCooking?: JourSemaineNum     // jour de préparation batch cooking (legacy J-1)
   joursTeletravail?: JourSemaineNum[]   // jours de télétravail
 
   // Menus
-  frequenceRenouvellementMenus?: 'hebdomadaire' | 'bihebdomadaire'  // tous les combien replanifier
+  frequenceRenouvellementMenus?: 'hebdomadaire' | 'bihebdomadaire'
 
   // Ménage
   frequenceAspirateur?: 'quotidienne' | 'bihebdomadaire' | 'hebdomadaire' | 'bimensuelle'
@@ -765,6 +771,10 @@ export interface Habitudes {
   routineSoirActivee?: boolean
   heureReveil?: string   // "HH:mm"
   heureCoucher?: string  // "HH:mm"
+
+  // Batch cooking — anticipation par catégorie
+  batchGouters?: HabitBatchCooking
+  batchPetitsDej?: HabitBatchCooking
 }
 
 // ─── PROGRAMMES PÉDAGOGIQUES IA ───────────────────────────────────────────────

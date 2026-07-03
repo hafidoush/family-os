@@ -18,7 +18,7 @@ import { getOpenAIKey, setOpenAIKey } from '../../core/ai/openaiService';
 import { MigrationPreparationActivites } from '../enfants/components/MigrationPreparationActivites';
 import { ConfirmModal } from '../../shared/components/ui/ConfirmModal';
 import { useHabitudesEditable } from '../../shared/hooks/useHabitudes';
-import type { Membre, CategorieProduit, CategorieRecette, JourSemaineNum } from '@shared/types';
+import type { Membre, CategorieProduit, CategorieRecette, JourSemaineNum, HabitBatchCooking } from '@shared/types';
 
 import './ParametresModule.css';
 
@@ -700,14 +700,89 @@ function SectionHabitudes() {
         />
       </div>
 
+      {/* Batch cooking */}
+      <p className="param-section__subtitle" style={{ marginTop: 20 }}>Batch cooking</p>
+      <p style={{ fontSize: '0.82rem', color: '#9B8DB5', marginBottom: 12 }}>
+        L'app calcule la prochaine session depuis la dernière réalisée et vous prévient à l'avance.
+      </p>
+
+      <BatchCookingHabitField
+        label="Goûters & petits-déj'"
+        labelDetail="Rappel J-5"
+        value={habitudes.batchGouters ?? { actif: false, intervalleJours: 14 }}
+        onChange={v => handleSave({ batchGouters: v })}
+      />
+
+      <BatchCookingHabitField
+        label="Petits-déjeuners seuls"
+        labelDetail="Rappel J-7"
+        value={habitudes.batchPetitsDej ?? { actif: false, intervalleJours: 30 }}
+        onChange={v => handleSave({ batchPetitsDej: v })}
+      />
+
       {saved && (
         <p style={{
           marginTop: 12, padding: '8px 14px', borderRadius: 10,
           background: 'rgba(52,211,153,0.12)', color: '#065F46',
           fontSize: '0.83rem', fontWeight: 500,
         }}>
-          ✓ Habitudes enregistrées
+          Habitudes enregistrées
         </p>
+      )}
+    </div>
+  )
+}
+
+interface BatchCookingHabitFieldProps {
+  label: string
+  labelDetail: string
+  value: HabitBatchCooking
+  onChange: (v: HabitBatchCooking) => void
+}
+
+function BatchCookingHabitField({ label, labelDetail, value, onChange }: BatchCookingHabitFieldProps) {
+  return (
+    <div className="param-field" style={{ marginBottom: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+        <label className="param-label" style={{ margin: 0, flex: 1 }}>
+          {label}
+          <span style={{ fontSize: '0.78rem', color: '#9B8DB5', marginLeft: 6 }}>({labelDetail})</span>
+        </label>
+        <button
+          type="button"
+          onClick={() => onChange({ ...value, actif: !value.actif })}
+          style={{
+            width: 44, height: 24, borderRadius: 12, border: 'none', cursor: 'pointer',
+            background: value.actif ? '#A78BFA' : '#D1D5DB',
+            position: 'relative', transition: 'background 0.2s',
+            flexShrink: 0,
+          }}
+          aria-label={value.actif ? 'Désactiver' : 'Activer'}
+        >
+          <span style={{
+            position: 'absolute', top: 3, left: value.actif ? 23 : 3,
+            width: 18, height: 18, borderRadius: '50%', background: '#fff',
+            transition: 'left 0.2s',
+          }} />
+        </button>
+      </div>
+      {value.actif && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+          <span style={{ fontSize: '0.83rem', color: '#6B7280' }}>Tous les</span>
+          <input
+            type="number"
+            min={1}
+            max={90}
+            value={value.intervalleJours}
+            onChange={e => {
+              const n = parseInt(e.target.value, 10)
+              if (!isNaN(n) && n > 0) onChange({ ...value, intervalleJours: n })
+            }}
+            className="param-input"
+            style={{ width: 64, textAlign: 'center' }}
+          />
+          <span style={{ fontSize: '0.83rem', color: '#6B7280' }}>jours</span>
+        </div>
       )}
     </div>
   )

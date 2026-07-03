@@ -422,6 +422,7 @@ function SwipeGoutersGame({ categorie, targetCount, onSessionCreated }: {
       dateSession,
       recetteIds: selected.map(r => r.id),
       statut: 'planifiee',
+      categorieSession: categorie,
       notes: `${labelForCategorie(categorie)} de la semaine — sélectionnés par les enfants`,
     })
     await db.sessionsPreparation.add(entity)

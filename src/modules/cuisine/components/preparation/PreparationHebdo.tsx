@@ -837,7 +837,10 @@ export function PreparationHebdo() {
     setEtape('idle')
     setCategorieChoisie(null)
     const dateSession = new Date().toISOString().split('T')[0]
-    const entity = newEntity<SessionPreparation>({ dateSession, recetteIds, statut: 'planifiee' })
+    const entity = newEntity<SessionPreparation>({
+      dateSession, recetteIds, statut: 'planifiee',
+      categorieSession: categorieChoisie ?? undefined,
+    })
     await db.sessionsPreparation.add(entity)
     // Génération du planning en arrière-plan (ne bloque pas l'UI)
     void lancerGenerationPlanning(entity.id)

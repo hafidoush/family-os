@@ -15,6 +15,7 @@ import { newEntity, withUpdate } from '../../../core/db/helpers'
 import type { ParametreSync } from '../../../shared/types'
 import { useHabitudes } from '../../../shared/hooks/useHabitudes'
 import { useHabituesRetard } from '../../../shared/hooks/useHabituesRetard'
+import { useBatchCookingAnticipaion } from '../../../shared/hooks/useBatchCookingAnticipaion'
 import { isDueToday, isOverdue } from '../../menage/utils/nextDueDate'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -77,6 +78,7 @@ export function useNotifications(): {
 } {
   const habitudes  = useHabitudes()
   const retard     = useHabituesRetard()
+  const batchAnticipaion = useBatchCookingAnticipaion()
   const now        = new Date()
   const jour       = now.getDay()
   const heure      = now.getHours()
@@ -397,11 +399,42 @@ export function useNotifications(): {
       })
     }
 
+    // B1 — Anticipation batch cooking goûters (J-5)
+    const g = batchAnticipaion.gouters
+    if (g?.actif && g.joursRestants !== null && g.joursRestants >= 0 && g.joursRestants <= 5) {
+      push(76, {
+        id: `batch-gouters-j${g.joursRestants}-${todayISO}`,
+        variant: g.joursRestants <= 2 ? 'warning' : 'info',
+        emoji: '🥐',
+        message: g.joursRestants === 0
+          ? 'C\'est aujourd\'hui : batch cooking goûters & petits-déj.'
+          : `Dans ${g.joursRestants} jour${g.joursRestants > 1 ? 's' : ''} : batch cooking goûters & petits-déj.`,
+        actionLabel: 'Préparer une session',
+        actionRoute: '/cuisine',
+      })
+    }
+
+    // B2 — Anticipation batch cooking petits-déjeuners (J-7)
+    const p = batchAnticipaion.petitsDej
+    if (p?.actif && p.joursRestants !== null && p.joursRestants >= 0 && p.joursRestants <= 7
+        && !(g?.actif && g.joursRestants !== null && g.joursRestants >= 0 && g.joursRestants <= 5)) {
+      push(74, {
+        id: `batch-petitsdej-j${p.joursRestants}-${todayISO}`,
+        variant: p.joursRestants <= 2 ? 'warning' : 'info',
+        emoji: '🥐',
+        message: p.joursRestants === 0
+          ? 'C\'est aujourd\'hui : batch cooking petits-déjeuners.'
+          : `Dans ${p.joursRestants} jour${p.joursRestants > 1 ? 's' : ''} : batch cooking petits-déjeuners.`,
+        actionLabel: 'Préparer une session',
+        actionRoute: '/cuisine',
+      })
+    }
+
     return list
   }, [
     menusJoursRestants, nbCourses, nbTachesRetard, nbTachesMenageDuJour,
     activitesSemaineProchaine, menusSemanineProchaine, aRoutineMatin,
-    habitudes, retard, jour, demain, heureDecimale, estMatin,
+    habitudes, retard, batchAnticipaion, jour, demain, heureDecimale, estMatin,
     todayISO, tomorrowISO,
   ])
 
