@@ -139,7 +139,40 @@ function SaisieForm({ onClose, defaultContenu = '' }: SaisieFormProps) {
       const dateLocale = detecterDate(texte)
       const actionLocale = detecterAction(texte)
 
-      // 1. Sauvegarde immédiate avec la classification locale — l'UI se ferme de suite
+      // Si une date est détectée et que le texte indique un RDV confirmé
+      // (pas "prendre rdv" qui est une action à faire, pas un événement fixé)
+      const t = texte.toLowerCase()
+      const estRdvConfirme =
+        dateLocale !== undefined &&
+        (t.includes('rendez-vous') || t.includes('rendez_vous') || t.includes(' rdv')) &&
+        !t.startsWith('prendre rdv') && !t.includes('prendre un rdv') &&
+        !t.includes('prendre rdv') && !t.startsWith('prise de rdv')
+
+      if (estRdvConfirme) {
+        // Créer directement l'événement dans le planning
+        await db.evenements.add(newEntity<Evenement>({
+          titre: texte,
+          type: 'evenement',
+          dateDebut: new Date(dateLocale! + 'T00:00:00'),
+          journeeEntiere: true,
+          archive: false,
+          recurrence: false,
+          contexteMedical: false,
+        }))
+        // Pensée sauvegardée déjà traitée pour garder l'historique
+        await db.pensees.add(newEntity<Pensee>({
+          contenu: texte,
+          categorie: categorieLocale,
+          dateDetectee: dateLocale,
+          actionSuggeree: actionLocale,
+          statut: 'traitee',
+          archive: false,
+        }))
+        onClose()
+        return
+      }
+
+      // Cas standard : sauvegarde comme pensée active à traiter
       const pensee = newEntity<Pensee>({
         contenu: texte,
         categorie: categorieLocale,
