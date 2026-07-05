@@ -31,13 +31,8 @@ function tsMs(ts: unknown): number {
   return 0
 }
 
-// Champs exclus du push Supabase — trop volumineux pour l'egress gratuit.
-// Ces champs restent dans Dexie local uniquement (pas de sync inter-appareils pour les images).
-// avatar membre est intentionnellement synchronisé (petite taille).
-const BLOB_FIELDS: Record<string, string[]> = {
-  recettes:  ['imageData'],  // photos recettes en base64 (plusieurs Mo chacune)
-  souvenirs: ['imageData'],  // photos souvenirs
-}
+// Tous les champs sont synchronisés — photos incluses (compressées à 600px/0.65).
+const BLOB_FIELDS: Record<string, string[]> = {}
 
 // Mapping nom de table Dexie → nom de table Supabase
 const TABLE_MAP: Record<string, string> = {
