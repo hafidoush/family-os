@@ -1,5 +1,6 @@
 import { db } from '../../../core/db/database'
 import { newEntity, withUpdate, softDeleteFields } from '../../../core/db/helpers'
+import { setHooksSuppressed, pushRecord } from '../../../core/sync/syncService'
 import type { Recette, RecetteIngredient } from '../../../shared/types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -93,17 +94,24 @@ export async function updateRecette(
 
   if (ingredients !== undefined) {
     // Remplacement complet des ingrédients : soft-delete puis ré-insertion
-    const existants = await db.recettesIngredients.where('recette').equals(id).toArray()
+    const existants = await db.recettesIngredients
+      .where('recette').equals(id)
+      .filter(i => !i.deletedAt)
+      .toArray()
     const now = new Date()
-    await Promise.all(
-      existants.map((e) =>
-        db.recettesIngredients.update(e.id, {
-          archive: true,
-          deletedAt: now,
-          updatedAt: now,
-        })
-      )
-    )
+
+    // Supprimer localement ET pousser vers Supabase avant d'ajouter les nouveaux
+    // (évite que Supabase renvoie les anciens lors d'un pull entre les deux opérations)
+    setHooksSuppressed(true)
+    try {
+      for (const e of existants) {
+        const updated = { ...e, archive: true, deletedAt: now, updatedAt: now }
+        await db.recettesIngredients.put(updated)
+        await pushRecord('recettesIngredients', updated as Record<string, unknown>)
+      }
+    } finally {
+      setHooksSuppressed(false)
+    }
 
     // add() individuel pour déclencher les hooks de sync (bulkAdd les bypasse)
     for (const ing of ingredients) {
