@@ -315,6 +315,22 @@ function SectionCategories() {
 
 // ─── Section Données (export / import) ───────────────────────────────────────
 
+async function compresserBase64(b64: string, maxPx = 600, quality = 0.65): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      const ratio = Math.min(maxPx / img.width, maxPx / img.height, 1)
+      const canvas = document.createElement('canvas')
+      canvas.width  = Math.round(img.width  * ratio)
+      canvas.height = Math.round(img.height * ratio)
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
+      resolve(canvas.toDataURL('image/jpeg', quality))
+    }
+    img.onerror = () => resolve(b64) // en cas d'erreur, garder l'original
+    img.src = b64
+  })
+}
+
 function SectionDonnees() {
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -322,7 +338,42 @@ function SectionDonnees() {
   const [confirmImport, setConfirmImport] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [compressing, setCompressing] = useState(false);
+  const [compressMsg, setCompressMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  async function handleCompresserImages() {
+    setCompressing(true)
+    setCompressMsg('')
+    let count = 0
+    try {
+      // Recettes
+      const recettes = await db.recettes.filter(r => !!r.imageData && !r.deletedAt).toArray()
+      for (const r of recettes) {
+        if (!r.imageData) continue
+        const avantKo = Math.round(r.imageData.length * 0.75 / 1024)
+        const compressed = await compresserBase64(r.imageData)
+        const apresKo = Math.round(compressed.length * 0.75 / 1024)
+        if (apresKo < avantKo) {
+          await db.recettes.update(r.id, { imageData: compressed, updatedAt: new Date() })
+          count++
+        }
+      }
+      // Souvenirs
+      const souvenirs = await db.souvenirs.filter(s => !s.deletedAt && (s.photosBase64?.length ?? 0) > 0).toArray()
+      for (const s of souvenirs) {
+        if (!s.photosBase64?.length) continue
+        const compressed = await Promise.all(s.photosBase64.map(p => compresserBase64(p)))
+        await db.souvenirs.update(s.id, { photosBase64: compressed, updatedAt: new Date() })
+        count++
+      }
+      setCompressMsg(`${count} image${count > 1 ? 's' : ''} compressée${count > 1 ? 's' : ''}. Sync en cours…`)
+    } catch {
+      setCompressMsg('Erreur pendant la compression.')
+    } finally {
+      setCompressing(false)
+    }
+  }
 
   async function handleExport() {
     setExporting(true);
@@ -475,6 +526,15 @@ function SectionDonnees() {
         </button>
         <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleImport} />
         {importMsg && <p className="param-card__msg">{importMsg}</p>}
+      </div>
+
+      <div className="param-card">
+        <p className="param-card__title">Compresser les images existantes</p>
+        <p className="param-card__desc">Réduit le poids des photos de recettes et souvenirs déjà enregistrées pour économiser le quota Supabase.</p>
+        <button className="param-btn-primary" onClick={handleCompresserImages} disabled={compressing}>
+          {compressing ? 'Compression en cours…' : 'Compresser toutes les images'}
+        </button>
+        {compressMsg && <p className="param-card__msg">{compressMsg}</p>}
       </div>
 
       <div className="param-card param-card--danger">
