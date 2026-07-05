@@ -64,12 +64,20 @@ export default function SouvenirForm({ editId, onSave, onCancel }: Props) {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
     files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const b64 = ev.target?.result as string;
-        if (b64) setForm(f => ({ ...f, photosBase64: [...(f.photosBase64 ?? []), b64] }));
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxPx = 600, quality = 0.65;
+        const ratio = Math.min(maxPx / img.width, maxPx / img.height, 1);
+        const canvas = document.createElement('canvas');
+        canvas.width  = Math.round(img.width  * ratio);
+        canvas.height = Math.round(img.height * ratio);
+        canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const b64 = canvas.toDataURL('image/jpeg', quality);
+        setForm(f => ({ ...f, photosBase64: [...(f.photosBase64 ?? []), b64] }));
       };
-      reader.readAsDataURL(file);
+      img.src = url;
     });
     if (photoInputRef.current) photoInputRef.current.value = '';
   };

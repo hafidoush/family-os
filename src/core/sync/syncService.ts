@@ -31,9 +31,13 @@ function tsMs(ts: unknown): number {
   return 0
 }
 
-// Champs Blob non sérialisables en JSON — exclus du push, préservés au pull
-// avatar est désormais stocké en base64 (string) et se synchronise normalement
-const BLOB_FIELDS: Record<string, string[]> = {}
+// Champs exclus du push Supabase — trop volumineux pour l'egress gratuit.
+// Ces champs restent dans Dexie local uniquement (pas de sync inter-appareils pour les images).
+// avatar membre est intentionnellement synchronisé (petite taille).
+const BLOB_FIELDS: Record<string, string[]> = {
+  recettes:  ['imageData'],  // photos recettes en base64 (plusieurs Mo chacune)
+  souvenirs: ['imageData'],  // photos souvenirs
+}
 
 // Mapping nom de table Dexie → nom de table Supabase
 const TABLE_MAP: Record<string, string> = {

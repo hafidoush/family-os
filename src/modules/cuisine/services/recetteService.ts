@@ -25,7 +25,7 @@ export interface RecetteFormData {
 
 // ─── Utilitaire image ─────────────────────────────────────────────────────────
 
-export async function compressImageToBase64(file: File, maxPx = 900, quality = 0.78): Promise<string> {
+export async function compressImageToBase64(file: File, maxPx = 600, quality = 0.65): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     const tempUrl = URL.createObjectURL(file)
