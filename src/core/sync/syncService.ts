@@ -237,7 +237,7 @@ export async function pullAll() {
         if (!local) return r
         const preserved = Object.fromEntries(
           blobFields
-            .filter(f => local[f] instanceof Blob)
+            .filter(f => local[f] !== undefined && local[f] !== null)
             .map(f => [f, local[f]])
         )
         return { ...r, ...preserved }
