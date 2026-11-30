@@ -7,14 +7,13 @@
 import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../core/db/database';
-import { supabase } from '../../core/supabase/client';
-import { TABLE_MAP, pushRecord, setHooksSuppressed } from '../../core/sync/syncService';
+import { pushRecord, setHooksSuppressed } from '../../core/sync/syncService';
 import { backupFileName, parseBackupText, verifyBackupFile, type ParsedBackup } from '../../core/backup/backupFormat';
 import {
   appliquerFusion, creerInstantane, essaiRestauration, exportLocal, listerInstantanes,
   lireInstantane, planifierFusion, telecharger, type PlanTable,
 } from '../../core/backup/backupService';
-import { exportCloud } from '../../core/backup/cloudBackup';
+import { lancerSauvegardeCloud, useEtatSauvegardeCloud } from './sauvegardeCloud';
 import { ConfirmModal } from '../../shared/components/ui/ConfirmModal';
 
 type Mode = 'verifier' | 'restaurer';
@@ -54,6 +53,7 @@ export function SectionSauvegarde() {
   const [plan, setPlan] = useState<PlanTable[] | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const instantanes = useLiveQuery(() => listerInstantanes(), [], []);
+  const cloud = useEtatSauvegardeCloud();
 
   async function sauvegarderAppareil() {
     setOccupe('appareil');
@@ -65,21 +65,6 @@ export function SectionSauvegarde() {
       setMessage(`Sauvegarde de l'appareil téléchargée : ${Object.keys(backup.tables).length} tables, ${total(backup.tables)} éléments.`);
     } catch (err) {
       setMessage(`La sauvegarde a échoué : ${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      setOccupe(null);
-    }
-  }
-
-  async function sauvegarderCloud() {
-    setOccupe('cloud');
-    setMessage('');
-    try {
-      const { backup, resume } = await exportCloud(supabase, TABLE_MAP);
-      telecharger(backupFileName('cloud'), JSON.stringify(backup));
-      const supprimees = resume.reduce((s, r) => s + r.supprimees, 0);
-      setMessage(`Sauvegarde du cloud téléchargée : ${total(backup.tables)} éléments, dont ${supprimees} marqués supprimés.`);
-    } catch (err) {
-      setMessage(`La sauvegarde du cloud a échoué : ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setOccupe(null);
     }
@@ -151,10 +136,11 @@ export function SectionSauvegarde() {
           <button className="param-btn-primary" onClick={sauvegarderAppareil} disabled={!!occupe}>
             {occupe === 'appareil' ? 'Sauvegarde…' : 'Sauvegarder cet appareil'}
           </button>
-          <button className="param-btn-primary" onClick={sauvegarderCloud} disabled={!!occupe}>
-            {occupe === 'cloud' ? 'Sauvegarde…' : 'Sauvegarder le cloud'}
+          <button className="param-btn-primary" onClick={() => { setMessage(''); lancerSauvegardeCloud(); }} disabled={!!occupe || cloud.enCours}>
+            {cloud.enCours ? 'Sauvegarde…' : 'Sauvegarder le cloud'}
           </button>
         </div>
+        {cloud.message && <p className="param-card__msg">{cloud.message}</p>}
       </div>
 
       <div className="param-card">

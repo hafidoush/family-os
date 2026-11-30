@@ -26,6 +26,8 @@ export interface BackupFile {
   exportedAt: string
   deviceId?: string
   tables: Record<string, BackupTable>
+  /** Tables qui n'ont pas pu être lues (ex. absentes de Supabase) : signalées, pas bloquantes. */
+  avertissements?: { table: string; message: string }[]
 }
 
 /** Ancien export (Paramètres → Exporter, avant décembre 2026) : { version, exportedAt, data } */

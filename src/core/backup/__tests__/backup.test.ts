@@ -187,6 +187,9 @@ describe('sauvegarde du cloud', () => {
           select: () => q, eq: () => q, order: () => q,
           range: async (from: number, to: number) => {
             appels.push({ table, from })
+            if (table === 'sorties_personnelles') {
+              return { data: null, error: { message: "Could not find the table 'public.sorties_personnelles' in the schema cache" } }
+            }
             return { data: (lignesParTable[table] ?? []).slice(from, to + 1), error: null }
           },
         }
@@ -209,5 +212,22 @@ describe('sauvegarde du cloud', () => {
     expect(resume.find(r => r.table === 'recettesIngredients')!.supprimees).toBe(5)
     expect(backup.tables.recettesIngredients.rows[0].deletedAt).toBe(T1.toISOString())
     expect(backup.source).toBe('cloud')
+  })
+
+  it('signale une table absente de Supabase sans arrêter les autres', async () => {
+    const { client } = fauxSupabase({ menus: [{ id: 'm1', data: { id: 'm1' }, updated_at: T0.toISOString(), deleted_at: null }] })
+    const progression = vi.fn()
+    const { backup, resume } = await exportCloud(
+      client,
+      { sortiesPersonnelles: 'sorties_personnelles', menus: 'menus' },
+      progression,
+    )
+    expect(backup.tables.sortiesPersonnelles).toBeUndefined()
+    expect(backup.tables.menus.count).toBe(1)
+    expect(backup.avertissements).toEqual([
+      { table: 'sortiesPersonnelles', message: expect.stringContaining('sorties_personnelles') },
+    ])
+    expect(resume.map(r => r.table)).toEqual(['menus'])
+    expect(progression.mock.calls).toEqual([[1, 2, 'sortiesPersonnelles'], [2, 2, 'menus']])
   })
 })

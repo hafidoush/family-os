@@ -2,6 +2,9 @@
  * Sauvegarde du cloud : télécharge toutes les lignes Supabase de l'utilisatrice,
  * y compris celles marquées supprimées (deleted_at), par pages de 1 000.
  * Lecture seule : aucune écriture côté Supabase ni dans Dexie.
+ *
+ * Une table illisible (absente de Supabase, erreur réseau…) n'arrête pas la
+ * sauvegarde : elle est signalée dans `avertissements` et les autres continuent.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { SCHEMA_VERSION } from '../db/database'
@@ -22,18 +25,25 @@ export interface ResumeCloud {
   supprimees: number
 }
 
+export type ProgressionCloud = (index: number, total: number, table: string) => void
+
 export async function exportCloud(
   supabase: SupabaseClient,
   tableMap: Record<string, string>,
+  onProgression?: ProgressionCloud,
 ): Promise<{ backup: BackupFile; resume: ResumeCloud[] }> {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) throw new Error('Connecte-toi pour sauvegarder le cloud.')
 
   const tables: BackupFile['tables'] = {}
   const resume: ResumeCloud[] = []
+  const avertissements: NonNullable<BackupFile['avertissements']> = []
+  const entrees = Object.entries(tableMap)
 
-  for (const [dexieTable, supaTable] of Object.entries(tableMap)) {
+  for (const [i, [dexieTable, supaTable]] of entrees.entries()) {
+    onProgression?.(i + 1, entrees.length, dexieTable)
     const rows: CloudRow[] = []
+    let erreur: string | null = null
     for (let from = 0; ; from += PAGE) {
       const { data, error } = await supabase
         .from(supaTable)
@@ -41,9 +51,14 @@ export async function exportCloud(
         .eq('user_id', session.user.id)
         .order('id')
         .range(from, from + PAGE - 1)
-      if (error) throw new Error(`${dexieTable} : ${error.message}`)
+      if (error) { erreur = error.message; break }
       rows.push(...((data ?? []) as CloudRow[]))
       if (!data || data.length < PAGE) break
+    }
+    if (erreur) {
+      console.warn(`[sauvegarde cloud] ${dexieTable} ignorée :`, erreur)
+      avertissements.push({ table: dexieTable, message: erreur })
+      continue
     }
 
     // Une ligne supprimée garde son contenu et reçoit deletedAt : restaurable plus tard.
@@ -65,6 +80,7 @@ export async function exportCloud(
       schemaVersion: SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
       tables,
+      avertissements,
     },
     resume,
   }
