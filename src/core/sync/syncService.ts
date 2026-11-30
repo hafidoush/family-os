@@ -15,6 +15,7 @@ import { supabase } from '../supabase/client'
 import { db } from '../db/database'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { addToQueue, removeFromQueue, getQueue, setLastPullAt, setLastError, clearLastError } from './syncQueue'
+import { reviveDates } from './dates'
 
 // Guard : empêche les hooks Dexie de re-pousser vers Supabase pendant un pullAll
 // (sinon bulkDelete déclenche softDeleteRecord qui écrase le champ data avec { id })
@@ -22,6 +23,44 @@ let isPulling = false
 
 // Permet aux opérations de nettoyage local de supprimer sans déclencher softDeleteRecord
 export function setHooksSuppressed(val: boolean) { isPulling = val }
+
+// ── Écritures venues du cloud ────────────────────────────────────────────────
+// Une écriture faite dans une transaction marquée « depuis le cloud » n'est ni
+// re-datée ni renvoyée à Supabase par les hooks (sinon : écho, voire boucle
+// infinie entre deux appareils). Contrairement à isPulling, la marque ne concerne
+// que cette transaction : une modification locale faite au même moment reste envoyée.
+const MARQUE_CLOUD = '__depuisCloud'
+
+function depuisCloud(tx: unknown): boolean {
+  return !!(tx as Record<string, unknown> | undefined)?.[MARQUE_CLOUD]
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function ecrireDepuisCloud(table: any, ecriture: () => Promise<unknown>): Promise<void> {
+  await db.transaction('rw', table, async (tx) => {
+    (tx as unknown as Record<string, unknown>)[MARQUE_CLOUD] = true
+    await ecriture()
+  })
+}
+
+// ── Lecture paginée ──────────────────────────────────────────────────────────
+// Supabase renvoie au plus 1 000 lignes par requête : on lit page par page, dans
+// un ordre stable (id), jusqu'à une page incomplète.
+const PAGE = 1000
+
+type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+
+export async function lireToutesLesPages<T>(
+  requete: (from: number, to: number) => Page<T>,
+): Promise<{ data: T[]; error: { message: string } | null }> {
+  const lignes: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await requete(from, from + PAGE - 1)
+    if (error) return { data: lignes, error }
+    lignes.push(...(data ?? []))
+    if (!data || data.length < PAGE) return { data: lignes, error: null }
+  }
+}
 
 // Comparaison de timestamps robuste — gère Date, ISO string, et nombre (ms epoch)
 function tsMs(ts: unknown): number {
@@ -168,11 +207,15 @@ export async function pullAll() {
     // 1. Supprimer localement les enregistrements effacés sur Supabase
     // Guard : ne supprime jamais un enregistrement local plus récent que la suppression distante,
     // ni un enregistrement dont le push est encore en attente (pendingIds)
-    const { data: deleted } = await supabase
-      .from(supaTable)
-      .select('id, deleted_at')
-      .eq('user_id', session.user.id)
-      .not('deleted_at', 'is', null)
+    const { data: deleted, error: errDeleted } = await lireToutesLesPages<{ id: string; deleted_at: string }>((from, to) =>
+      supabase
+        .from(supaTable)
+        .select('id, deleted_at')
+        .eq('user_id', session.user.id)
+        .not('deleted_at', 'is', null)
+        .order('id')
+        .range(from, to))
+    if (errDeleted) console.warn(`[sync] pull suppressions ${dexieTable}:`, errDeleted.message)
 
     if (deleted?.length) {
       const toDelete = (deleted as { id: string; deleted_at: string }[])
@@ -187,11 +230,14 @@ export async function pullAll() {
     }
 
     // 2. Récupérer et appliquer les enregistrements vivants
-    const { data, error } = await supabase
-      .from(supaTable)
-      .select('id, data, updated_at, deleted_at')
-      .eq('user_id', session.user.id)
-      .is('deleted_at', null)
+    const { data, error } = await lireToutesLesPages<{ id: string; data: Record<string, unknown>; updated_at: string }>((from, to) =>
+      supabase
+        .from(supaTable)
+        .select('id, data, updated_at, deleted_at')
+        .eq('user_id', session.user.id)
+        .is('deleted_at', null)
+        .order('id')
+        .range(from, to))
 
     if (error) {
       console.warn(`[sync] pull ${dexieTable}:`, error.message)
@@ -222,7 +268,7 @@ export async function pullAll() {
         if (dexieTable === 'categoriesProduits') console.log(`[pull] categoriesProduits id=${row.id} nom=${(row.data as {nom?:string}).nom} remote=${row.updated_at} local=${local.updatedAt} → ${remoteWins ? 'SUPABASE GAGNE' : 'local gagne'}`)
         return remoteWins
       })
-      .map((row: { data: Record<string, unknown> }) => row.data)
+      .map((row: { data: Record<string, unknown> }) => reviveDates(dexieTable, row.data))
 
     // Préserver les champs Blob locaux (non synchronisés via Supabase)
     const blobFields = BLOB_FIELDS[dexieTable]
@@ -256,16 +302,22 @@ export async function pullAll() {
     if (missing.length > 0) {
       console.log(`[sync] repair: ${missing.length} produit(s) manquant(s), fetch depuis Supabase`)
       console.log(`[sync] repair IDs manquants:`, missing)
-      const { data: rows } = await supabase
-        .from('produits')
-        .select('id, data')
-        .in('id', missing)
-        .eq('user_id', session.user.id)
-      if (rows?.length) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await db.produits.bulkPut(rows.map((r: { data: Record<string, unknown> }) => r.data as any))
-        console.log(`[sync] repair: ${rows.length} produit(s) récupéré(s)`)
+      // Par lots de 100 : 248 identifiants d'un coup font une URL de ~10 000 caractères
+      const rows: { data: Record<string, unknown> }[] = []
+      for (let i = 0; i < missing.length; i += 100) {
+        const { data: lot, error: errLot } = await supabase
+          .from('produits')
+          .select('id, data')
+          .in('id', missing.slice(i, i + 100))
+          .eq('user_id', session.user.id)
+        if (errLot) console.warn('[sync] repair produits:', errLot.message)
+        rows.push(...((lot ?? []) as { data: Record<string, unknown> }[]))
       }
+      if (rows.length) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await db.produits.bulkPut(rows.map(r => reviveDates('produits', r.data) as any))
+      }
+      console.log(`[sync] repair: ${rows.length} produit(s) récupéré(s) sur ${missing.length}`)
     }
   } catch (e) {
     console.warn('[sync] repair produits manquants:', e)
@@ -285,12 +337,16 @@ export async function pullAll() {
       let restored = 0
       for (let i = 0; i < recetteIds.length; i += BATCH) {
         const batch = recetteIds.slice(i, i + BATCH)
-        const { data: rows } = await supabase
-          .from('recettes_ingredients')
-          .select('id, data, deleted_at')
-          .in('data->>recette', batch)
-          .eq('user_id', session.user.id)
-          .is('deleted_at', null)
+        const { data: rows, error: errIngs } = await lireToutesLesPages<{ id: string; data: Record<string, unknown> }>((from, to) =>
+          supabase
+            .from('recettes_ingredients')
+            .select('id, data, deleted_at')
+            .in('data->>recette', batch)
+            .eq('user_id', session.user.id)
+            .is('deleted_at', null)
+            .order('id')
+            .range(from, to))
+        if (errIngs) console.warn('[sync] repair ingrédients:', errIngs.message)
         if (rows?.length) {
           // N'upsert que les ingrédients absents ou soft-deletés localement
           const localIngs = await db.recettesIngredients
@@ -305,7 +361,7 @@ export async function pullAll() {
           })
           if (toWrite.length) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            await db.recettesIngredients.bulkPut(toWrite.map((r: { data: Record<string, unknown> }) => r.data as any))
+            await db.recettesIngredients.bulkPut(toWrite.map((r: { data: Record<string, unknown> }) => reviveDates('recettesIngredients', r.data) as any))
             restored += toWrite.length
           }
         }
@@ -323,6 +379,16 @@ export async function pullAll() {
   }
 }
 
+// Dexie signale comme modifiée une Date remplacée par une autre Date de même valeur :
+// ce n'est pas un vrai changement.
+function changeVraiment(mods: Record<string, unknown>, obj: Record<string, unknown>): boolean {
+  return Object.entries(mods).some(([champ, v]) => {
+    const avant = obj[champ]
+    if (v instanceof Date && avant instanceof Date) return v.getTime() !== avant.getTime()
+    return true
+  })
+}
+
 // ── Hooks Dexie : intercepte toutes les écritures ────────────────────────────
 let hooksInstalled = false
 
@@ -335,20 +401,27 @@ export function installDexieHooks() {
     const table = (db as any)[dexieTable]
     if (!table) continue
 
-    table.hook('creating', (_key: string, obj: Record<string, unknown>) => {
-      if (isPulling) return
+    table.hook('creating', (_key: string, obj: Record<string, unknown>, tx: unknown) => {
+      if (isPulling || depuisCloud(tx)) return
+      if (!obj.updatedAt) obj.updatedAt = new Date()
       pushRecord(dexieTable, obj)
     })
 
-    table.hook('updating', (mods: Record<string, unknown>, _key: string, obj: Record<string, unknown>) => {
-      if (isPulling) return
-      pushRecord(dexieTable, { ...obj, ...mods })
+    // Toute modification locale reçoit une date de modification à jour, même si
+    // l'écran qui l'a faite l'a oubliée : c'est elle qui départage l'iPhone et le Mac.
+    // Une écriture qui ne change rien n'est ni re-datée ni renvoyée.
+    table.hook('updating', (mods: Record<string, unknown>, _key: string, obj: Record<string, unknown>, tx: unknown) => {
+      if (isPulling || depuisCloud(tx)) return
+      if (!changeVraiment(mods, obj)) return
+      const date = 'updatedAt' in mods ? undefined : { updatedAt: new Date() }
+      pushRecord(dexieTable, { ...obj, ...mods, ...date })
+      return date
     })
 
     // Soft delete : on ne supprime jamais physiquement côté Supabase
     // Guard isPulling : évite d'écraser les données Supabase pendant un pullAll
-    table.hook('deleting', (key: string) => {
-      if (isPulling) return
+    table.hook('deleting', (key: string, _obj: unknown, tx: unknown) => {
+      if (isPulling || depuisCloud(tx)) return
       softDeleteRecord(dexieTable, key as string)
     })
   }
@@ -378,7 +451,7 @@ function buildRealtimeChannel() {
         if (!table) return
 
         if (payload.eventType === 'DELETE') {
-          await table.delete(payload.old.id)
+          await ecrireDepuisCloud(table, () => table.delete(payload.old.id))
           return
         }
 
@@ -402,7 +475,7 @@ function buildRealtimeChannel() {
         }
 
         if (row.deleted_at) {
-          await table.delete(row.data.id)
+          await ecrireDepuisCloud(table, () => table.delete(row.data.id))
         } else {
           // Préserver les champs Blob locaux non synchronisés
           const blobFields = BLOB_FIELDS[dexieTable]
@@ -411,7 +484,7 @@ function buildRealtimeChannel() {
               if ((local as Record<string, unknown>)[f] instanceof Blob) row.data[f] = (local as Record<string, unknown>)[f]
             })
           }
-          await table.put(row.data)
+          await ecrireDepuisCloud(table, () => table.put(reviveDates(dexieTable, row.data)))
         }
       }
     )

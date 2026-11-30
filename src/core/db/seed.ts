@@ -168,16 +168,23 @@ export async function repairCatalogueProduits(): Promise<void> {
     { id: CAT_IDS['Hygiène'],              nom: 'Hygiène',              icone: '🧼', ordre: 15 },
     { id: CAT_IDS['Entretien'],            nom: 'Entretien',            icone: '🧹', ordre: 16 },
   ]
-  console.log(`[repair] AVANT bulkPut catégories — IDs stables à écrire:`, catsStandard.map(c => `${c.id}(${c.nom})`))
-  await db.categoriesProduits.bulkPut(
-    catsStandard.map(c => ({
-      ...c,
-      typeProduit: 'consommable' as const,
-      personnalisee: false,
-      createdAt: now,
-      updatedAt: now,
-    }))
-  )
+  // Ajoute seulement les catégories absentes (ou vides) : une catégorie existante n'est
+  // jamais réécrite, pour garder les modifications et les suppressions de l'utilisatrice
+  // et ne pas renvoyer 16 catégories au cloud à chaque ouverture.
+  const existantes = await db.categoriesProduits.bulkGet(catsStandard.map(c => c.id))
+  const manquantes = catsStandard.filter((_, i) => !existantes[i]?.nom)
+  if (manquantes.length) {
+    console.log(`[repair] catégories standard ajoutées :`, manquantes.map(c => `${c.id}(${c.nom})`))
+    await db.categoriesProduits.bulkPut(
+      manquantes.map(c => ({
+        ...c,
+        typeProduit: 'consommable' as const,
+        personnalisee: false,
+        createdAt: now,
+        updatedAt: now,
+      }))
+    )
+  }
   const apres1 = await db.categoriesProduits.toArray()
   console.log(`[repair] APRÈS bulkPut catégories — toutes les catégories en DB:`, apres1.map(c => `${c.id}(${c.nom})`))
 
@@ -2404,7 +2411,11 @@ async function seedProduitsCatalog(): Promise<void> {
     }
   }
 
-  await db.produits.bulkPut(produits)
+  // Ajoute seulement les produits du catalogue absents : un produit existant (modifié,
+  // archivé ou supprimé par l'utilisatrice) n'est jamais réécrit.
+  const existants = await db.produits.bulkGet(produits.map(p => p.id))
+  const manquants = produits.filter((_, i) => !existants[i]?.nom)
+  if (manquants.length) await db.produits.bulkPut(manquants)
 }
 
 // ── Fiches pédagogiques complètes ─────────────────────────────────────────────
