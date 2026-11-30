@@ -123,9 +123,9 @@
   gap: 8px;
   margin-top: 4px;
   position: sticky;
-  bottom: 0;
+  bottom: var(--nav-pill-clearance, 0px);
   background: var(--color-bg, #FAF8F5);
-  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  padding: 10px 0;
   z-index: 2;
 }
 

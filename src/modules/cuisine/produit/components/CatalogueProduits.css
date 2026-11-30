@@ -12,6 +12,7 @@
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
+  padding-bottom: var(--nav-pill-clearance, 0px);
 }
 
 .catalogue-produits__back-bar {

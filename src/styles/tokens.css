@@ -584,6 +584,28 @@
 }
 
 
+/* ─── 10 bis. ALIAS UTILISÉS PAR LE MODULE CUISINE ────────────────────────────
+ * Ces noms étaient appelés par les écrans Cuisine (recettes, menus, courses,
+ * catalogue) sans être définis en mode clair : fonds et boutons transparents.
+ * Ils renvoient vers les teintes existantes ; le mode sombre redéfinit
+ * --color-surface plus bas, les autres suivent les tokens qu'ils référencent.
+ * ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --color-surface:        #FFFFFF;
+  --color-lavande:        var(--color-periwinkle);
+  --color-primary:        var(--color-periwinkle);
+  --color-text-primary:   var(--color-text);
+  --color-text-secondary: var(--color-text-2);
+  --color-text-tertiary:  var(--color-muted);
+  --color-rose-poudre:    var(--color-rose-100);
+  --color-bleu-ciel:      var(--color-sky-100);
+  --transition-fast:      var(--duration-fast) var(--ease-out);
+  --spacing-2:            var(--space-2);
+  --spacing-3:            var(--space-3);
+  --spacing-4:            var(--space-4);
+  --spacing-6:            var(--space-6);
+}
+
 /* ─── 11. DARK MODE ───────────────────────────────────────────────────────────
  * Override des tokens sémantiques uniquement.
  * La palette brute reste identique — seule la sémantique change.
