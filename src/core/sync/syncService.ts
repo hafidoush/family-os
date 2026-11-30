@@ -35,7 +35,7 @@ function tsMs(ts: unknown): number {
 const BLOB_FIELDS: Record<string, string[]> = {}
 
 // Mapping nom de table Dexie → nom de table Supabase
-const TABLE_MAP: Record<string, string> = {
+export const TABLE_MAP: Record<string, string> = {
   // Produits en premier : les ingrédients référencent des produits,
   // ils doivent être dans Dexie avant que les ingrédients soient tirés
   produits:                 'produits',

@@ -88,6 +88,9 @@ const S = (C: React.ComponentType) => (
  */
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth()
+  // Mode test local (npm run dev:hors-ligne) : pas de connexion, cloud injoignable.
+  // import.meta.env.DEV est faux dans le build : ce passage n'existe pas en production.
+  if (import.meta.env.DEV && import.meta.env.VITE_HORS_LIGNE === '1') return <>{children}</>
   if (loading) return null
   if (!session) return <LoginPage />
   return <>{children}</>

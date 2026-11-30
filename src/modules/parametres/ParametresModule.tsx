@@ -20,6 +20,8 @@ import { ConfirmModal } from '../../shared/components/ui/ConfirmModal';
 import { useHabitudesEditable } from '../../shared/hooks/useHabitudes';
 import type { Membre, CategorieProduit, CategorieRecette, JourSemaineNum, HabitBatchCooking } from '@shared/types';
 
+import { SectionSauvegarde } from './SectionSauvegarde';
+
 import './ParametresModule.css';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -316,127 +318,8 @@ function SectionCategories() {
 // ─── Section Données (export / import) ───────────────────────────────────────
 
 function SectionDonnees() {
-  const [exporting, setExporting] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [importMsg, setImportMsg] = useState('');
-  const [confirmImport, setConfirmImport] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  async function handleExport() {
-    setExporting(true);
-    try {
-      const data: Record<string, unknown> = {};
-      const tables = [
-        'taches', 'evenements', 'produits', 'wishlistItems', 'humeurs', 'notes',
-        'enveloppes', 'transactions', 'membres', 'enfants', 'activites',
-        'planificationsActivites', 'competences', 'competencesSuivi', 'elementsReligion',
-        'recettes', 'recettesIngredients', 'menus', 'menuSlots', 'coursesItems',
-        'pieces', 'projetsMaison', 'souvenirs', 'reunionsFamille', 'selfCareItems',
-        'sportSessions', 'tags', 'categoriesProduits', 'categoriesRecettes',
-        'categoriesActivites',
-        'pensees', 'routines', 'routineItems', 'sessionsPreparation',
-        'programmesPedagogiques', 'activitesProgramme', 'programmesAnnuels',
-        'importsRecettesIA', 'contactsPartage', 'listesPartagees',
-      ] as const;
-
-      for (const table of tables) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        data[table] = await (db as any)[table].toArray();
-      }
-
-      const snapshot = {
-        version: SCHEMA_VERSION,
-        exportedAt: new Date().toISOString(),
-        data,
-      };
-
-      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `familyos-export-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      localStorage.setItem('family_os_last_export_reminder', String(Date.now()));
-    } finally {
-      setExporting(false);
-    }
-  }
-
-  function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPendingFile(file);
-    setConfirmImport(true);
-    if (fileRef.current) fileRef.current.value = '';
-  }
-
-  async function doImport() {
-    if (!pendingFile) return;
-    setImporting(true);
-    setImportMsg('');
-    try {
-      const text = await pendingFile.text();
-      let snapshot: { version?: number; data?: Record<string, unknown[]> };
-      try {
-        snapshot = JSON.parse(text);
-      } catch {
-        setImportMsg('❌ Fichier JSON invalide ou corrompu.');
-        return;
-      }
-      if (!snapshot.data || typeof snapshot.data !== 'object') {
-        setImportMsg('❌ Format de fichier non reconnu. Utilisez un export Family OS.');
-        return;
-      }
-      if (snapshot.version && snapshot.version > SCHEMA_VERSION) {
-        setImportMsg(`❌ Ce fichier vient d'une version plus récente (v${snapshot.version}). Mettez à jour l'application.`);
-        return;
-      }
-      const { data } = snapshot;
-
-      // Identifier les tables valides avant d'ouvrir la transaction
-      const validTables = Object.entries(data)
-        .filter(([, rows]) => Array.isArray(rows))
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .map(([table]) => (db as any)[table])
-        .filter(Boolean);
-
-      if (validTables.length === 0) {
-        setImportMsg('❌ Aucune table reconnue dans ce fichier.');
-        return;
-      }
-
-      let count = 0;
-
-      // Transaction atomique : si une table échoue, tout est annulé (rollback Dexie)
-      await db.transaction('rw', validTables, async () => {
-        for (const [table, rows] of Object.entries(data)) {
-          if (!Array.isArray(rows)) continue;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const t = (db as any)[table];
-          if (!t) continue;
-          await t.bulkPut(rows);
-          count += rows.length;
-        }
-      });
-
-      setImportMsg(`Import local terminé (${count} enregistrements). Synchronisation vers le cloud…`);
-
-      // Pousser toutes les données importées vers Supabase
-      // force=true : bulkPut bypasse les hooks, on doit pousser manuellement sans attendre le délai 1h
-      await pushAllLocalData(true);
-
-      setImportMsg(`✅ ${count} enregistrements importés et synchronisés vers le cloud.`);
-    } catch (err) {
-      // La transaction Dexie rollback automatiquement en cas d'erreur
-      setImportMsg(`❌ Import annulé — erreur : ${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      setImporting(false);
-      setPendingFile(null);
-    }
-  }
 
   async function doClear() {
     const tables = [
@@ -459,39 +342,16 @@ function SectionDonnees() {
     <div className="param-section">
       <h2 className="param-section__title">Données</h2>
 
-      <div className="param-card">
-        <p className="param-card__title">Exporter</p>
-        <p className="param-card__desc">Télécharge un fichier JSON avec toutes vos données.</p>
-        <button className="param-btn-primary" onClick={handleExport} disabled={exporting}>
-          {exporting ? 'Export en cours…' : '⬇ Exporter mes données'}
-        </button>
-      </div>
+      <SectionSauvegarde />
 
-      <div className="param-card">
-        <p className="param-card__title">Importer</p>
-        <p className="param-card__desc">Restaure depuis un fichier JSON exporté précédemment.</p>
-        <button className="param-btn-primary" onClick={() => fileRef.current?.click()} disabled={importing}>
-          {importing ? 'Import en cours…' : '⬆ Importer un fichier'}
-        </button>
-        <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleImport} />
-        {importMsg && <p className="param-card__msg">{importMsg}</p>}
-      </div>
+      {importMsg && <p className="param-card__msg">{importMsg}</p>}
 
-<div className="param-card param-card--danger">
+      <div className="param-card param-card--danger">
         <p className="param-card__title">Zone de danger</p>
         <p className="param-card__desc">Efface toutes les données locales. Irréversible.</p>
         <button className="param-btn-danger" onClick={() => setConfirmClear(true)}>Effacer toutes les données</button>
       </div>
     </div>
-
-    <ConfirmModal
-      open={confirmImport}
-      title="Importer ces données ?"
-      message="Cela remplacera les données existantes dans chaque table. Cette action ne peut pas être annulée."
-      confirmLabel="Importer"
-      onConfirm={() => { setConfirmImport(false); doImport(); }}
-      onCancel={() => { setConfirmImport(false); setPendingFile(null); }}
-    />
 
     <ConfirmModal
       open={confirmClear}
