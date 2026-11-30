@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useProduits } from '../hooks/useProduits';
 import { ProduitForm } from './ProduitForm';
 import { AjoutCoursesSheet } from './AjoutCoursesSheet';
 import type { Produit } from '@shared/types/entities';
 import type { CategorieProduit } from '@shared/types/modules';
-import { IconCart } from '@shared/components/ui/Icon/Icon';
+import { IconCart, IconMagnifier } from '@shared/components/ui/Icon/Icon';
+import { normaliserNom } from '@core/produits/ProduitService';
 import { useBackToList } from '@shared/hooks/useBackToList';
 import './CatalogueProduits.css';
 
@@ -20,7 +21,20 @@ export function CatalogueProduits() {
   const [ajoutTarget, setAjoutTarget] = useState<Produit | null>(null);
   const [ajoutConfirm, setAjoutConfirm] = useState(false);
 
-  const { produits, categories, isLoading } = useProduits(activeCatId);
+  const [recherche, setRecherche] = useState('');
+
+  const { produits: tousProduits, categories, isLoading } = useProduits(activeCatId);
+
+  // Recherche sans tenir compte des majuscules ni des accents ; chaque mot tapé doit
+  // apparaître dans le nom (« parm rap » trouve « Parmesan râpé »).
+  const produits = useMemo(() => {
+    const mots = normaliserNom(recherche).split(' ').filter(Boolean);
+    if (!mots.length) return tousProduits;
+    return tousProduits.filter((p) => {
+      const nom = p.nomNormalise || normaliserNom(p.nom ?? '');
+      return mots.every((m) => nom.includes(m));
+    });
+  }, [tousProduits, recherche]);
 
   if (view.type === 'form') {
     return (
@@ -44,6 +58,28 @@ export function CatalogueProduits() {
 
   return (
     <div className="catalogue-produits">
+      {/* Recherche */}
+      <div className="catalogue-produits__search">
+        <span className="catalogue-produits__search-icon" aria-hidden="true"><IconMagnifier size={16} /></span>
+        <input
+          type="search"
+          className="catalogue-produits__search-input"
+          placeholder="Rechercher un produit…"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          aria-label="Rechercher un produit"
+        />
+        {recherche && (
+          <button
+            className="catalogue-produits__search-clear"
+            onClick={() => setRecherche('')}
+            aria-label="Effacer la recherche"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
       {/* Filtres catégories */}
       <div className="catalogue-produits__cats">
         <button
@@ -69,6 +105,7 @@ export function CatalogueProduits() {
         <p className="catalogue-produits__count">
           {produits.length} produit{produits.length !== 1 ? 's' : ''}
           {activeCatId ? ` · ${categories.find((c) => c.id === activeCatId)?.nom ?? ''}` : ''}
+          {recherche.trim() ? ` · « ${recherche.trim()} »` : ''}
         </p>
       )}
 
@@ -86,7 +123,9 @@ export function CatalogueProduits() {
         <div className="catalogue-produits__empty">
           <span className="catalogue-produits__empty-icon">🧺</span>
           <p className="catalogue-produits__empty-text">
-            {activeCatId ? 'Aucun produit dans cette catégorie' : 'Catalogue vide'}
+            {recherche.trim()
+              ? `Aucun produit ne correspond à « ${recherche.trim()} »${activeCatId ? ' dans ce rayon' : ''}`
+              : activeCatId ? 'Aucun produit dans cette catégorie' : 'Catalogue vide'}
           </p>
           <button
             className="catalogue-produits__empty-btn"
