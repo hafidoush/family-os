@@ -1,6 +1,7 @@
 import { v4 as uuid } from 'uuid'
 import { db, withAudit } from './database'
 import { softDeleteFields } from './helpers'
+import { pushRecord } from '../sync/syncService'
 import { supabase } from '../supabase/client'
 import { getNocesLabel } from '../../shared/utils/noces'
 import type {
@@ -247,13 +248,27 @@ export async function repairCatalogueProduits(): Promise<void> {
   await seedProduitsCatalog()
 
   // ── 4. Produits retirés du catalogue encore vivants → corbeille ──
+  // La remise à la corbeille est aussi envoyée au cloud explicitement : au
+  // démarrage, la synchronisation n'est pas encore active (sans session, l'envoi
+  // est mis en file d'attente et part après la connexion). Une fois par appareil,
+  // l'état « supprimé » est renvoyé même s'il l'était déjà localement, au cas où
+  // une ancienne version les aurait ressuscités dans le cloud.
+  const DEJA_ENVOYES_KEY = 'family_os_retires_catalogue_envoyes_v1'
+  let dejaEnvoyes = false
+  try { dejaEnvoyes = localStorage.getItem(DEJA_ENVOYES_KEY) === '1' } catch { /* stockage indisponible */ }
   for (const [id, garde] of Object.entries(RETIRES_DU_CATALOGUE)) {
     const p = await db.produits.get(id)
-    if (p && !p.deletedAt && (await db.produits.get(garde))) {
+    if (!p || !(await db.produits.get(garde))) continue
+    if (!p.deletedAt) {
       await db.produits.update(id, softDeleteFields())
       console.log(`[repair] ${p.nom} (doublon fusionné dans ${garde}) remis à la corbeille`)
+    } else if (dejaEnvoyes) {
+      continue
     }
+    const supprime = await db.produits.get(id)
+    if (supprime) await pushRecord('produits', supprime as unknown as Record<string, unknown>)
   }
+  try { localStorage.setItem(DEJA_ENVOYES_KEY, '1') } catch { /* ignoré */ }
 
   const apresRepair = await db.categoriesProduits.toArray()
   console.log(`[repair] FIN — catégories en DB:`, apresRepair.map(c => `${c.id}(${c.nom})`))

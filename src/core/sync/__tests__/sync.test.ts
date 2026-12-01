@@ -329,6 +329,22 @@ describe('doublons du catalogue fusionnés', () => {
     }
   })
 
+  it('la remise à la corbeille part au cloud, une seule fois par appareil', async () => {
+    localStorage.removeItem('family_os_retires_catalogue_envoyes_v1')
+    await repairCatalogueProduits()
+    // Déjà supprimés sur l'appareil mais ressuscités dans le cloud : l'état supprimé est renvoyé
+    await ecrireDepuisCloud(db.produits, () => db.produits.put({ id: 'seed-prod-tomate', nom: 'Tomate', deletedAt: new Date(T0), updatedAt: new Date(T0) } as never))
+    cloud.tables.set('produits', [ligne('seed-prod-tomate', { nom: 'Tomate' })])
+    localStorage.removeItem('family_os_retires_catalogue_envoyes_v1')
+    await repairCatalogueProduits()
+    await attendre()
+    expect(cloud.tables.get('produits')!.find(l => l.id === 'seed-prod-tomate')!.deleted_at).not.toBeNull()
+    cloud.upserts.length = 0
+    await repairCatalogueProduits()
+    await attendre()
+    expect(cloud.upserts.filter(u => u.id in RETIRES_DU_CATALOGUE)).toHaveLength(0)
+  })
+
   it('recréés vivants par une ancienne version, ils sont remis à la corbeille', async () => {
     await repairCatalogueProduits()
     await db.produits.put({ id: 'seed-prod-carotte', nom: 'Carotte', type: 'consommable', categorie: 'cat-prod-legumes', archive: false, deviceId: 'seed' } as never)
