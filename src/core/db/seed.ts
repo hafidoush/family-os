@@ -1,5 +1,6 @@
 import { v4 as uuid } from 'uuid'
 import { db, withAudit } from './database'
+import { softDeleteFields } from './helpers'
 import { supabase } from '../supabase/client'
 import { getNocesLabel } from '../../shared/utils/noces'
 import type {
@@ -16,6 +17,27 @@ function norm(s: string): string {
 // → force tous les appareils existants à recevoir les nouveaux produits
 const CATALOG_VERSION = '8'
 const CATALOG_VERSION_KEY = 'family_os_catalog_version'
+
+// Produits du catalogue fusionnés le 01/12/2026 dans un autre produit du catalogue
+// (doublons singulier/pluriel listés deux fois ci-dessous) → produit gardé.
+// Ils ne sont plus jamais recréés ; s'ils réapparaissent vivants sur un appareil
+// (ex. recréés par une ancienne version), ils sont remis à la corbeille.
+export const RETIRES_DU_CATALOGUE: Record<string, string> = {
+  'seed-prod-aubergines': 'seed-prod-aubergine',
+  'seed-prod-banane': 'seed-prod-bananes',
+  'seed-prod-carotte': 'seed-prod-carottes',
+  'seed-prod-cornichons': 'seed-prod-cornichon',
+  'seed-prod-courgette': 'seed-prod-courgettes',
+  'seed-prod-echalote': 'seed-prod-echalotes',
+  'seed-prod-fraise': 'seed-prod-fraises',
+  'seed-prod-kiwis': 'seed-prod-kiwi',
+  'seed-prod-navets': 'seed-prod-navet',
+  'seed-prod-oranges': 'seed-prod-orange',
+  'seed-prod-poireaux': 'seed-prod-poireau',
+  'seed-prod-poires': 'seed-prod-poire',
+  'seed-prod-pommes': 'seed-prod-pomme',
+  'seed-prod-tomate': 'seed-prod-tomates',
+}
 
 // ID stable déterministe pour les activités seedées — identique sur tous les appareils
 function stableActivityId(nom: string): string {
@@ -223,6 +245,15 @@ export async function repairCatalogueProduits(): Promise<void> {
 
   // ── 3. Ajoute les produits seed manquants ──
   await seedProduitsCatalog()
+
+  // ── 4. Produits retirés du catalogue encore vivants → corbeille ──
+  for (const [id, garde] of Object.entries(RETIRES_DU_CATALOGUE)) {
+    const p = await db.produits.get(id)
+    if (p && !p.deletedAt && (await db.produits.get(garde))) {
+      await db.produits.update(id, softDeleteFields())
+      console.log(`[repair] ${p.nom} (doublon fusionné dans ${garde}) remis à la corbeille`)
+    }
+  }
 
   const apresRepair = await db.categoriesProduits.toArray()
   console.log(`[repair] FIN — catégories en DB:`, apresRepair.map(c => `${c.id}(${c.nom})`))
@@ -2414,7 +2445,7 @@ async function seedProduitsCatalog(): Promise<void> {
   // Ajoute seulement les produits du catalogue absents : un produit existant (modifié,
   // archivé ou supprimé par l'utilisatrice) n'est jamais réécrit.
   const existants = await db.produits.bulkGet(produits.map(p => p.id))
-  const manquants = produits.filter((_, i) => !existants[i]?.nom)
+  const manquants = produits.filter((p, i) => !existants[i]?.nom && !(p.id in RETIRES_DU_CATALOGUE))
   if (manquants.length) await db.produits.bulkPut(manquants)
 }
 

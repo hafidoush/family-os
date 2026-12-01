@@ -14,7 +14,7 @@ import type {
 } from '@shared/types'
 
 // ─── Version du schéma — incrémenter à chaque migration ──────────────────────
-export const SCHEMA_VERSION = 14
+export const SCHEMA_VERSION = 15
 
 // ─── Définition de la base ────────────────────────────────────────────────────
 class FamilyOSDatabase extends Dexie {
@@ -598,6 +598,24 @@ class FamilyOSDatabase extends Dexie {
           await tx.table('taches').update(t.id, patch)
         }
       }
+    })
+
+    // ─── Version 15 — aucune modification de structure ──────────────────────
+    // Sert à écarter les anciennes versions de l'app encore ouvertes : à
+    // l'ouverture en version 15, le navigateur prévient toutes les autres
+    // connexions (« versionchange ») ; une ancienne version perd alors l'accès
+    // à la base et ne peut plus rien effacer (le 01/12/2026, une ancienne
+    // version a effacé physiquement des produits supprimés par la fusion).
+    this.version(15).stores({})
+
+    // Quand une version plus récente de l'app ouvre la base, cette page-ci se
+    // ferme proprement et se recharge pour passer elle aussi à la nouvelle version.
+    this.on('versionchange', () => {
+      this.close()
+      if (typeof window !== 'undefined' && typeof window.location?.reload === 'function' && !import.meta.env?.VITEST) {
+        window.location.reload()
+      }
+      return false
     })
 
     // ─── Version 11 — migration avatars Blob → base64 string ────────────────

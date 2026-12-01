@@ -61,7 +61,7 @@ import { db } from '../../db/database'
 import { ecrireDepuisCloud, envoyerElementsManquants, installDexieHooks, lireToutesLesPages, pullAll } from '../syncService'
 import { listerCorbeille, purgerCorbeille, restaurer, supprimer } from '../../db/corbeille'
 import { addToQueue, getQueue } from '../syncQueue'
-import { repairCatalogueProduits } from '../../db/seed'
+import { RETIRES_DU_CATALOGUE, repairCatalogueProduits } from '../../db/seed'
 
 const T0 = '2026-11-01T10:00:00.000Z'
 const attendre = () => new Promise(r => setTimeout(r, 30))
@@ -319,3 +319,37 @@ describe('file d\'attente', () => {
     expect(file.map(q => q.id).sort()).toEqual(Array.from({ length: 20 }, (_, i) => `t${i}`).sort())
   })
 })
+
+describe('doublons du catalogue fusionnés', () => {
+  it('ne sont jamais recréés par le catalogue', async () => {
+    await repairCatalogueProduits()
+    for (const [retire, garde] of Object.entries(RETIRES_DU_CATALOGUE)) {
+      expect(await db.produits.get(retire)).toBeUndefined()
+      expect(await db.produits.get(garde)).toBeDefined()
+    }
+  })
+
+  it('recréés vivants par une ancienne version, ils sont remis à la corbeille', async () => {
+    await repairCatalogueProduits()
+    await db.produits.put({ id: 'seed-prod-carotte', nom: 'Carotte', type: 'consommable', categorie: 'cat-prod-legumes', archive: false, deviceId: 'seed' } as never)
+    await repairCatalogueProduits()
+    expect((await db.produits.get('seed-prod-carotte'))!.deletedAt).toBeInstanceOf(Date)
+    expect((await db.produits.get('seed-prod-carottes'))!.deletedAt).toBeUndefined()
+  })
+})
+
+describe('version de la base', () => {
+  it('une instance ouverte se ferme quand une version plus récente ouvre la base', async () => {
+    expect(db.isOpen()).toBe(true)
+    const versionActuelle = db.verno * 10
+    const plusRecente = await new Promise<IDBDatabase>((ok, ko) => {
+      const req = indexedDB.open('FamilyOS', versionActuelle + 10)
+      req.onsuccess = () => ok(req.result)
+      req.onerror = () => ko(req.error)
+      req.onblocked = () => ko(new Error('bloquée : l\'ancienne instance ne s\'est pas fermée'))
+    })
+    expect(db.isOpen()).toBe(false)
+    plusRecente.close()
+  })
+})
+
