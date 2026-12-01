@@ -63,6 +63,7 @@ import { listerCorbeille, purgerCorbeille, restaurer, supprimer } from '../../db
 import { addToQueue, getQueue, setLastPullAt } from '../syncQueue'
 import { RETIRES_DU_CATALOGUE, migrerCategoriesActivitesVersIdsStables, repairCatalogueProduits, seedAnniversaires, seedDatabase } from '../../db/seed'
 import { nettoyerDoublons } from '../../db/nettoyage'
+import { differences, reappliquerVersionRefusee, tableLocale, type Conflit } from '../conflits'
 import { trouverOuCreerProduit } from '../../produits/ProduitService'
 import { CoursesService } from '../../../modules/cuisine/services/CoursesService'
 import '../../automation/rules'
@@ -524,6 +525,31 @@ describe('étape 6 : nettoyage des doublons', () => {
     expect((await db.categoriesActivites.get('aleatoire-1'))!.deletedAt).toBeInstanceOf(Date)
     await migrerCategoriesActivitesVersIdsStables()
     expect(await db.categoriesActivites.filter(c => !c.deletedAt).count()).toBe(1)
+  })
+})
+
+describe('étape 4 : journal des conflits', () => {
+  const conflit: Conflit = {
+    id: 1, table_name: 'taches', record_id: 't1',
+    date_refusee: '2026-12-01T09:00:00Z', date_gardee: '2026-12-01T11:00:00Z',
+    donnees_refusees: { id: 't1', titre: 'Acheter le cadeau', statut: 'fait', updatedAt: '2026-12-01T09:00:00.000Z' },
+    donnees_gardees: { id: 't1', titre: 'Acheter le cadeau', statut: 'a_faire', updatedAt: '2026-12-01T11:00:00.000Z' },
+    appareil: 'iphone', cree_le: '2026-12-01T11:05:00Z',
+  }
+
+  it('retrouve la table locale et les champs qui diffèrent', () => {
+    expect(tableLocale('recettes_ingredients')).toBe('recettesIngredients')
+    expect(differences(conflit)).toEqual([{ champ: 'statut', refuse: 'fait', garde: 'a_faire' }])
+  })
+
+  it('réappliquer la version refusée la réécrit avec une date plus récente et l\'envoie', async () => {
+    await ecrireDepuisCloud(db.taches, () => db.taches.put({ ...conflit.donnees_gardees, updatedAt: new Date('2026-12-01T11:00:00Z') } as never))
+    await reappliquerVersionRefusee(conflit)
+    await attendre()
+    const t = (await db.taches.get('t1'))!
+    expect(t.statut).toBe('fait')
+    expect(new Date(t.updatedAt).getTime()).toBeGreaterThan(new Date('2026-12-01T11:00:00Z').getTime())
+    expect(cloud.upserts).toContainEqual({ table: 'taches', id: 't1' })
   })
 })
 

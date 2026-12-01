@@ -24,6 +24,7 @@ import { SectionSauvegarde } from './SectionSauvegarde';
 import { SectionCorbeille } from './SectionCorbeille';
 import { SectionFusionProduits } from './SectionFusionProduits';
 import { SectionNettoyage } from './SectionNettoyage';
+import { SectionConflits } from './SectionConflits';
 
 import './ParametresModule.css';
 
@@ -1061,6 +1062,8 @@ function SectionSync() {
           {repairMsg}
         </p>
       )}
+
+      <SectionConflits />
 
       {/* Explication */}
       <div className="sync-info-box">
