@@ -60,6 +60,7 @@ vi.mock('../../supabase/client', () => ({ supabase: cloud.client }))
 import { db } from '../../db/database'
 import { ecrireDepuisCloud, envoyerElementsManquants, installDexieHooks, lireToutesLesPages, pullAll } from '../syncService'
 import { listerCorbeille, purgerCorbeille, restaurer, supprimer } from '../../db/corbeille'
+import { addToQueue, getQueue } from '../syncQueue'
 import { repairCatalogueProduits } from '../../db/seed'
 
 const T0 = '2026-11-01T10:00:00.000Z'
@@ -308,5 +309,13 @@ describe('envoi des éléments jamais arrivés dans le cloud', () => {
 
     expect(await envoyerElementsManquants()).toBe(1)
     expect(cloud.upserts).toEqual([{ table: 'programmes_pedagogiques', id: 'aventuriers' }])
+  })
+})
+
+describe('file d\'attente', () => {
+  it('20 éléments mis en attente en même temps : aucun perdu, aucune erreur', async () => {
+    await Promise.all(Array.from({ length: 20 }, (_, i) => addToQueue('taches', `t${i}`, 'hors ligne')))
+    const file = await getQueue()
+    expect(file.map(q => q.id).sort()).toEqual(Array.from({ length: 20 }, (_, i) => `t${i}`).sort())
   })
 })

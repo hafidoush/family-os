@@ -46,12 +46,30 @@ async function writeQueue(queue: QueueItem[]): Promise<void> {
   }
 }
 
+// ── Exécution en série ───────────────────────────────────────────────────────
+// Chaque opération lit la file, la modifie, puis la réécrit. Si deux envois
+// échouent en même temps, leurs opérations se chevauchaient : l'une écrasait
+// l'autre (élément perdu de la file) ou les deux créaient la même ligne
+// (ConstraintError sur l'index unique « cle »). Toutes les écritures publiques
+// passent donc l'une après l'autre.
+let chaine: Promise<unknown> = Promise.resolve()
+
+function enSerie<T>(operation: () => Promise<T>): Promise<T> {
+  const resultat = chaine.then(operation, operation)
+  chaine = resultat.catch(() => undefined)
+  return resultat
+}
+
 // ── API publique ──────────────────────────────────────────────────────────────
 
 const MAX_RETRIES = 5
 const DEAD_LETTER_KEY = 'sync.deadLetterQueue'
 
-export async function addToQueue(table: string, id: string, error?: string): Promise<void> {
+export function addToQueue(table: string, id: string, error?: string): Promise<void> {
+  return enSerie(() => addToQueueInterne(table, id, error))
+}
+
+async function addToQueueInterne(table: string, id: string, error?: string): Promise<void> {
   const queue = await readQueue()
   const existing = queue.find(q => q.table === table && q.id === id)
   if (existing) {
@@ -103,7 +121,11 @@ export async function getDeadLetterItems(): Promise<QueueItem[]> {
 }
 
 // Remet tous les éléments de la dead letter queue dans la file normale pour réessai
-export async function retryDeadLetter(): Promise<void> {
+export function retryDeadLetter(): Promise<void> {
+  return enSerie(() => retryDeadLetterInterne())
+}
+
+async function retryDeadLetterInterne(): Promise<void> {
   try {
     const items = await getDeadLetterItems()
     if (!items.length) return
@@ -127,7 +149,11 @@ export async function retryDeadLetter(): Promise<void> {
   } catch { /* silencieux */ }
 }
 
-export async function removeFromQueue(table: string, id: string): Promise<void> {
+export function removeFromQueue(table: string, id: string): Promise<void> {
+  return enSerie(() => removeFromQueueInterne(table, id))
+}
+
+async function removeFromQueueInterne(table: string, id: string): Promise<void> {
   const queue = await readQueue()
   const filtered = queue.filter(q => !(q.table === table && q.id === id))
   if (filtered.length !== queue.length) {
@@ -146,7 +172,11 @@ export async function getQueue(): Promise<QueueItem[]> {
 
 // ── Dernière sync réussie ─────────────────────────────────────────────────────
 
-export async function setLastPullAt(): Promise<void> {
+export function setLastPullAt(): Promise<void> {
+  return enSerie(() => setLastPullAtInterne())
+}
+
+async function setLastPullAtInterne(): Promise<void> {
   const now = new Date()
   const existing = await db.parametresSync.where('cle').equals(LAST_PULL_KEY).first()
   if (existing) {
@@ -174,7 +204,11 @@ export async function getLastPullAt(): Promise<Date | null> {
 
 // ── Dernière erreur ───────────────────────────────────────────────────────────
 
-export async function setLastError(msg: string): Promise<void> {
+export function setLastError(msg: string): Promise<void> {
+  return enSerie(() => setLastErrorInterne(msg))
+}
+
+async function setLastErrorInterne(msg: string): Promise<void> {
   const now = new Date()
   const existing = await db.parametresSync.where('cle').equals(LAST_ERROR_KEY).first()
   const valeur = JSON.stringify({ msg, at: now.toISOString() })
@@ -185,7 +219,11 @@ export async function setLastError(msg: string): Promise<void> {
   }
 }
 
-export async function clearLastError(): Promise<void> {
+export function clearLastError(): Promise<void> {
+  return enSerie(() => clearLastErrorInterne())
+}
+
+async function clearLastErrorInterne(): Promise<void> {
   const existing = await db.parametresSync.where('cle').equals(LAST_ERROR_KEY).first()
   if (existing) await db.parametresSync.delete(existing.id)
 }

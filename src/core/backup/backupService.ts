@@ -159,7 +159,8 @@ export async function appliquerFusion(plan: PlanTable[], options: OptionsFusion 
     n += rows.length
     if (!options.envoyer) continue
     for (let i = 0; i < rows.length; i += 10) {
-      await Promise.all(rows.slice(i, i + 10).map(r => options.envoyer!(p.table, r)))
+      // Une erreur d'envoi n'annule pas la restauration : la synchronisation réessaiera
+      await Promise.all(rows.slice(i, i + 10).map(r => options.envoyer!(p.table, r).catch(() => undefined)))
     }
   }
   return n
