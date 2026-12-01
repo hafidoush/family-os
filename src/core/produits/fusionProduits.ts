@@ -15,6 +15,7 @@
 import type Dexie from 'dexie'
 import { db } from '../db/database'
 import { softDeleteFields } from '../db/helpers'
+import { memeNom, normaliserPourFusion } from './nomsProduits'
 
 export const PLAN_FORMAT = 'family-os-plan-fusion-produits'
 
@@ -51,17 +52,8 @@ export function lirePlan(texte: string): PlanFusion {
   return plan
 }
 
-/** Même normalisation que le calcul du plan : casse, accents, œ, apostrophes, tirets, ponctuation. */
-export function normaliserPourFusion(nom: string): string {
-  return nom.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[’']/g, ' ')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[-–—()®,]/g, ' ').replace(/\s+/g, ' ').trim()
-}
-
-function memeNom(a: string, b: string): boolean {
-  const x = normaliserPourFusion(a), y = normaliserPourFusion(b)
-  return x === y || x === y + 's' || x === y + 'x' || y === x + 's' || y === x + 'x'
-}
+// Normalisation commune (voir nomsProduits.ts), réexportée pour les tests existants
+export { normaliserPourFusion }
 
 type Ligne = Record<string, unknown>
 

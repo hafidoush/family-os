@@ -6,6 +6,7 @@
 import { automationEngine } from './engine'
 import { db, withAudit } from '@core/db/database'
 import { withUpdate } from '@core/db/helpers'
+import { trouverOuCreerProduit } from '@core/produits/ProduitService'
 import { getDeviceId } from '@core/sync/device'
 import { v4 as uuid } from 'uuid'
 import { useNotificationsStore } from '@shared/stores/notificationsStore'
@@ -91,25 +92,20 @@ automationEngine.register({
   id: 'A-02',
   name: 'Création automatique d\'une fiche produit depuis la liste de courses',
   trigger: 'courses_item.added_manual',
+  // Article ajouté sans produit du catalogue : on retrouve (ou crée) le produit
+  // par son nom et on le relie à l'article. Avant, le produit était créé avec
+  // l'identifiant vide de l'article ('') : un seul possible, et jamais relié.
   condition: async (event) => {
-    const { nom } = event.payload as CoursesItemAddedPayload
-    const existing = await db.produits.where('nom').equalsIgnoreCase(nom).first()
-    return !existing
+    const { nom, coursesItem } = event.payload as CoursesItemAddedPayload
+    return !coursesItem.produit && !!nom.trim()
   },
   action: async (event) => {
     const { nom, coursesItem } = event.payload as CoursesItemAddedPayload
-    const deviceId = await getDeviceId()
-
-    const produit: Produit = {
-      id: coursesItem.produit,
-      nom,
-      type: 'consommable',
-      categorie: '', // à compléter par l'utilisateur
-      archive: false,
-      ...withAudit({}),
-      deviceId,
-    }
-    await db.produits.add(produit)
+    const produit = await trouverOuCreerProduit(nom, { categorie: coursesItem.categorieProduitId })
+    await db.coursesItems.update(coursesItem.id, {
+      produit: produit.id,
+      ...(coursesItem.categorieProduitId || !produit.categorie ? {} : { categorieProduitId: produit.categorie }),
+    })
   },
   enabled: true,
 })

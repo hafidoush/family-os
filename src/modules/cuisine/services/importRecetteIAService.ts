@@ -10,9 +10,9 @@
 
 import { db } from '../../../core/db/database'
 import { newEntity, withUpdate, softDeleteFields } from '../../../core/db/helpers'
-import { normaliserNom } from '../../../core/produits/ProduitService'
+import { trouverOuCreerProduit } from '../../../core/produits/ProduitService'
 import type { Produit } from '../../../shared/types'
-import { createRecette } from './recetteService'
+import { createRecette, type IngredientFormData } from './recetteService'
 import { emit } from '../../../core/automation/engine'
 import {
   extraireRecetteDepuisTexte,
@@ -112,41 +112,19 @@ export async function validerEtSauvegarder(
   const entry = await db.importsRecettesIA.get(importId)
   if (!entry) throw new Error(`Import ${importId} introuvable`)
 
-  // Construire les ingrédients — auto-créer les produits manquants (⚠️ sans produitId)
-  const tousProduits = await db.produits.filter(p => !p.archive && !p.deletedAt).toArray()
-  const ingredientsLies = await Promise.all(
-    data.ingredients
-      .filter(i => i.nomLibre.trim())
-      .map(async i => {
-        let produitId = i.produitId
-        if (!produitId) {
-          const nomNorm = normaliserNom(i.nomLibre.trim())
-          const existant = tousProduits.find(p =>
-            (p.nomNormalise ?? normaliserNom(p.nom)) === nomNorm
-          )
-          if (existant) {
-            produitId = existant.id
-          } else {
-            const nouveau = newEntity<Produit>({
-              nom: i.nomLibre.trim(),
-              nomNormalise: nomNorm,
-              type: 'consommable',
-              categorie: '',
-              archive: false,
-            })
-            await db.produits.add(nouveau)
-            produitId = nouveau.id
-          }
-        }
-        return {
-          produit:   produitId,
-          quantite:  i.quantite ?? 1,
-          unite:     i.unite,
-          optionnel: i.optionnel,
-          groupe:    i.groupe,
-        }
-      })
-  )
+  // Construire les ingrédients — produits manquants créés par trouverOuCreerProduit,
+  // un par un (deux ingrédients du même nom ne doivent pas créer deux produits).
+  const ingredientsLies: IngredientFormData[] = []
+  for (const i of data.ingredients.filter(x => x.nomLibre.trim())) {
+    const produitId = i.produitId ?? (await trouverOuCreerProduit(i.nomLibre)).id
+    ingredientsLies.push({
+      produit:   produitId,
+      quantite:  i.quantite ?? 1,
+      unite:     i.unite,
+      optionnel: i.optionnel ?? false,
+      groupe:    i.groupe,
+    })
+  }
 
   const recetteId = await createRecette(
     {

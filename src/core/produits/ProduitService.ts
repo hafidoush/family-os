@@ -11,6 +11,7 @@ import { db } from '../db/database';
 import { newEntity, withUpdate } from '../db/helpers';
 import type { Produit } from '@shared/types/entities';
 import type { CoursesItem } from '@shared/types/modules';
+import { idProduitPourNom, memeNom, normaliserPourFusion } from './nomsProduits';
 
 // ─── Normalisation ─────────────────────────────────────────────────────────────
 
@@ -29,6 +30,54 @@ export function normaliserNom(nom: string): string {
 }
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
+
+// ─── Création unique ───────────────────────────────────────────────────────────
+
+/**
+ * LA façon de créer un produit à partir d'un nom, pour toute l'app (recette,
+ * import IA, réparation d'ingrédient, liste de courses, catalogue).
+ * - Réutilise un produit vivant de même nom (casse, accents, pluriel ignorés),
+ *   en préférant le nom exact.
+ * - Sinon, l'identifiant est tiré du nom : deux appareils qui créent le même
+ *   produit hors ligne obtiennent le même identifiant, pas deux doublons. Si ce
+ *   produit avait été supprimé, il est restauré au lieu d'être recréé.
+ */
+export async function trouverOuCreerProduit(
+  nom: string,
+  extra: Partial<Pick<Produit, 'categorie' | 'unite' | 'marque'>> = {},
+): Promise<Produit> {
+  const nomPropre = nom.trim();
+  const cible = normaliserPourFusion(nomPropre);
+  const vivants = await db.produits
+    .filter((p) => !p.deletedAt && !!p.nom && memeNom(p.nom, nomPropre))
+    .toArray();
+  const existant = vivants.find((p) => normaliserPourFusion(p.nom) === cible) ?? vivants[0];
+  if (existant) return existant;
+
+  const id = idProduitPourNom(nomPropre);
+  const ancien = await db.produits.get(id);
+  if (ancien) {
+    await db.produits.update(id, { ...withUpdate<Produit>({ nom: nomPropre }), deletedAt: undefined, archive: false });
+    return (await db.produits.get(id))!;
+  }
+  const categorie = extra.categorie ?? '';
+  const produit = {
+    ...newEntity<Produit>({
+      nom: nomPropre,
+      nomNormalise: normaliserNom(nomPropre),
+      type: 'consommable',
+      categorie,
+      categorieIds: categorie ? [categorie] : [],
+      unite: extra.unite,
+      marque: extra.marque,
+      frequenceAchat: 0,
+      archive: false,
+    }),
+    id,
+  };
+  await db.produits.add(produit);
+  return produit;
+}
 
 export interface ProduitInput {
   nom: string;
@@ -85,17 +134,9 @@ export const ProduitService = {
    * nomNormalise est calculé automatiquement — ne jamais le passer en entrée.
    */
   async add(input: ProduitInput): Promise<string> {
-    const produit = newEntity<Produit>({
-      nom: input.nom.trim(),
-      nomNormalise: normaliserNom(input.nom),
-      type: input.type ?? 'consommable',
-      categorie: input.categorieId,
-      unite: input.unite,
-      marque: input.marque,
-      frequenceAchat: 0,
-      archive: false,
+    const produit = await trouverOuCreerProduit(input.nom, {
+      categorie: input.categorieId, unite: input.unite, marque: input.marque,
     });
-    await db.produits.add(produit);
     return produit.id;
   },
 

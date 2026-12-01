@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../../../core/db/database';
-import { newEntity, withUpdate, softDeleteFields } from '../../../../core/db/helpers';
-import { normaliserNom } from '../../../../core/produits/ProduitService';
+import { withUpdate, softDeleteFields } from '../../../../core/db/helpers';
+import { normaliserNom, trouverOuCreerProduit } from '../../../../core/produits/ProduitService';
+import { memeNom } from '../../../../core/produits/nomsProduits';
 import { ConfirmModal } from '../../../../shared/components/ui/ConfirmModal';
 import type { Produit } from '@shared/types/entities';
 import './ProduitForm.css';
@@ -57,6 +58,15 @@ export function ProduitForm({ produitId, onSave, onCancel }: Props) {
       setError('Le nom est obligatoire');
       return;
     }
+    // Un produit de même nom existe déjà (majuscules, accents, pluriel ignorés) :
+    // on le signale au lieu de créer un doublon.
+    const doublon = await db.produits
+      .filter((p) => !p.deletedAt && p.id !== produitId && !!p.nom && memeNom(p.nom, nom))
+      .first();
+    if (doublon) {
+      setError(`« ${doublon.nom} » existe déjà dans le catalogue.`);
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -75,12 +85,9 @@ export function ProduitForm({ produitId, onSave, onCancel }: Props) {
         await db.produits.update(produitId, withUpdate<Produit>(commonFields));
         onSave(produitId);
       } else {
-        const produit = newEntity<Produit>({
-          ...commonFields,
-          frequenceAchat: 0,
-          archive: false,
-        });
-        await db.produits.add(produit);
+        // Identifiant tiré du nom (le même sur tous les appareils), puis les champs du formulaire
+        const produit = await trouverOuCreerProduit(commonFields.nom);
+        await db.produits.update(produit.id, withUpdate<Produit>(commonFields));
         onSave(produit.id);
       }
     } catch {

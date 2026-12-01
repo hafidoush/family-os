@@ -5,7 +5,7 @@ import { db } from '../../../../core/db/database'
 import { toggleFavori, toggleKidsFavorite, deleteRecette } from '../../services/recetteService'
 import { MenuService as menuService } from '../../services/MenuService'
 import { IconHeart, IconStarMinimalistic, IconPen, IconTrash, IconLadle, IconFlame } from '@shared/components/ui/Icon/Icon'
-import { v4 as uuid } from 'uuid'
+import { trouverOuCreerProduit } from '../../../../core/produits/ProduitService'
 import './RecetteDetail.css'
 
 interface Props {
@@ -74,21 +74,8 @@ export function RecetteDetail({ recetteId, onBack, onEdit }: Props) {
   const handleRepairIngredient = useCallback(async (ingId: string, nom: string) => {
     const trimmed = nom.trim()
     if (!trimmed) return
-    const now = new Date()
-    // Cherche un produit existant avec ce nom (normalisé)
-    const normNom = trimmed.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    let produit = await db.produits.filter(p => !!p.nom && !p.deletedAt &&
-      (p.nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') === normNom)
-    ).first()
-    if (!produit) {
-      const newId = uuid()
-      await db.produits.add({ id: newId, nom: trimmed, nomNormalise: normNom,
-        type: 'consommable', categorie: '', deviceId: 'repair',
-        createdAt: now, updatedAt: now, deletedAt: undefined, archive: false })
-      produit = await db.produits.get(newId)
-    }
-    if (!produit) return
-    await db.recettesIngredients.update(ingId, { produit: produit.id, updatedAt: now })
+    const produit = await trouverOuCreerProduit(trimmed)
+    await db.recettesIngredients.update(ingId, { produit: produit.id, updatedAt: new Date() })
     setRepairIngId(null)
     setRepairNom('')
   }, [])

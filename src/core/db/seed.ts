@@ -2,6 +2,8 @@ import { v4 as uuid } from 'uuid'
 import { db, withAudit } from './database'
 import { softDeleteFields } from './helpers'
 import { pushRecord } from '../sync/syncService'
+import { getLastPullAt } from '../sync/syncQueue'
+import { normaliserPourFusion } from '../produits/nomsProduits'
 import { supabase } from '../supabase/client'
 import { getNocesLabel } from '../../shared/utils/noces'
 import type {
@@ -18,6 +20,13 @@ function norm(s: string): string {
 // → force tous les appareils existants à recevoir les nouveaux produits
 const CATALOG_VERSION = '8'
 const CATALOG_VERSION_KEY = 'family_os_catalog_version'
+
+// Identifiant stable tiré d'un nom : le même sur tous les appareils, pour que
+// deux appareils qui créent la même donnée de départ n'en fassent pas deux.
+function idStable(prefixe: string, ...noms: string[]): string {
+  const slug = noms.map(n => normaliserPourFusion(n).replace(/[^a-z0-9 ]/g, '').trim().replace(/ /g, '-')).join('-')
+  return `${prefixe}-${slug}`
+}
 
 // Produits du catalogue fusionnés le 01/12/2026 dans un autre produit du catalogue
 // (doublons singulier/pluriel listés deux fois ci-dessous) → produit gardé.
@@ -55,7 +64,25 @@ export function seedDatabase(): Promise<void> {
   return _seedPromise
 }
 
+// Premier lancement d'un appareil connecté : tant que le cloud n'a pas été
+// récupéré une première fois, les données de départ (membres, pièces, activités,
+// compétences, anniversaires, grand ménage) ne sont pas créées, car elles
+// existent peut-être déjà dans le cloud. useSyncOnMount relance seedDatabase
+// après la première récupération ; les gardes ne créent alors que ce qui manque.
+export let seedEnAttenteDuCloud = false
+
+async function premiereRecuperationEnAttente(): Promise<boolean> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    return !!session && !(await getLastPullAt())
+  } catch {
+    return false
+  }
+}
+
 async function _seedDatabase(): Promise<void> {
+  const attendreLeCloud = await premiereRecuperationEnAttente()
+  seedEnAttenteDuCloud = attendreLeCloud
   const membresCount = await db.membres.count()
   const activitesCount = await db.activites.count()
   const competencesCount = await db.competences.count()
@@ -87,7 +114,7 @@ async function _seedDatabase(): Promise<void> {
   // Ajout catégorie "Petits déjeuners" si absente
   await ajouterCategoriePetitDejeuner()
 
-  if (membresCount === 0) {
+  if (!attendreLeCloud && membresCount === 0) {
     console.log('[FamilyOS] Premier lancement — initialisation de la base...')
     await Promise.all([
       seedCategoriesProduits(),
@@ -108,7 +135,7 @@ async function _seedDatabase(): Promise<void> {
   // Seed activités uniquement si la table est vide — jamais d'effacement automatique
   // Ancienne logique "needsReseed sur objectifPedagogique" supprimée : trop dangereuse
   // (une seule entrée sans le champ effaçait toute la table)
-  if (activitesCount === 0) {
+  if (!attendreLeCloud && activitesCount === 0) {
     await seedCategoriesActivites()
     await seedActivites()
     console.log('[FamilyOS] Activités initialisées (premier lancement).')
@@ -133,15 +160,15 @@ async function _seedDatabase(): Promise<void> {
   // Purge les tâches grand ménage dupliquées (UUID aléatoires seedés sur chaque appareil)
   await dedupGrandMenageTaches()
   // Seed tâches grand ménage par pièce (idempotent via clé parametresSync)
-  await seedGrandMenageTaches()
+  if (!attendreLeCloud) await seedGrandMenageTaches()
 
-  // Seed anniversaires famille (idempotent via clé SEED_KEY)
-  await seedAnniversaires()
+  // Seed anniversaires famille (identifiants stables, jamais recréés)
+  if (!attendreLeCloud) await seedAnniversaires()
 
   // Seed compétences uniquement si la table est vide — jamais d'effacement automatique
   // Ancienne logique "needsReseed sur domaine/count" supprimée : trop dangereuse
   // (effaçait les compétences ET les suivis de progression de l'enfant)
-  if (competencesCount === 0) {
+  if (!attendreLeCloud && competencesCount === 0) {
     await seedCompetences()
     await seedSuiviManel()
     console.log('[FamilyOS] Compétences initialisées (premier lancement).')
@@ -194,7 +221,7 @@ export async function repairCatalogueProduits(): Promise<void> {
   // Ajoute seulement les catégories absentes (ou vides) : une catégorie existante n'est
   // jamais réécrite, pour garder les modifications et les suppressions de l'utilisatrice
   // et ne pas renvoyer 16 catégories au cloud à chaque ouverture.
-  const existantes = await db.categoriesProduits.bulkGet(catsStandard.map(c => c.id))
+  const existantes = seedEnAttenteDuCloud ? catsStandard.map(() => ({ nom: 'attente' })) : await db.categoriesProduits.bulkGet(catsStandard.map(c => c.id))
   const manquantes = catsStandard.filter((_, i) => !existantes[i]?.nom)
   if (manquantes.length) {
     console.log(`[repair] catégories standard ajoutées :`, manquantes.map(c => `${c.id}(${c.nom})`))
@@ -209,7 +236,7 @@ export async function repairCatalogueProduits(): Promise<void> {
     )
   }
   const apres1 = await db.categoriesProduits.toArray()
-  console.log(`[repair] APRÈS bulkPut catégories — toutes les catégories en DB:`, apres1.map(c => `${c.id}(${c.nom})`))
+  console.log(`[repair] Catégories de produits présentes sur l'appareil :`, apres1.map(c => `${c.id}(${c.nom})`))
 
   // ── 2. Recalcule categorieIds des produits seed vers les IDs stables ──
   const seedProduits = await db.produits
@@ -498,6 +525,9 @@ async function nettoyerActivitesProgramme(): Promise<void> {
 }
 
 async function repairerCatalogueCategories(): Promise<void> {
+  // Nouvel appareil : les rayons viendront du cloud
+  if (seedEnAttenteDuCloud) return
+
   const cats = await db.categoriesProduits.toArray()
   const noms = new Set(cats.map(c => c.nom))
 
@@ -537,7 +567,8 @@ async function repairerCatalogueCategories(): Promise<void> {
   for (const cat of aAjouter) {
     if (!noms.has(cat.nom)) {
       await db.categoriesProduits.add({
-        id: uuid(), nom: cat.nom, icone: cat.icone,
+        // Identifiant fixe (le même que sur les autres appareils), jamais aléatoire
+        id: CAT_IDS[cat.nom] ?? idStable('cat-prod', cat.nom), nom: cat.nom, icone: cat.icone,
         typeProduit: 'consommable' as const,
         ordre: maxOrdre + offset,
         personnalisee: false,
@@ -788,33 +819,33 @@ async function seedCategoriesActivites(): Promise<void> {
   const existing = await db.categoriesActivites.count()
   if (existing > 0) return
   const categories: CategorieActivite[] = [
-    { id: uuid(), nom: 'Sensoriel', icone: '🪣', ordre: 1, ...withAudit({}) },
-    { id: uuid(), nom: 'Motricité fine', icone: '✂️', ordre: 2, ...withAudit({}) },
-    { id: uuid(), nom: 'Pré-écriture', icone: '✏️', ordre: 3, ...withAudit({}) },
-    { id: uuid(), nom: 'Construction et logique', icone: '🧱', ordre: 4, ...withAudit({}) },
-    { id: uuid(), nom: 'Mathématiques', icone: '🔢', ordre: 5, ...withAudit({}) },
-    { id: uuid(), nom: 'Langage et prélecture', icone: '📖', ordre: 6, ...withAudit({}) },
-    { id: uuid(), nom: 'Motricité globale', icone: '🤸', ordre: 7, ...withAudit({}) },
-    { id: uuid(), nom: 'Nature et découverte', icone: '🌿', ordre: 8, ...withAudit({}) },
-    { id: uuid(), nom: 'Vie pratique', icone: '🏠', ordre: 9, ...withAudit({}) },
-    { id: uuid(), nom: 'Créativité', icone: '🎨', ordre: 10, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Sensoriel'), nom: 'Sensoriel', icone: '🪣', ordre: 1, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Motricité fine'), nom: 'Motricité fine', icone: '✂️', ordre: 2, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Pré-écriture'), nom: 'Pré-écriture', icone: '✏️', ordre: 3, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Construction et logique'), nom: 'Construction et logique', icone: '🧱', ordre: 4, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Mathématiques'), nom: 'Mathématiques', icone: '🔢', ordre: 5, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Langage et prélecture'), nom: 'Langage et prélecture', icone: '📖', ordre: 6, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Motricité globale'), nom: 'Motricité globale', icone: '🤸', ordre: 7, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Nature et découverte'), nom: 'Nature et découverte', icone: '🌿', ordre: 8, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Vie pratique'), nom: 'Vie pratique', icone: '🏠', ordre: 9, ...withAudit({}) },
+    { id: idStable('cat-activite', 'Créativité'), nom: 'Créativité', icone: '🎨', ordre: 10, ...withAudit({}) },
   ]
   await db.categoriesActivites.bulkAdd(categories)
 }
 
 async function seedPieces(): Promise<void> {
   const pieces: Piece[] = [
-    { id: uuid(), nom: 'Cuisine', icone: '🍳', scoreProprety: 100, tauxDegradation: 5, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Salon', icone: '🛋️', scoreProprety: 100, tauxDegradation: 3, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Salle de bain', icone: '🛁', scoreProprety: 100, tauxDegradation: 6, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Chambre parentale', icone: '🛏️', scoreProprety: 100, tauxDegradation: 2, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Chambre enfants', icone: '🧸', scoreProprety: 100, tauxDegradation: 8, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Bureau', icone: '💻', scoreProprety: 100, tauxDegradation: 2, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Garage', icone: '🚗', scoreProprety: 100, tauxDegradation: 1, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Jardin', icone: '🌱', scoreProprety: 100, tauxDegradation: 2, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Buanderie', icone: '🧺', scoreProprety: 100, tauxDegradation: 3, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Cellier', icone: '📦', scoreProprety: 100, tauxDegradation: 1, actif: true, ...withAudit({}), deviceId: '' },
-    { id: uuid(), nom: 'Toilettes', icone: '🚽', scoreProprety: 100, tauxDegradation: 7, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Cuisine'), nom: 'Cuisine', icone: '🍳', scoreProprety: 100, tauxDegradation: 5, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Salon'), nom: 'Salon', icone: '🛋️', scoreProprety: 100, tauxDegradation: 3, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Salle de bain'), nom: 'Salle de bain', icone: '🛁', scoreProprety: 100, tauxDegradation: 6, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Chambre parentale'), nom: 'Chambre parentale', icone: '🛏️', scoreProprety: 100, tauxDegradation: 2, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Chambre enfants'), nom: 'Chambre enfants', icone: '🧸', scoreProprety: 100, tauxDegradation: 8, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Bureau'), nom: 'Bureau', icone: '💻', scoreProprety: 100, tauxDegradation: 2, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Garage'), nom: 'Garage', icone: '🚗', scoreProprety: 100, tauxDegradation: 1, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Jardin'), nom: 'Jardin', icone: '🌱', scoreProprety: 100, tauxDegradation: 2, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Buanderie'), nom: 'Buanderie', icone: '🧺', scoreProprety: 100, tauxDegradation: 3, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Cellier'), nom: 'Cellier', icone: '📦', scoreProprety: 100, tauxDegradation: 1, actif: true, ...withAudit({}), deviceId: '' },
+    { id: idStable('piece', 'Toilettes'), nom: 'Toilettes', icone: '🚽', scoreProprety: 100, tauxDegradation: 7, actif: true, ...withAudit({}), deviceId: '' },
   ]
   await db.pieces.bulkAdd(pieces)
 }
@@ -838,7 +869,7 @@ async function seedMembres(): Promise<void> {
 async function seedCompetences(): Promise<void> {
   const now = new Date()
   function comp(domaine: string, nom: string, ordre: number): Competence {
-    return { id: uuid(), domaine: domaine as any, nom, ordreSuggere: ordre, createdAt: now, updatedAt: now }
+    return { id: idStable('competence', domaine, nom), domaine: domaine as any, nom, ordreSuggere: ordre, createdAt: now, updatedAt: now }
   }
   const competences: Competence[] = [
     // 📚 Langage & Lecture
@@ -929,7 +960,7 @@ async function seedSuiviManel(): Promise<void> {
     const competenceId = byNom.get(nom)
     if (!competenceId) return null
     return {
-      id: uuid(),
+      id: `suivi-manel-${competenceId}`,
       enfant: MANEL_ID,
       competence: competenceId,
       statut,
@@ -1083,7 +1114,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Olive verte',                unite: 'g' },
         { nom: 'Olive noire',                unite: 'g' },
         { nom: 'Olive kalamata',             unite: 'g' },
-        { nom: 'Olives vertes',              unite: 'bocal' },
       ],
     },
     {
@@ -1120,7 +1150,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Échalote',             unite: 'pièce(s)' },
         { nom: 'Echalotes',            unite: 'pièce(s)' },
         { nom: 'Ail',                  unite: 'tête(s)' },
-        { nom: 'Ail noir',             unite: 'tête(s)' },
         { nom: 'Aillet',               unite: 'bouquet' },
         { nom: 'Ciboule',              unite: 'bouquet' },
         { nom: 'Poireau',              unite: 'pièce(s)' },
@@ -1223,11 +1252,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Coriandre',            unite: 'bouquet' },
         { nom: 'Menthe',               unite: 'bouquet' },
         { nom: 'Ciboulette',           unite: 'bouquet' },
-        { nom: 'Thym',                 unite: 'bouquet' },
-        { nom: 'Romarin',              unite: 'bouquet' },
-        { nom: 'Laurier',              unite: 'feuille(s)' },
-        { nom: 'Estragon',             unite: 'bouquet' },
-        { nom: 'Sauge',                unite: 'bouquet' },
         { nom: 'Origan frais',         unite: 'bouquet' },
         // — Pousses & divers —
         { nom: 'Pousses de soja',      unite: 'g' },
@@ -1387,7 +1411,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Rouget',                        unite: 'kg' },
         { nom: 'Tilapia',                       unite: 'kg' },
         { nom: 'Espadon',                       unite: 'kg' },
-        { nom: 'Anchois',                       unite: 'kg' },
         // — Crustacés & coquillages —
         { nom: 'Crabe',                         unite: 'kg' },
         { nom: 'Homard',                        unite: 'pièce(s)' },
@@ -1425,7 +1448,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Nori',                          unite: 'feuille(s)' },
         { nom: 'Kombu',                         unite: 'g' },
         { nom: 'Wakamé',                        unite: 'g' },
-        { nom: 'Agar-agar',                     unite: 'g' },
       ],
     },
     {
@@ -1444,7 +1466,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Crème épaisse',                  unite: 'ml' },
         { nom: 'Crème fraîche',                  unite: 'ml' },
         { nom: 'Crème double',                   unite: 'ml' },
-        { nom: 'Crème de coco',                  unite: 'ml' },
         { nom: 'Yaourt nature',                  unite: 'pièce(s)' },
         { nom: 'Yaourt grec',                    unite: 'pièce(s)' },
         { nom: 'Yaourt brassé',                  unite: 'pièce(s)' },
@@ -1557,40 +1578,25 @@ async function seedProduitsCatalog(): Promise<void> {
     {
       cat: 'Épicerie salée',
       produits: [
+        { nom: 'Ail noir',             unite: 'tête(s)' },
+        { nom: 'Crème de coco',                  unite: 'ml' },
         // Crémerie / Frais
         { nom: 'Beurre',           unite: 'g' },
         { nom: 'Crème',            unite: 'ml' },
-        { nom: 'Crème fraîche',    unite: 'ml' },
         { nom: 'Crème liquide',    unite: 'ml' },
         { nom: 'Hummus',           unite: 'barquette' },
         { nom: 'Lait',             unite: 'L' },
-        { nom: 'Mascarpone',       unite: 'g' },
-        { nom: 'Mozzarella',       unite: 'pièce(s)' },
         { nom: 'Oeufs',            unite: 'pièce(s)' },
         { nom: 'Pâte feuilletée',  unite: 'pièce(s)' },
-        { nom: 'Ricotta',          unite: 'g' },
         { nom: 'St Moret',         unite: 'g' },
-        { nom: 'Yaourt grec',      unite: 'pièce(s)' },
         { nom: 'Yaourt nature épais',  unite: 'pièce(s)' },
         { nom: 'Lben',                 unite: 'L' },
         // Fromages
-        { nom: 'Bloc de Parmesan', unite: 'g' },
-        { nom: 'Boursin',          unite: 'pièce(s)' },
-        { nom: 'Boursin au poivre',unite: 'pièce(s)' },
-        { nom: 'Burrata',          unite: 'pièce(s)' },
-        { nom: 'Cheddar râpé',     unite: 'g' },
-        { nom: 'Comté',            unite: 'g' },
-        { nom: 'Feta',             unite: 'g' },
-        { nom: 'Gorgonzola',       unite: 'g' },
-        { nom: 'Gruyère',          unite: 'g' },
-        { nom: 'Halloumi',         unite: 'g' },
-        { nom: 'Parmesan râpé',    unite: 'g' },
         // Épicerie sèche salée
         { nom: 'Bouillon de boeuf',    unite: 'L' },
         { nom: 'Bouillon de légumes',  unite: 'L' },
         { nom: 'Bouillon de poisson',  unite: 'L' },
         { nom: 'Bouillon de volaille', unite: 'L' },
-        { nom: 'Bouquet garni',        unite: 'pièce(s)' },
         { nom: 'Câpres',               unite: 'bocal' },
         { nom: 'Chapelure',            unite: 'g' },
         { nom: 'Chapelure panko',      unite: 'g' },
@@ -1601,7 +1607,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Farine',               unite: 'g' },
         { nom: 'Feuilles de brick',    unite: 'pièce(s)' },
         { nom: 'Galette à burritos',   unite: 'pièce(s)' },
-        { nom: 'Graines de sésame',    unite: 'g' },
         { nom: 'Graines de tournesol', unite: 'g' },
         { nom: 'Graines de courge',    unite: 'g' },
         { nom: 'Graines d\'anis vert', unite: 'g' },
@@ -1901,7 +1906,6 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Tapenade noire',             unite: 'g' },
         { nom: 'Tapenade verte',             unite: 'g' },
         { nom: 'Lait de coco en boîte',      unite: 'ml' },
-        { nom: 'Crème de coco',              unite: 'ml' },
         { nom: 'Bouillon cube boeuf',        unite: 'pièce(s)' },
         { nom: 'Bouillon cube légumes',      unite: 'pièce(s)' },
         { nom: 'Bouillon cube volaille',     unite: 'pièce(s)' },
@@ -1979,20 +1983,14 @@ async function seedProduitsCatalog(): Promise<void> {
       cat: 'Épices',
       produits: [
         // — Herbes fraîches & séchées —
-        { nom: 'Persil',                    unite: 'bouquet' },
         { nom: 'Persil plat',               unite: 'bouquet' },
         { nom: 'Persil frisé',              unite: 'bouquet' },
-        { nom: 'Coriandre',                 unite: 'bouquet' },
-        { nom: 'Ciboulette',                unite: 'bouquet' },
-        { nom: 'Basilic',                   unite: 'bouquet' },
         { nom: 'Basilic thaï',              unite: 'bouquet' },
-        { nom: 'Menthe',                    unite: 'bouquet' },
         { nom: 'Menthe poivrée',            unite: 'bouquet' },
         { nom: 'Aneth',                     unite: 'bouquet' },
         { nom: 'Aneth frais',               unite: 'bouquet' },
         { nom: 'Estragon',                  unite: 'bouquet' },
         { nom: 'Cerfeuil',                  unite: 'bouquet' },
-        { nom: 'Oseille',                   unite: 'bouquet' },
         { nom: 'Origan',                    unite: 'g' },
         { nom: 'Origan séché',              unite: 'g' },
         { nom: 'Marjolaine',                unite: 'g' },
@@ -2010,16 +2008,7 @@ async function seedProduitsCatalog(): Promise<void> {
         { nom: 'Bouquet garni',             unite: 'pièce(s)' },
         { nom: 'Persillade',                unite: 'g' },
         // — Alliacés aromatiques —
-        { nom: 'Ail',                       unite: 'tête(s)' },
-        { nom: 'Ail noir',                  unite: 'tête(s)' },
-        { nom: 'Aillet',                    unite: 'bouquet' },
-        { nom: 'Oignon jaune',              unite: 'pièce(s)' },
-        { nom: 'Oignon rouge',              unite: 'pièce(s)' },
-        { nom: 'Oignon nouveau',            unite: 'bouquet' },
-        { nom: 'Échalote',                  unite: 'pièce(s)' },
-        { nom: 'Ciboule',                   unite: 'bouquet' },
         { nom: 'Cébettes',                  unite: 'bouquet' },
-        { nom: 'Poireau',                   unite: 'pièce(s)' },
         // — Aromates frais exotiques —
         { nom: 'Gingembre frais',           unite: 'g' },
         { nom: 'Galanga',                   unite: 'g' },
@@ -2456,6 +2445,11 @@ async function seedProduitsCatalog(): Promise<void> {
       } as Produit)
     }
   }
+
+  // Nouvel appareil connecté : attendre la première récupération du cloud, sinon
+  // des produits tout neufs (datés d'aujourd'hui) écraseraient dans le cloud les
+  // rayons et réglages choisis sur les autres appareils.
+  if (seedEnAttenteDuCloud) return
 
   // Ajoute seulement les produits du catalogue absents : un produit existant (modifié,
   // archivé ou supprimé par l'utilisatrice) n'est jamais réécrit.
@@ -3229,7 +3223,10 @@ async function seedActivites(): Promise<void> {
     ),
   ]
 
-  await db.activites.bulkAdd(activites)
+  // Une activité listée deux fois (même nom, donc même identifiant) faisait échouer
+  // tout l'ajout, et le reste des données de départ n'était jamais créé.
+  const uniques = [...new Map(activites.map(a => [a.id, a])).values()]
+  await db.activites.bulkAdd(uniques)
 }
 
 // ── Migration one-shot : IDs stables pour activités seedées ──────────────────
@@ -3452,10 +3449,13 @@ export async function seedAnniversaires(): Promise<void> {
     await db.evenements.bulkDelete(anciens.map(e => e.id))
   }
 
-  const déjàFait = await db.evenements
-    .filter(e => e.notes === SEED_KEY && !e.archive)
-    .count()
-  if (déjàFait > 0) return
+  // Anniversaires déjà présents sur l'appareil (y compris les anciens exemplaires
+  // à identifiant aléatoire, et ceux mis à la corbeille) : jamais recréés.
+  const existants = await db.evenements.toArray()
+  const idsExistants = new Set(existants.map(e => e.id))
+  const titresExistants = new Set(existants
+    .filter(e => e.notes === SEED_KEY || e.notes === 'anniversaires_famille_v1')
+    .map(e => normaliserPourFusion(String(e.titre ?? '').replace(/[^\p{L}\p{N}& ]/gu, ''))))
 
   const now = new Date()
   const annéeActuelle = now.getFullYear()
@@ -3473,7 +3473,7 @@ export async function seedAnniversaires(): Promise<void> {
 
   const anniversaires: Array<Omit<Evenement, 'createdAt' | 'updatedAt' | 'deviceId'>> = [
     {
-      id: uuid(),
+      id: idStable('anniv', 'Nawfel & Manel'),
       titre: 'Nawfel & Manel 🎂',
       description: 'Anniversaire des enfants',
       type: 'anniversaire',
@@ -3488,7 +3488,7 @@ export async function seedAnniversaires(): Promise<void> {
       notes: SEED_KEY,
     },
     {
-      id: uuid(),
+      id: idStable('anniv', 'Anniversaire Eliès'),
       titre: 'Anniversaire Eliès 🎂',
       type: 'anniversaire',
       couleur: '#60A5FA',
@@ -3502,7 +3502,7 @@ export async function seedAnniversaires(): Promise<void> {
       notes: SEED_KEY,
     },
     {
-      id: uuid(),
+      id: idStable('anniv', 'Anniversaire Yasmine'),
       titre: 'Anniversaire Yasmine 🎂',
       type: 'anniversaire',
       couleur: '#F9A8D4',
@@ -3516,7 +3516,7 @@ export async function seedAnniversaires(): Promise<void> {
       notes: SEED_KEY,
     },
     {
-      id: uuid(),
+      id: idStable('anniv', 'Anniversaire Mimouth'),
       titre: 'Anniversaire Mimouth 🎂',
       type: 'anniversaire',
       couleur: '#FCD34D',
@@ -3530,7 +3530,7 @@ export async function seedAnniversaires(): Promise<void> {
       notes: SEED_KEY,
     },
     {
-      id: uuid(),
+      id: idStable('anniv', 'Anniversaire Amel'),
       titre: 'Anniversaire Amel 🎂',
       type: 'anniversaire',
       couleur: '#C4B5FD',
@@ -3544,7 +3544,7 @@ export async function seedAnniversaires(): Promise<void> {
       notes: SEED_KEY,
     },
     {
-      id: uuid(),
+      id: idStable('anniv', 'Anniversaire Rania'),
       titre: 'Anniversaire Rania 🎂',
       type: 'anniversaire',
       couleur: '#C4B5FD',
@@ -3558,7 +3558,7 @@ export async function seedAnniversaires(): Promise<void> {
       notes: SEED_KEY,
     },
     {
-      id: uuid(),
+      id: idStable('anniv', 'Anniversaire Maman'),
       titre: 'Anniversaire Maman 🎂',
       type: 'anniversaire',
       couleur: '#A78BFA',
@@ -3596,7 +3596,11 @@ export async function seedAnniversaires(): Promise<void> {
     deviceId: '',
   }))
 
-  await db.evenements.bulkAdd(entities as Evenement[])
+  const aCreer = entities.filter(e =>
+    !idsExistants.has(e.id) &&
+    !titresExistants.has(normaliserPourFusion(String(e.titre).replace(/[^\p{L}\p{N}& ]/gu, ''))))
+  if (!aCreer.length) return
+  await db.evenements.bulkAdd(aCreer as Evenement[])
   console.log('[FamilyOS] Anniversaires famille initialisés.')
 }
 

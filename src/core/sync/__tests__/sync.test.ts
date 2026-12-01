@@ -60,8 +60,11 @@ vi.mock('../../supabase/client', () => ({ supabase: cloud.client }))
 import { db } from '../../db/database'
 import { ecrireDepuisCloud, envoyerElementsManquants, installDexieHooks, lireToutesLesPages, pullAll } from '../syncService'
 import { listerCorbeille, purgerCorbeille, restaurer, supprimer } from '../../db/corbeille'
-import { addToQueue, getQueue } from '../syncQueue'
-import { RETIRES_DU_CATALOGUE, repairCatalogueProduits } from '../../db/seed'
+import { addToQueue, getQueue, setLastPullAt } from '../syncQueue'
+import { RETIRES_DU_CATALOGUE, repairCatalogueProduits, seedAnniversaires, seedDatabase } from '../../db/seed'
+import { trouverOuCreerProduit } from '../../produits/ProduitService'
+import { CoursesService } from '../../../modules/cuisine/services/CoursesService'
+import '../../automation/rules'
 
 const T0 = '2026-11-01T10:00:00.000Z'
 const attendre = () => new Promise(r => setTimeout(r, 30))
@@ -367,5 +370,73 @@ describe('version de la base', () => {
     expect(db.isOpen()).toBe(false)
     plusRecente.close()
   })
+})
+
+describe('étape 5 : une seule façon de créer un produit', () => {
+  it('réutilise un produit de même nom (casse, accents, pluriel) au lieu d\'en créer un', async () => {
+    await db.produits.put({ id: 'seed-prod-carottes', nom: 'Carottes', type: 'consommable', categorie: 'cat-prod-legumes', archive: false } as never)
+    expect((await trouverOuCreerProduit('carotte')).id).toBe('seed-prod-carottes')
+    expect((await trouverOuCreerProduit('  CAROTTES ')).id).toBe('seed-prod-carottes')
+    expect(await db.produits.count()).toBe(1)
+  })
+
+  it('crée avec un identifiant tiré du nom, identique sur tous les appareils', async () => {
+    const p = await trouverOuCreerProduit('Pâte de tahini')
+    expect(p.id).toBe('prod-pate-de-tahini')
+    expect((await trouverOuCreerProduit('pâte de tahini')).id).toBe('prod-pate-de-tahini')
+    expect(await db.produits.count()).toBe(1)
+  })
+
+  it('restaure un produit supprimé du même nom au lieu de le recréer', async () => {
+    await db.produits.put({ id: 'prod-sumac', nom: 'Sumac', deletedAt: new Date(T0), archive: true } as never)
+    const p = await trouverOuCreerProduit('Sumac')
+    expect(p.id).toBe('prod-sumac')
+    expect(p.deletedAt).toBeUndefined()
+  })
+
+  it('un article de courses ajouté à la main est relié à un vrai produit', async () => {
+    const id1 = await CoursesService.addItem({ nom: 'Lait d\'avoine' } as never)
+    const id2 = await CoursesService.addItem({ nom: 'Galettes de riz' } as never)
+    await attendre(); await attendre()
+    const a = (await db.coursesItems.get(id1))!, b = (await db.coursesItems.get(id2))!
+    expect(a.produit).toBe('prod-lait-d-avoine')
+    expect(b.produit).toBe('prod-galettes-de-riz')
+    expect(await db.produits.get('')).toBeUndefined()
+  })
+})
+
+describe('étape 5 : créations automatiques', () => {
+  it('les anniversaires ont des identifiants fixes et ne sont jamais recréés', async () => {
+    await seedAnniversaires()
+    expect(await db.evenements.get('anniv-anniversaire-amel')).toBeDefined()
+    const n = await db.evenements.count()
+    await seedAnniversaires()
+    expect(await db.evenements.count()).toBe(n)
+  })
+
+  it('un ancien anniversaire à identifiant aléatoire n\'est pas doublé', async () => {
+    await db.evenements.put({ id: 'ancien-aleatoire', titre: 'Anniversaire Amel 🎂', notes: 'anniversaires_famille_v2', archive: false } as never)
+    await seedAnniversaires()
+    expect(await db.evenements.get('anniv-anniversaire-amel')).toBeUndefined()
+    expect(await db.evenements.filter(e => String(e.titre).startsWith('Anniversaire Amel')).count()).toBe(1)
+  })
+
+  it('nouvel appareil connecté : rien n\'est créé avant la première récupération du cloud', async () => {
+    await seedDatabase()
+    expect(await db.membres.count()).toBe(0)
+    expect(await db.pieces.count()).toBe(0)
+    expect(await db.produits.count()).toBe(0)
+    expect(await db.evenements.count()).toBe(0)
+    // Après la première récupération, les données de départ sont créées, avec des identifiants fixes
+    await setLastPullAt()
+    await seedDatabase()
+    expect(await db.membres.count()).toBeGreaterThan(0)
+    expect(await db.pieces.get('piece-cuisine')).toBeDefined()
+    expect(await db.categoriesActivites.get('cat-activite-sensoriel')).toBeDefined()
+    expect(await db.produits.count()).toBeGreaterThan(1000)
+    // Plus aucun produit du catalogue dans deux rayons : Ail noir et Crème de coco en Épicerie salée
+    expect((await db.produits.get('seed-prod-ail noir'))!.categorie).toBe('cat-prod-epicerie-salee')
+    expect((await db.produits.get('seed-prod-creme de coco'))!.categorie).toBe('cat-prod-epicerie-salee')
+  }, 60000)
 })
 
