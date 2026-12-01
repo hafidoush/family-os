@@ -23,6 +23,7 @@ import type { Membre, CategorieProduit, CategorieRecette, JourSemaineNum, HabitB
 import { SectionSauvegarde } from './SectionSauvegarde';
 import { SectionCorbeille } from './SectionCorbeille';
 import { SectionFusionProduits } from './SectionFusionProduits';
+import { SectionNettoyage } from './SectionNettoyage';
 
 import './ParametresModule.css';
 
@@ -349,6 +350,8 @@ function SectionDonnees() {
       <SectionCorbeille />
 
       <SectionFusionProduits />
+
+      <SectionNettoyage />
 
       {importMsg && <p className="param-card__msg">{importMsg}</p>}
 

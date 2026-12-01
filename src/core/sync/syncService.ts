@@ -513,7 +513,9 @@ export function startRealtime() {
 // l'envoi a échoué sans être mis en file d'attente (ex. un programme pédagogique).
 // Exclues : les tables dont les identifiants diffèrent encore d'un appareil à
 // l'autre (les envoyer créerait des doublons sur tous les appareils).
-const ENVOI_MANQUANTS_EXCLUS = new Set(['categoriesActivites'])
+// (Les catégories d'activités en faisaient partie jusqu'à leur passage aux
+// identifiants fixes, le 01/12/2026.)
+const ENVOI_MANQUANTS_EXCLUS = new Set<string>()
 
 export async function envoyerElementsManquants(): Promise<number> {
   const { data: { session } } = await supabase.auth.getSession()

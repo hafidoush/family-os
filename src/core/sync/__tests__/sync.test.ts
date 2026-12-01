@@ -61,7 +61,8 @@ import { db } from '../../db/database'
 import { ecrireDepuisCloud, envoyerElementsManquants, installDexieHooks, lireToutesLesPages, pullAll } from '../syncService'
 import { listerCorbeille, purgerCorbeille, restaurer, supprimer } from '../../db/corbeille'
 import { addToQueue, getQueue, setLastPullAt } from '../syncQueue'
-import { RETIRES_DU_CATALOGUE, repairCatalogueProduits, seedAnniversaires, seedDatabase } from '../../db/seed'
+import { RETIRES_DU_CATALOGUE, migrerCategoriesActivitesVersIdsStables, repairCatalogueProduits, seedAnniversaires, seedDatabase } from '../../db/seed'
+import { nettoyerDoublons } from '../../db/nettoyage'
 import { trouverOuCreerProduit } from '../../produits/ProduitService'
 import { CoursesService } from '../../../modules/cuisine/services/CoursesService'
 import '../../automation/rules'
@@ -301,7 +302,7 @@ describe('corbeille', () => {
 })
 
 describe('envoi des éléments jamais arrivés dans le cloud', () => {
-  it('envoie seulement ce qui manque, sauf les catégories d\'activités', async () => {
+  it('envoie seulement ce qui manque (catégories d\'activités comprises depuis leurs identifiants fixes)', async () => {
     cloud.tables.set('programmes_pedagogiques', [ligne('deja-la', { titre: 'Déjà synchronisé' })])
     await ecrireDepuisCloud(db.programmesPedagogiques, () => db.programmesPedagogiques.bulkPut([
       { id: 'deja-la', titre: 'Déjà synchronisé', updatedAt: new Date(T0) },
@@ -310,8 +311,11 @@ describe('envoi des éléments jamais arrivés dans le cloud', () => {
     await ecrireDepuisCloud(db.categoriesActivites, () => db.categoriesActivites.put({ id: 'cat-x', nom: 'Motricité' } as never))
     cloud.upserts.length = 0
 
-    expect(await envoyerElementsManquants()).toBe(1)
-    expect(cloud.upserts).toEqual([{ table: 'programmes_pedagogiques', id: 'aventuriers' }])
+    expect(await envoyerElementsManquants()).toBe(2)
+    expect(cloud.upserts).toEqual(expect.arrayContaining([
+      { table: 'programmes_pedagogiques', id: 'aventuriers' },
+      { table: 'categories_activites', id: 'cat-x' },
+    ]))
   })
 })
 
@@ -438,5 +442,88 @@ describe('étape 5 : créations automatiques', () => {
     expect((await db.produits.get('seed-prod-ail noir'))!.categorie).toBe('cat-prod-epicerie-salee')
     expect((await db.produits.get('seed-prod-creme de coco'))!.categorie).toBe('cat-prod-epicerie-salee')
   }, 60000)
+})
+
+describe('étape 6 : nettoyage des doublons', () => {
+  async function remplir() {
+    const v2 = 'anniversaires_famille_v2'
+    await db.evenements.bulkPut([
+      { id: 'a1', titre: 'Anniversaire Amel 🎂', notes: v2, createdAt: new Date('2026-06-01') },
+      { id: 'a2', titre: 'Anniversaire Amel 🎂', notes: v2, createdAt: new Date('2026-06-02') },
+      { id: 'a3', titre: 'Anniversaire Amel 🎂', notes: v2, createdAt: new Date('2026-06-03') },
+      { id: 'autre', titre: 'Dentiste', createdAt: new Date('2026-06-01') },
+      { id: 'autre2', titre: 'Dentiste', createdAt: new Date('2026-06-02') },
+    ] as never)
+    await db.pieces.bulkPut([
+      { id: 'p1', nom: 'Cuisine', scoreProprety: 100, createdAt: new Date('2026-06-01') },
+      { id: 'p2', nom: 'Cuisine', scoreProprety: 50, createdAt: new Date('2026-06-02') },
+      { id: 'p3', nom: 'Salon', scoreProprety: 100, createdAt: new Date('2026-06-01') },
+    ] as never)
+    await db.taches.bulkPut([
+      { id: 't1', titre: 'Laver poubelles', moduleOrigine: 'maison', pieceAssociee: 'p2' },
+      { id: 't2', titre: 'Laver poubelles', moduleOrigine: 'maison', pieceAssociee: 'p1', completeeLe: new Date('2026-11-20') },
+      { id: 't3', titre: 'Plan de travail', moduleOrigine: 'maison', pieceAssociee: 'p2' },
+      { id: 't4', titre: 'Appeler la crèche', moduleOrigine: 'famille' },
+      { id: 't5', titre: 'Appeler la crèche', moduleOrigine: 'famille' },
+    ] as never)
+    await db.projetsMaison.put({ id: 'pr1', titre: 'Étagères', pieceAssociee: 'p2' } as never)
+    await db.recettes.bulkPut([
+      { id: 'r1', nom: 'Tajine' },
+      { id: 'r2', nom: 'Supprimée hier', deletedAt: new Date(Date.now() - 86400000) },
+    ] as never)
+    await db.recettesIngredients.bulkPut([
+      { id: 'i1', recette: 'r1', produit: 'sel', quantite: 1, unite: 'pincée', createdAt: new Date('2026-06-01') },
+      { id: 'i2', recette: 'r1', produit: 'sel', quantite: 1, unite: 'pincée', createdAt: new Date('2026-06-02') },
+      { id: 'i3', recette: 'r1', produit: 'sel', quantite: 2, unite: 'pincée' },
+      { id: 'i4', recette: 'r-disparue', produit: 'sel', quantite: 1 },
+      { id: 'i5', recette: 'r2', produit: 'sel', quantite: 1 },
+    ] as never)
+  }
+
+  it('la simulation compte tout sans rien écrire', async () => {
+    await remplir()
+    const avant = await db.taches.toArray()
+    const r = await nettoyerDoublons({ simulation: true })
+    expect(r).toMatchObject({ anniversaires: 2, pieces: 1, tachesReattachees: 1, projetsReattaches: 0, tachesEnDouble: 1, ingredientsEnDouble: 1, recettesConcernees: 1, ingredientsOrphelins: 1 })
+    expect(await db.taches.toArray()).toEqual(avant)
+  })
+
+  it('applique : tout à la corbeille, liens réattachés, rien d\'effacé, le reste intact', async () => {
+    await remplir()
+    await nettoyerDoublons({ simulation: false })
+    // Anniversaires : le plus ancien gardé ; les autres événements intacts (même s'ils se ressemblent)
+    expect((await db.evenements.get('a1'))!.deletedAt).toBeUndefined()
+    expect((await db.evenements.get('a2'))!.deletedAt).toBeInstanceOf(Date)
+    expect((await db.evenements.get('autre2'))!.deletedAt).toBeUndefined()
+    // Pièces : la plus utilisée gardée (p2 : 2 tâches + 1 projet), tâches et projet réattachés
+    expect((await db.pieces.get('p1'))!.deletedAt).toBeInstanceOf(Date)
+    expect((await db.taches.get('t2'))!.pieceAssociee).toBe('p2')
+    expect((await db.projetsMaison.get('pr1'))!.pieceAssociee).toBe('p2')
+    // Tâches de ménage : la plus récemment faite est gardée ; les tâches hors ménage ne sont pas touchées
+    expect((await db.taches.get('t2'))!.deletedAt).toBeUndefined()
+    expect((await db.taches.get('t1'))!.deletedAt).toBeInstanceOf(Date)
+    expect((await db.taches.get('t5'))!.deletedAt).toBeUndefined()
+    // Ingrédients : un doublon exact retiré, la quantité différente gardée, orphelin retiré,
+    // ingrédient d'une recette encore dans la corbeille protégé
+    expect((await db.recettesIngredients.get('i1'))!.deletedAt).toBeUndefined()
+    expect((await db.recettesIngredients.get('i2'))!.deletedAt).toBeInstanceOf(Date)
+    expect((await db.recettesIngredients.get('i3'))!.deletedAt).toBeUndefined()
+    expect((await db.recettesIngredients.get('i4'))!.deletedAt).toBeInstanceOf(Date)
+    expect((await db.recettesIngredients.get('i5'))!.deletedAt).toBeUndefined()
+    // Rien n'est effacé
+    expect(await db.recettesIngredients.count()).toBe(5)
+    // Une seconde fois : plus rien à faire
+    const r2 = await nettoyerDoublons({ simulation: true })
+    expect(r2).toMatchObject({ anniversaires: 0, pieces: 0, tachesEnDouble: 0, ingredientsEnDouble: 0, ingredientsOrphelins: 0 })
+  })
+
+  it('catégories d\'activités : identifiants fixes, les mêmes sur chaque appareil', async () => {
+    await db.categoriesActivites.bulkPut([{ id: 'aleatoire-1', nom: 'Sensoriel', icone: '🪣', ordre: 1 }] as never)
+    await migrerCategoriesActivitesVersIdsStables()
+    expect((await db.categoriesActivites.get('cat-activite-sensoriel'))!.nom).toBe('Sensoriel')
+    expect((await db.categoriesActivites.get('aleatoire-1'))!.deletedAt).toBeInstanceOf(Date)
+    await migrerCategoriesActivitesVersIdsStables()
+    expect(await db.categoriesActivites.filter(c => !c.deletedAt).count()).toBe(1)
+  })
 })
 

@@ -143,6 +143,8 @@ async function _seedDatabase(): Promise<void> {
 
   // Migration IDs stables pour activités (corrige sync entre appareils)
   await migrateActivitesToStableIds()
+  // Catégories d'activités : identifiants fixes (cat-activite-…), les mêmes sur tous les appareils
+  if (!attendreLeCloud) await migrerCategoriesActivitesVersIdsStables()
 
   // Seed catalogue produits si absent OU si des produits seedés ont encore des UUIDs aléatoires
   // OU si le catalogue a été mis à jour depuis le dernier seed (CATALOG_VERSION)
@@ -814,6 +816,23 @@ async function ajouterCategoriePetitDejeuner(): Promise<void> {
 }
 
 // repairRecipeCategoriesSync supprimée — effaçait toutes les recettes sur heuristique fausse
+
+// Chaque appareil avait créé ses 10 catégories d'activités avec des identifiants
+// aléatoires (d'où l'exclusion de la synchronisation). Les activités désignent leur
+// catégorie par son NOM : on peut donc passer aux identifiants fixes sans rien
+// réattacher. L'ancienne catégorie va à la corbeille ; la nouvelle et l'ancienne
+// partent au cloud par l'envoi des éléments manquants.
+export async function migrerCategoriesActivitesVersIdsStables(): Promise<void> {
+  const toutes = await db.categoriesActivites.toArray()
+  for (const c of toutes) {
+    if (c.deletedAt || c.id.startsWith('cat-activite-')) continue
+    const id = idStable('cat-activite', c.nom)
+    const stable = await db.categoriesActivites.get(id)
+    if (!stable) await db.categoriesActivites.add({ ...c, id, ...withAudit({}) })
+    else if (stable.deletedAt) await db.categoriesActivites.update(id, { deletedAt: undefined })
+    await db.categoriesActivites.update(c.id, softDeleteFields())
+  }
+}
 
 async function seedCategoriesActivites(): Promise<void> {
   const existing = await db.categoriesActivites.count()

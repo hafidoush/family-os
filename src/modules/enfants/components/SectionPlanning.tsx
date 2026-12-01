@@ -164,7 +164,7 @@ export function SectionPlanning() {
   ) ?? []
 
   const categories = useLiveQuery(
-    () => db.categoriesActivites.toArray(), []
+    () => db.categoriesActivites.filter(c => !c.deletedAt).toArray(), []
   ) ?? []
 
   const recentes = useLiveQuery(
@@ -184,7 +184,8 @@ export function SectionPlanning() {
     [lundiISO, dimancheISO]
   ) ?? []
 
-  const catById      = new Map(categories.map(c => [c.id, c]))
+  // Les activités désignent leur catégorie par son nom (et non par son identifiant)
+  const catById      = new Map(categories.flatMap(c => [[c.id, c], [c.nom, c]] as const))
   const activiteById = new Map(activites.map(a => [a.id, a]))
 
   // ── Activités programme à placer ─────────────────────────────────────────────

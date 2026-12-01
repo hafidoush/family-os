@@ -24,7 +24,7 @@ const DIFF_MAP: Record<string, DifficulteActivite> = {
 }
 
 export function ActiviteForm({ editItem, onClose }: ActiviteFormProps) {
-  const categories = useLiveQuery(() => db.categoriesActivites.toArray(), []) ?? []
+  const categories = useLiveQuery(() => db.categoriesActivites.filter(c => !c.deletedAt).toArray(), []) ?? []
 
   const [nom,           setNom]           = useState(editItem?.nom ?? '')
   const [categorie,     setCategorie]     = useState(editItem?.categorie ?? '')
