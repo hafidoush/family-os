@@ -1,6 +1,6 @@
 /**
  * Sauvegarde du cloud : télécharge toutes les lignes Supabase de l'utilisatrice,
- * y compris celles marquées supprimées (deleted_at), par pages de 1 000.
+ * y compris celles marquées supprimées (deleted_at), par pages (voir pagination.ts).
  * Lecture seule : aucune écriture côté Supabase ni dans Dexie.
  *
  * Une table illisible (absente de Supabase, erreur réseau…) n'arrête pas la
@@ -9,8 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { SCHEMA_VERSION } from '../db/database'
 import { BACKUP_FORMAT, BACKUP_FORMAT_VERSION, buildTable, type BackupFile } from './backupFormat'
-
-const PAGE = 1000
+import { lireToutesLesPages } from '../sync/pagination'
 
 interface CloudRow {
   id: string
@@ -42,19 +41,14 @@ export async function exportCloud(
 
   for (const [i, [dexieTable, supaTable]] of entrees.entries()) {
     onProgression?.(i + 1, entrees.length, dexieTable)
-    const rows: CloudRow[] = []
-    let erreur: string | null = null
-    for (let from = 0; ; from += PAGE) {
-      const { data, error } = await supabase
+    const { data: rows, error } = await lireToutesLesPages<CloudRow>((from, to) =>
+      supabase
         .from(supaTable)
         .select('id, data, updated_at, deleted_at')
         .eq('user_id', session.user.id)
         .order('id')
-        .range(from, from + PAGE - 1)
-      if (error) { erreur = error.message; break }
-      rows.push(...((data ?? []) as CloudRow[]))
-      if (!data || data.length < PAGE) break
-    }
+        .range(from, to))
+    const erreur = error?.message ?? null
     if (erreur) {
       console.warn(`[sauvegarde cloud] ${dexieTable} ignorée :`, erreur)
       avertissements.push({ table: dexieTable, message: erreur })

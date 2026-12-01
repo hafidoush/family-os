@@ -125,9 +125,10 @@ export function useSyncOnMount() {
       .then(() => pullAll())
       .then(() => repairCatalogueProduits().catch(e => console.warn('[sync] repairCatalogueProduits non-fatal:', e)))
       .then(() => safe(drainQueue, 'drainQueue'))
+      // Léger (une requête d'identifiants par table) : avant l'envoi complet, qui peut durer plusieurs minutes
+      .then(() => safe(envoyerManquantsSiBesoin, 'envoyerElementsManquants'))
       .then(() => safe(pushAllLocalData, 'pushAllLocalData'))
       .then(() => purgeUUIDCategoriesProduits().catch(e => console.warn('[sync] purgeUUIDCategoriesProduits non-fatal:', e)))
-      .then(() => safe(envoyerManquantsSiBesoin, 'envoyerElementsManquants'))
 
     startRealtime()
 

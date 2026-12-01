@@ -113,6 +113,41 @@ describe('lecture paginée', () => {
   })
 })
 
+describe('lecture paginée en cas de lenteur de Supabase', () => {
+  it('réessaie la même page en plus petit quand le délai est dépassé', async () => {
+    const total = 230
+    const demandes: number[] = []
+    const { data, error } = await lireToutesLesPages(async (from, to) => {
+      const taille = to - from + 1
+      demandes.push(taille)
+      // Simule des recettes lourdes : au-delà de 100 lignes, Supabase abandonne
+      if (taille > 100) return { data: null, error: { message: 'canceling statement due to statement timeout' } }
+      return { data: Array.from({ length: Math.max(0, Math.min(to, total - 1) - from + 1) }, (_, i) => from + i), error: null }
+    })
+    expect(error).toBeNull()
+    expect(data).toHaveLength(230)
+    expect(new Set(data).size).toBe(230) // ni doublon ni trou
+    expect(demandes.slice(0, 5)).toEqual([1000, 500, 250, 125, 62])
+  })
+
+  it('abandonne proprement si même 25 lignes ne passent pas', async () => {
+    const { data, error } = await lireToutesLesPages(async () =>
+      ({ data: null, error: { message: 'canceling statement due to statement timeout' } }))
+    expect(data).toEqual([])
+    expect(error?.message).toContain('timeout')
+  })
+
+  it('n\'insiste pas sur une autre erreur (table absente)', async () => {
+    let appels = 0
+    const { error } = await lireToutesLesPages(async () => {
+      appels++
+      return { data: null, error: { message: "Could not find the table 'public.sorties_personnelles'" } }
+    })
+    expect(error).not.toBeNull()
+    expect(appels).toBe(1)
+  })
+})
+
 describe('dates reçues du cloud', () => {
   it('redeviennent des Date pour les champs date-heure, et restent du texte pour les dates « AAAA-MM-JJ »', async () => {
     cloud.tables.set('evenements', [ligne('e1', { titre: 'Anniversaire', dateDebut: '2026-12-06T11:00:00.000Z' })])

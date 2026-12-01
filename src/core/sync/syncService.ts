@@ -16,6 +16,7 @@ import { db } from '../db/database'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { addToQueue, removeFromQueue, getQueue, setLastPullAt, setLastError, clearLastError } from './syncQueue'
 import { reviveDates } from './dates'
+import { lireToutesLesPages } from './pagination'
 
 // Guard : empêche les hooks Dexie de re-pousser vers Supabase pendant un pullAll
 // (sinon bulkDelete déclenche softDeleteRecord qui écrase le champ data avec { id })
@@ -43,24 +44,8 @@ export async function ecrireDepuisCloud(table: any, ecriture: () => Promise<unkn
   })
 }
 
-// ── Lecture paginée ──────────────────────────────────────────────────────────
-// Supabase renvoie au plus 1 000 lignes par requête : on lit page par page, dans
-// un ordre stable (id), jusqu'à une page incomplète.
-const PAGE = 1000
-
-type Page<T> = PromiseLike<{ data: T[] | null; error: { message: string } | null }>
-
-export async function lireToutesLesPages<T>(
-  requete: (from: number, to: number) => Page<T>,
-): Promise<{ data: T[]; error: { message: string } | null }> {
-  const lignes: T[] = []
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await requete(from, from + PAGE - 1)
-    if (error) return { data: lignes, error }
-    lignes.push(...(data ?? []))
-    if (!data || data.length < PAGE) return { data: lignes, error: null }
-  }
-}
+// ── Lecture paginée (voir pagination.ts) ─────────────────────────────────────
+export { lireToutesLesPages }
 
 // Comparaison de timestamps robuste — gère Date, ISO string, et nombre (ms epoch)
 function tsMs(ts: unknown): number {
