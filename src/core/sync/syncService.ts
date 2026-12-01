@@ -217,16 +217,18 @@ export async function pullAll() {
         .range(from, to))
     if (errDeleted) console.warn(`[sync] pull suppressions ${dexieTable}:`, errDeleted.message)
 
+    // Suppression douce : l'élément reste sur l'appareil, marqué supprimé, et
+    // apparaît dans la corbeille (restaurable 30 jours) au lieu d'être effacé.
     if (deleted?.length) {
-      const toDelete = (deleted as { id: string; deleted_at: string }[])
+      const aMarquer = (deleted as { id: string; deleted_at: string }[])
         .filter(r => {
           if (pendingIds.has(r.id)) return false
           const local = localMap.get(r.id)
-          if (!local) return true
+          if (!local || local.deletedAt) return false
           return tsMs(r.deleted_at) >= tsMs(local.updatedAt)
         })
-        .map(r => r.id)
-      if (toDelete.length) await table.bulkDelete(toDelete)
+        .map(r => ({ ...localMap.get(r.id)!, deletedAt: new Date(r.deleted_at), archive: true }))
+      if (aMarquer.length) await table.bulkPut(aMarquer)
     }
 
     // 2. Récupérer et appliquer les enregistrements vivants
@@ -451,7 +453,8 @@ function buildRealtimeChannel() {
         if (!table) return
 
         if (payload.eventType === 'DELETE') {
-          await ecrireDepuisCloud(table, () => table.delete(payload.old.id))
+          // Effacement physique côté Supabase (ne devrait pas arriver) : marqué supprimé ici
+          await ecrireDepuisCloud(table, () => table.update(payload.old.id, { deletedAt: new Date(), archive: true }))
           return
         }
 
@@ -475,7 +478,9 @@ function buildRealtimeChannel() {
         }
 
         if (row.deleted_at) {
-          await ecrireDepuisCloud(table, () => table.delete(row.data.id))
+          // Suppression faite sur l'autre appareil : marquée ici, restaurable depuis la corbeille
+          const marque = { ...reviveDates(dexieTable, row.data), deletedAt: new Date(row.deleted_at), archive: true }
+          await ecrireDepuisCloud(table, () => table.put(local ? { ...local, ...marque } : marque))
         } else {
           // Préserver les champs Blob locaux non synchronisés
           const blobFields = BLOB_FIELDS[dexieTable]
@@ -515,6 +520,44 @@ function buildRealtimeChannel() {
 export function startRealtime() {
   if (realtimeChannel) return
   realtimeChannel = buildRealtimeChannel()
+}
+
+// ── Envoi des éléments jamais arrivés dans le cloud ──────────────────────────
+// Compare les identifiants (seulement eux) de chaque table avec ceux du cloud et
+// envoie ce qui manque. Couvre les éléments créés avant la connexion ou dont
+// l'envoi a échoué sans être mis en file d'attente (ex. un programme pédagogique).
+// Exclues : les tables dont les identifiants diffèrent encore d'un appareil à
+// l'autre (les envoyer créerait des doublons sur tous les appareils).
+const ENVOI_MANQUANTS_EXCLUS = new Set(['categoriesActivites'])
+
+export async function envoyerElementsManquants(): Promise<number> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) return 0
+
+  let envoyes = 0
+  for (const [dexieTable, supaTable] of Object.entries(TABLE_MAP)) {
+    if (ENVOI_MANQUANTS_EXCLUS.has(dexieTable)) continue
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const table = (db as any)[dexieTable]
+    if (!table) continue
+
+    const { data: ids, error } = await lireToutesLesPages<{ id: string }>((from, to) =>
+      supabase.from(supaTable).select('id').eq('user_id', session.user.id).order('id').range(from, to))
+    if (error) {
+      console.warn(`[sync] envoi manquants ${dexieTable}:`, error.message)
+      continue
+    }
+    const dansLeCloud = new Set(ids.map(r => r.id))
+    const manquants: Record<string, unknown>[] = await table
+      .filter((r: Record<string, unknown>) => !dansLeCloud.has(r.id as string) && Object.keys(r).length > 1)
+      .toArray()
+    for (let i = 0; i < manquants.length; i += 10) {
+      await Promise.all(manquants.slice(i, i + 10).map(r => pushRecord(dexieTable, r)))
+    }
+    if (manquants.length) console.log(`[sync] ${dexieTable} : ${manquants.length} élément(s) envoyé(s) au cloud pour la première fois`)
+    envoyes += manquants.length
+  }
+  return envoyes
 }
 
 // ── Rejoue les pushes échoués ─────────────────────────────────────────────────

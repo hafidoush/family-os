@@ -58,7 +58,8 @@ const cloud = vi.hoisted(() => {
 vi.mock('../../supabase/client', () => ({ supabase: cloud.client }))
 
 import { db } from '../../db/database'
-import { ecrireDepuisCloud, installDexieHooks, lireToutesLesPages, pullAll } from '../syncService'
+import { ecrireDepuisCloud, envoyerElementsManquants, installDexieHooks, lireToutesLesPages, pullAll } from '../syncService'
+import { listerCorbeille, purgerCorbeille, restaurer, supprimer } from '../../db/corbeille'
 import { repairCatalogueProduits } from '../../db/seed'
 
 const T0 = '2026-11-01T10:00:00.000Z'
@@ -92,7 +93,7 @@ describe('lecture paginée', () => {
     expect(pages).toEqual([[0, 999], [1000, 1999], [2000, 2999]])
   })
 
-  it('la récupération du cloud ramène les 2 345 ingrédients et applique une suppression au-delà de 1 000', async () => {
+  it('la récupération du cloud ramène les 2 345 ingrédients et applique (en douceur) une suppression au-delà de 1 000', async () => {
     cloud.tables.set('recettes_ingredients', Array.from({ length: 2345 }, (_, i) =>
       ligne(`ing-${String(i).padStart(4, '0')}`, { recette: 'r1', produit: 'p1', quantite: 1 })))
     await pullAll()
@@ -106,8 +107,9 @@ describe('lecture paginée', () => {
       ...lignes,
     ])
     await pullAll()
-    expect(await db.recettesIngredients.get('ing-1500')).toBeUndefined()
-    expect(await db.recettesIngredients.count()).toBe(2344)
+    // Suppression douce : l'ingrédient reste sur l'appareil, marqué supprimé (corbeille)
+    expect((await db.recettesIngredients.get('ing-1500'))!.deletedAt).toBeInstanceOf(Date)
+    expect(await db.recettesIngredients.filter(i => !i.deletedAt).count()).toBe(2344)
   })
 })
 
@@ -198,5 +200,78 @@ describe('catalogue et catégories au démarrage', () => {
     expect((await db.produits.get('seed-prod-basilic'))!.archive).toBe(true)
     await attendre()
     expect(cloud.upserts).toHaveLength(0) // plus rien n'est renvoyé au cloud à chaque ouverture
+  })
+})
+
+describe('corbeille', () => {
+  it('une suppression est douce, apparaît dans la corbeille et part au cloud comme supprimée', async () => {
+    await db.taches.put({ id: 't1', titre: 'Acheter le cadeau', statut: 'a_faire', updatedAt: new Date(T0) } as never)
+    await attendre()
+    await supprimer('taches', 't1')
+    await attendre()
+    const t = (await db.taches.get('t1'))!
+    expect(t.deletedAt).toBeInstanceOf(Date)
+    expect(cloud.tables.get('taches')!.find(l => l.id === 't1')!.deleted_at).not.toBeNull()
+    const corbeille = await listerCorbeille()
+    expect(corbeille.map(e => [e.typeLibelle, e.libelle])).toEqual([['Tâches', 'Acheter le cadeau']])
+  })
+
+  it('restaurer retire la marque, ici et dans le cloud', async () => {
+    await db.taches.put({ id: 't1', titre: 'Cadeau', statut: 'a_faire', updatedAt: new Date(T0) } as never)
+    await supprimer('taches', 't1')
+    await attendre()
+    await restaurer('taches', 't1')
+    await attendre()
+    const t = (await db.taches.get('t1'))! as unknown as Record<string, unknown>
+    expect('deletedAt' in t).toBe(false)
+    expect(t.archive).toBe(false)
+    expect(cloud.tables.get('taches')!.find(l => l.id === 't1')!.deleted_at).toBeNull()
+    expect(await listerCorbeille()).toHaveLength(0)
+  })
+
+  it('n\'affiche que les 30 derniers jours et ne purge jamais recettes ni produits', async () => {
+    const vieux = new Date(Date.now() - 40 * 24 * 3600 * 1000)
+    const recent = new Date(Date.now() - 2 * 24 * 3600 * 1000)
+    await ecrireDepuisCloud(db.taches, () => db.taches.bulkPut([
+      { id: 'vieille', titre: 'Vieille', deletedAt: vieux, updatedAt: vieux },
+      { id: 'recente', titre: 'Récente', deletedAt: recent, updatedAt: recent },
+    ] as never))
+    await ecrireDepuisCloud(db.recettes, () => db.recettes.put({ id: 'r1', nom: 'Rfissa', deletedAt: vieux, updatedAt: vieux } as never))
+    await ecrireDepuisCloud(db.produits, () => db.produits.put({ id: 'p1', nom: 'Curcuma', deletedAt: vieux, updatedAt: vieux } as never))
+
+    expect((await listerCorbeille()).map(e => e.id)).toEqual(['recente'])
+    cloud.upserts.length = 0
+    expect(await purgerCorbeille()).toBe(1)
+    expect(await db.taches.get('vieille')).toBeUndefined()
+    expect(await db.taches.get('recente')).toBeDefined()
+    expect(await db.recettes.get('r1')).toBeDefined()
+    expect(await db.produits.get('p1')).toBeDefined()
+    await attendre()
+    expect(cloud.upserts).toHaveLength(0) // la purge n'envoie rien au cloud
+  })
+
+  it('une suppression venue du cloud est douce sur l\'appareil (restaurable)', async () => {
+    await ecrireDepuisCloud(db.evenements, () => db.evenements.put({ id: 'e1', titre: 'Mariage', updatedAt: new Date(T0) } as never))
+    cloud.tables.set('evenements', [ligne('e1', { titre: 'Mariage' }, '2026-11-20T10:00:00.000Z')])
+    await pullAll()
+    const e = (await db.evenements.get('e1'))!
+    expect(e).toBeDefined()
+    expect(e.deletedAt).toBeInstanceOf(Date)
+    expect((await listerCorbeille()).map(x => x.libelle)).toEqual(['Mariage'])
+  })
+})
+
+describe('envoi des éléments jamais arrivés dans le cloud', () => {
+  it('envoie seulement ce qui manque, sauf les catégories d\'activités', async () => {
+    cloud.tables.set('programmes_pedagogiques', [ligne('deja-la', { titre: 'Déjà synchronisé' })])
+    await ecrireDepuisCloud(db.programmesPedagogiques, () => db.programmesPedagogiques.bulkPut([
+      { id: 'deja-la', titre: 'Déjà synchronisé', updatedAt: new Date(T0) },
+      { id: 'aventuriers', titre: 'Les Petits Aventuriers', updatedAt: new Date(T0) },
+    ] as never))
+    await ecrireDepuisCloud(db.categoriesActivites, () => db.categoriesActivites.put({ id: 'cat-x', nom: 'Motricité' } as never))
+    cloud.upserts.length = 0
+
+    expect(await envoyerElementsManquants()).toBe(1)
+    expect(cloud.upserts).toEqual([{ table: 'programmes_pedagogiques', id: 'aventuriers' }])
   })
 })

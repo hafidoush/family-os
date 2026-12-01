@@ -21,6 +21,7 @@ import { useHabitudesEditable } from '../../shared/hooks/useHabitudes';
 import type { Membre, CategorieProduit, CategorieRecette, JourSemaineNum, HabitBatchCooking } from '@shared/types';
 
 import { SectionSauvegarde } from './SectionSauvegarde';
+import { SectionCorbeille } from './SectionCorbeille';
 
 import './ParametresModule.css';
 
@@ -343,6 +344,8 @@ function SectionDonnees() {
       <h2 className="param-section__title">Données</h2>
 
       <SectionSauvegarde />
+
+      <SectionCorbeille />
 
       {importMsg && <p className="param-card__msg">{importMsg}</p>}
 
@@ -923,14 +926,15 @@ function SectionSync() {
     }
 
     const confirmed = window.confirm(
-      `Le cloud contient des recettes. Cette action va remplacer tes recettes locales par celles du cloud. Continuer ?`
+      `Récupérer les recettes du cloud ? Les versions plus récentes dans le cloud remplacent celles de cet appareil ; rien n'est effacé.`
     )
     if (!confirmed) return
 
     setPullingRecettes(true)
     setRepairMsg('')
     try {
-      await db.recettes.clear()
+      // Plus d'effacement préalable : la récupération lit tout le cloud et
+      // n'écrase que ce qui y est plus récent (une recette seulement locale est gardée).
       await pullAll()
       const count = await db.recettes.count()
       setRepairMsg(`${count} recette(s) réimportées depuis le cloud.`)

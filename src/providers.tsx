@@ -3,6 +3,7 @@ import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
 import { TouchBackend } from 'react-dnd-touch-backend'
 import { db } from './core/db/database'
+import { purgerCorbeille } from './core/db/corbeille'
 import { emit } from './core/automation/engine'
 import { searchService } from './core/search/SearchService'
 import { seedDatabase } from './core/db/seed'
@@ -19,30 +20,11 @@ function useDnDBackend() {
   return isTouchDevice ? TouchBackend : HTML5Backend
 }
 
-// ─── Purge soft-delete > 30 jours ────────────────────────────────────────────
+// ─── Purge de la corbeille (éléments supprimés depuis plus de 30 jours) ─────
+// Recettes, produits et éléments encore cités ne sont jamais effacés (voir JAMAIS_PURGES).
 async function purgeSoftDeletes() {
-  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  // Recettes et ingrédients exclus — trop précieux, jamais purger automatiquement
-  const tables = [
-    'taches', 'evenements', 'wishlistItems', 'humeurs', 'notes',
-    'enveloppes', 'transactions', 'activites',
-    'planificationsActivites', 'competences', 'elementsReligion',
-    'menus', 'menuSlots', 'coursesItems',
-    'projetsMaison', 'souvenirs', 'selfCareItems', 'pensees',
-  ] as const;
-
-  for (const table of tables) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const t = (db as any)[table];
-    if (!t) continue;
-    const expired = await t
-      .filter((r: { deletedAt?: string }) => !!r.deletedAt && r.deletedAt < cutoff)
-      .toArray();
-    if (expired.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await t.bulkDelete(expired.map((r: any) => r.id));
-    }
-  }
+  const n = await purgerCorbeille()
+  if (n) console.log(`[FamilyOS] Corbeille : ${n} élément(s) de plus de 30 jours effacé(s) de l'appareil.`)
 }
 
 // ─── DB initialisation ───────────────────────────────────────────────────────

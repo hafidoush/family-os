@@ -10,6 +10,7 @@ import { useState, useCallback } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../../core/db/database'
 import { newEntity, withUpdate } from '../../../core/db/helpers'
+import { supprimer } from '../../../core/db/corbeille'
 import type { Activite, CategorieActivite, PlanificationActivite, ActiviteProgramme } from '../../../shared/types'
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -414,7 +415,7 @@ export function SectionPlanning() {
   // ── Supprimer une planification enregistrée ───────────────────────────────
 
   const supprimerPlanif = useCallback(async (id: string) => {
-    await db.planificationsActivites.delete(id)
+    await supprimer('planificationsActivites', id)
   }, [])
 
   // ── Confirmer tous les drafts ─────────────────────────────────────────────

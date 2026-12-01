@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useAuth } from '../auth/AuthContext'
-import { pullAll, installDexieHooks, startRealtime, stopRealtime, pushRecord, drainQueue, setHooksSuppressed, softDeleteRecord } from './syncService'
+import { pullAll, installDexieHooks, startRealtime, stopRealtime, pushRecord, drainQueue, setHooksSuppressed, softDeleteRecord, envoyerElementsManquants } from './syncService'
 import { db } from '../db/database'
 import { v4 as uuid } from 'uuid'
 import { loadOpenAIKeyFromCloud } from '../ai/openaiService'
@@ -11,6 +11,18 @@ import { repairCatalogueProduits } from '../db/seed'
 // Idempotent — upsert côté Supabase, jamais de doublon.
 const PUSH_ALL_INTERVAL_MS = 60 * 60 * 1000
 const PUSH_ALL_KEY = 'sync.lastPushAllAt'
+
+// Envoi des éléments jamais arrivés dans le cloud : au plus une fois toutes les 12 h
+// (une requête d'identifiants par table, puis seulement ce qui manque).
+const ENVOI_MANQUANTS_KEY = 'family_os_envoi_manquants_at'
+async function envoyerManquantsSiBesoin(): Promise<void> {
+  try {
+    const dernier = Number(localStorage.getItem(ENVOI_MANQUANTS_KEY) ?? 0)
+    if (Date.now() - dernier < 12 * 60 * 60 * 1000) return
+  } catch { /* stockage indisponible : on envoie quand même */ }
+  await envoyerElementsManquants()
+  try { localStorage.setItem(ENVOI_MANQUANTS_KEY, String(Date.now())) } catch { /* ignoré */ }
+}
 
 export async function pushAllLocalData(force = false) {
   if (!force) {
@@ -115,6 +127,7 @@ export function useSyncOnMount() {
       .then(() => safe(drainQueue, 'drainQueue'))
       .then(() => safe(pushAllLocalData, 'pushAllLocalData'))
       .then(() => purgeUUIDCategoriesProduits().catch(e => console.warn('[sync] purgeUUIDCategoriesProduits non-fatal:', e)))
+      .then(() => safe(envoyerManquantsSiBesoin, 'envoyerElementsManquants'))
 
     startRealtime()
 

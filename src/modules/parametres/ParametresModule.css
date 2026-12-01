@@ -571,3 +571,33 @@
   font-weight: 600;
   color: #2E7D32;
 }
+
+/* ── Corbeille ── */
+.corbeille-filtre {
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-border, #E5E7EB);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--color-text-2, #6B6880);
+  cursor: pointer;
+}
+.corbeille-filtre--actif {
+  border-color: #6F7ED6;
+  background: #6F7ED6;
+  color: #fff;
+}
+.corbeille-restaurer {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #6F7ED6;
+  border-radius: 10px;
+  background: transparent;
+  color: #6F7ED6;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
