@@ -1,7 +1,7 @@
 /* ══ Agenda & Événements — reprise au pixel du prototype « Notre vie de famille »
    Couleurs : celles de Family OS uniquement (variables de l'app + palette --ag-*). ══ */
 .ag {
-  --bg: var(--bg-app); --surface: var(--surface-1); --surface2: var(--bg-sunken); --text: var(--text-primary);
+  --bg: #fff; --surface: var(--surface-1); --surface2: var(--bg-sunken); --text: var(--text-primary);
   --text2: var(--text-secondary); --accent: var(--color-lavender-600); --on-accent: #fff; --border: var(--border-subtle);
   --danger: var(--color-danger-700); --warn: var(--color-warning-700);
   --glass: color-mix(in srgb, var(--surface-1) 78%, transparent); --glass-b: color-mix(in srgb, #fff 65%, transparent);
@@ -11,8 +11,8 @@
   font: 500 15px/1.4 Manrope, -apple-system, BlinkMacSystemFont, sans-serif;
   padding-bottom: calc(var(--nav-pill-clearance, 96px) + 16px);
 }
-:root[data-theme="dark"] .ag { --sh-card: none; --sh-float: 0 8px 32px rgba(0,0,0,.5); --glass-b: rgba(255,255,255,.08); --danger: var(--color-danger-500); --accent: var(--color-lavender-400); --on-accent: #17141f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ag { --sh-card: none; --sh-float: 0 8px 32px rgba(0,0,0,.5); --glass-b: rgba(255,255,255,.08); --danger: var(--color-danger-500); --accent: var(--color-lavender-400); --on-accent: #17141f; } }
+:root[data-theme="dark"] .ag { --bg: var(--bg-app); --sh-card: none; --sh-float: 0 8px 32px rgba(0,0,0,.5); --glass-b: rgba(255,255,255,.08); --danger: var(--color-danger-500); --accent: var(--color-lavender-400); --on-accent: #17141f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ag { --bg: var(--bg-app); --sh-card: none; --sh-float: 0 8px 32px rgba(0,0,0,.5); --glass-b: rgba(255,255,255,.08); --danger: var(--color-danger-500); --accent: var(--color-lavender-400); --on-accent: #17141f; } }
 .ag *, .ag-sheet * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
 .ag button, .ag input, .ag select, .ag textarea, .ag-sheet button, .ag-sheet input, .ag-sheet select, .ag-sheet textarea { font: inherit; color: inherit; }
 .ag button, .ag-sheet button { cursor: pointer; background: none; border: 0; padding: 0; }
@@ -191,13 +191,13 @@
 .ag .cats button.on, .ag-sheet .cats button.on { box-shadow: inset 0 0 0 1px currentColor; border-color: currentColor; }
 /* ---------- fenêtres du bas ---------- */
 .ag-sheet {
-  --bg: var(--bg-app); --surface: var(--surface-1); --surface2: var(--bg-sunken); --text: var(--text-primary); --text2: var(--text-secondary);
+  --bg: #fff; --surface: var(--surface-1); --surface2: var(--bg-sunken); --text: var(--text-primary); --text2: var(--text-secondary);
   --accent: var(--color-lavender-600); --on-accent: #fff; --border: var(--border-default); --danger: var(--color-danger-700);
   --sh-float: 0 8px 32px rgba(20,25,20,.14); --ease: cubic-bezier(.2,.8,.2,1); --ease-in: cubic-bezier(.16,1,.3,1);
   position: fixed; inset: 0; z-index: 950; font: 500 15px/1.4 Manrope, -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text);
 }
-:root[data-theme="dark"] .ag-sheet { --accent: var(--color-lavender-400); --on-accent: #17141f; --danger: var(--color-danger-500); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ag-sheet { --accent: var(--color-lavender-400); --on-accent: #17141f; --danger: var(--color-danger-500); } }
+:root[data-theme="dark"] .ag-sheet { --bg: var(--bg-app); --accent: var(--color-lavender-400); --on-accent: #17141f; --danger: var(--color-danger-500); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ag-sheet { --bg: var(--bg-app); --accent: var(--color-lavender-400); --on-accent: #17141f; --danger: var(--color-danger-500); } }
 .ag-sheet .shade { position: absolute; inset: 0; background: rgba(10,14,10,.38); animation: ag-fade 220ms; }
 @keyframes ag-fade { from { opacity: 0; } }
 .ag-sheet .panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); animation: ag-up 300ms var(--ease-in); box-shadow: var(--sh-float); }
@@ -229,3 +229,7 @@
 
 /* Icônes au trait (une règle générale de l’app remplit les SVG) */
 .ag svg.i, .ag svg.i *, .ag-sheet svg.i, .ag-sheet svg.i *, .accueil-agenda svg.i, .accueil-agenda svg.i * { fill: none !important; }
+
+/* Fond blanc : les cases vides gardent un contour très fin pour rester lisibles */
+.ag .day:not(.has):not(.out) { border-color: var(--border-subtle); }
+.ag .strip button:not(.on), .ag .arrows, .ag .round { border: 1px solid var(--border-subtle); }
