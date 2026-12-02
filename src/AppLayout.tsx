@@ -14,6 +14,7 @@
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useOfflineStatus } from './shared/hooks/useOfflineStatus';
 import { ToastContainer } from './shared/components/ui/ToastContainer/ToastContainer';
+import { SyncPastille } from './shared/components/layout/SyncPastille/SyncPastille';
 import './styles/shell.css';
 
 // ---------------------------------------------------------------------------
@@ -214,6 +215,7 @@ export default function AppLayout() {
         </ul>
         <div className="fos-nav-settings">
           <NavItem mod={settingsModule} variant="sidebar" />
+          <SyncPastille variante="laterale" />
         </div>
       </nav>
 
@@ -237,6 +239,7 @@ export default function AppLayout() {
             </NavLink>
           );
         })}
+        <SyncPastille variante="barre" />
       </nav>
 
       {/* Bandeau offline */}
