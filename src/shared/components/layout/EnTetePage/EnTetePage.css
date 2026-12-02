@@ -1,0 +1,20 @@
+.entete-page {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  padding: max(20px, env(safe-area-inset-top)) 16px 12px;
+}
+.entete-page__sous-titre {
+  margin: 0 0 2px; font-family: var(--font-body); font-size: var(--text-xs);
+  font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary);
+}
+.entete-page__titre {
+  margin: 0; font-family: var(--font-display); font-size: var(--text-3xl);
+  font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary);
+}
+.entete-page__actions { display: flex; align-items: center; gap: 4px; }
+.entete-page__parametres {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: none; border: 0; border-radius: 999px; cursor: pointer;
+  color: var(--text-secondary); -webkit-tap-highlight-color: transparent;
+}
+.entete-page__parametres:active { background: var(--color-lavender-50); }
+.entete-page__parametres svg { fill: none; }

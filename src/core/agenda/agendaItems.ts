@@ -31,6 +31,7 @@ export interface ItemAgenda {
   dateFin?: string
   titre: string
   heure?: string
+  lieu?: string
   categorie?: CategorieEvenement
   couleur?: string
   photoId?: string
@@ -186,7 +187,7 @@ export function projeterAgenda(s: SourcesAgenda, debut: string, fin: string): It
       items.push({
         cle: `evenement:${e.id}:${jour}`, source: 'evenement', sourceId: e.id,
         date: jour, dateFin: duree ? ajouterJours(jour, duree) : undefined,
-        titre, heure, categorie: categorieEvenement(e), couleur: e.couleur, photoId: e.photoId,
+        titre, heure, lieu: e.lieu, categorie: categorieEvenement(e), couleur: e.couleur, photoId: e.photoId,
         discret: estDiscret(e),
       })
     }

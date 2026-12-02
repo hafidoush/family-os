@@ -459,3 +459,16 @@ body {
     font-weight: 500;
   }
 }
+
+/* Bouton « Ajouter » de la barre latérale (phase 2) */
+.fos-nav-ajout {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 0 8px 16px; min-height: 44px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--color-lavender-200); background: var(--color-lavender-50);
+  color: var(--color-lavender-700); font-family: var(--font-body); font-weight: 600;
+}
+.fos-nav-ajout > span:first-child { font-size: 20px; line-height: 1; }
+.fos-nav-ajout .nav-label { display: none; }
+@media (min-width: 1024px) { .fos-nav-ajout .nav-label { display: inline; } }
+
+.fos-pill-item:hover { text-decoration: none; }

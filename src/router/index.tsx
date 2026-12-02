@@ -11,6 +11,9 @@ import { useAuth } from '../core/auth/AuthContext'
 import LoginPage from '../modules/auth/LoginPage'
 
 // ── Lazy imports — chaque module est un chunk séparé ─────────────────────────
+const Agenda = lazy(() => import('../modules/agenda'))
+const AFaire = lazy(() => import('../modules/a-faire'))
+const Espaces = lazy(() => import('../modules/espaces'))
 const Dashboard        = lazy(() => import('../modules/dashboard'))
 const Cuisine          = lazy(() => import('../modules/cuisine'))
 const Enfants          = lazy(() => import('../modules/enfants'))
@@ -106,6 +109,9 @@ export function AppRouter() {
         <Route index element={<Navigate to="/dashboard" replace />} />
 
         <Route path="dashboard"    element={S(Dashboard)}  />
+        <Route path="agenda/*"     element={S(Agenda)}     />
+        <Route path="a-faire"      element={S(AFaire)}     />
+        <Route path="espaces"      element={S(Espaces)}    />
         <Route path="cuisine/*"    element={S(Cuisine)}    />
         <Route path="enfants/*"    element={S(Enfants)}    />
         <Route path="myself/*"     element={S(Myself)}     />

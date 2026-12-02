@@ -28,6 +28,7 @@ export const evenementService = {
       moduleOrigine: 'famille',
       contexteMedical: data.contexteMedical,
       archive: false,
+      ...(data.categorie ? { categorie: data.categorie } : {}),
     });
     await db.evenements.add(evenement);
 
@@ -42,6 +43,7 @@ export const evenementService = {
   async update(id: string, data: Partial<EvenementFormData>): Promise<void> {
     const patch: Partial<Evenement> = {};
     if (data.titre !== undefined) patch.titre = data.titre;
+    if (data.categorie !== undefined) patch.categorie = data.categorie;
     if (data.description !== undefined) patch.description = data.description;
     if (data.type !== undefined) patch.type = data.type;
     if (data.couleur !== undefined) patch.couleur = data.couleur;

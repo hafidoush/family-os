@@ -15,6 +15,8 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { useOfflineStatus } from './shared/hooks/useOfflineStatus';
 import { ToastContainer } from './shared/components/ui/ToastContainer/ToastContainer';
 import { SyncPastille } from './shared/components/layout/SyncPastille/SyncPastille';
+import { AjoutRapide } from './shared/components/layout/AjoutRapide/AjoutRapide';
+import { ouvrirAjoutRapide } from './shared/components/layout/AjoutRapide/ouvrirAjoutRapide';
 import './styles/shell.css';
 
 // ---------------------------------------------------------------------------
@@ -22,6 +24,20 @@ import './styles/shell.css';
 // ---------------------------------------------------------------------------
 
 const icons: Record<string, JSX.Element> = {
+  afaire: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3.5" y="4" width="5" height="5" rx="1.5" />
+      <path d="M4.8 16.5l1.4 1.4 2.6-2.8" />
+      <path d="M12 6.5h8.5M12 16.5h8.5" />
+    </svg>
+  ),
+  espaces: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+      <rect x="3" y="3.5" width="18" height="7" rx="3" />
+      <rect x="3" y="13.5" width="8" height="7" rx="3" />
+      <rect x="13" y="13.5" width="8" height="7" rx="3" />
+    </svg>
+  ),
   dashboard: (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path fillRule="evenodd" clipRule="evenodd" d="M6.448 1.75C5.54954 1.74997 4.8003 1.74995 4.20552 1.82991C3.57773 1.91432 3.01093 2.09999 2.55546 2.55546C2.09999 3.01093 1.91432 3.57773 1.82991 4.20552C1.74995 4.8003 1.74997 5.54951 1.75 6.44798V6.552C1.74997 7.45047 1.74995 8.19971 1.82991 8.79448C1.91432 9.42228 2.09999 9.98908 2.55546 10.4445C3.01093 10.9 3.57773 11.0857 4.20552 11.1701C4.8003 11.2501 5.54951 11.25 6.44798 11.25H6.552C7.45047 11.25 8.19971 11.2501 8.79448 11.1701C9.42228 11.0857 9.98908 10.9 10.4445 10.4445C10.9 9.98908 11.0857 9.42228 11.1701 8.79448C11.2501 8.19971 11.25 7.4505 11.25 6.55203V6.44801C11.25 5.54954 11.2501 4.8003 11.1701 4.20552C11.0857 3.57773 10.9 3.01093 10.4445 2.55546C9.98908 2.09999 9.42228 1.91432 8.79448 1.82991C8.19971 1.74995 7.4505 1.74997 6.55203 1.75H6.448ZM3.61612 3.61612C3.74644 3.4858 3.94393 3.37858 4.4054 3.31654C4.88843 3.2516 5.53599 3.25 6.5 3.25C7.46401 3.25 8.11157 3.2516 8.59461 3.31654C9.05607 3.37858 9.25357 3.4858 9.38389 3.61612C9.5142 3.74644 9.62143 3.94393 9.68347 4.4054C9.74841 4.88843 9.75 5.53599 9.75 6.5C9.75 7.46401 9.74841 8.11157 9.68347 8.59461C9.62143 9.05607 9.5142 9.25357 9.38389 9.38389C9.25357 9.5142 9.05607 9.62143 8.59461 9.68347C8.11157 9.74841 7.46401 9.75 6.5 9.75C5.53599 9.75 4.88843 9.74841 4.4054 9.68347C3.94393 9.62143 3.74644 9.5142 3.61612 9.38389C3.4858 9.25357 3.37858 9.05607 3.31654 8.59461C3.2516 8.11157 3.25 7.46401 3.25 6.5C3.25 5.53599 3.2516 4.88843 3.31654 4.4054C3.37858 3.94393 3.4858 3.74644 3.61612 3.61612Z" fill="currentColor"/>
@@ -141,11 +157,10 @@ interface NavModule {
 }
 
 const NAV_MODULES: NavModule[] = [
-  { path: '/dashboard',  label: "Aujourd'hui",  iconKey: 'dashboard',  ariaLabel: 'Tableau de bord' },
-  { path: '/cuisine',    label: 'Cuisine',      iconKey: 'cuisine',    ariaLabel: 'Module cuisine' },
-  { path: '/enfants',    label: 'Enfants',      iconKey: 'enfants',    ariaLabel: 'Module enfants' },
-  { path: '/foyer',      label: 'Foyer',        iconKey: 'maisondeco', ariaLabel: 'Gestion du foyer' },
-  { path: '/nous',       label: 'Nous',         iconKey: 'famille',    ariaLabel: 'Espace personnel' },
+  { path: '/dashboard',  label: "Aujourd'hui",  iconKey: 'dashboard',  ariaLabel: "Aujourd'hui" },
+  { path: '/agenda',     label: 'Agenda',       iconKey: 'calendrier', ariaLabel: 'Agenda' },
+  { path: '/a-faire',    label: 'À faire',      iconKey: 'afaire',     ariaLabel: 'À faire : tâches, courses, achats' },
+  { path: '/espaces',    label: 'Espaces',      iconKey: 'espaces',    ariaLabel: 'Espaces' },
   { path: '/parametres', label: 'Paramètres',   iconKey: 'parametres', ariaLabel: 'Paramètres' },
 ];
 
@@ -187,7 +202,8 @@ function NavItem({ mod, variant }: { mod: NavModule; variant: 'sidebar' | 'botto
  * Note : le FAB ouvre un drawer de création rapide (A-31).
  * Ce drawer est à implémenter dans un composant dédié ; ici on pose le bouton.
  */
-const PILL_ITEMS = ['/dashboard', '/cuisine', '/enfants', '/foyer', '/nous'];
+// Barre du bas : Aujourd'hui · Agenda · + · À faire · Espaces (Paramètres : icône en haut des écrans)
+const PILL_ITEMS = ['/dashboard', '/agenda', '+', '/a-faire', '/espaces'];
 
 export default function AppLayout() {
   const location = useLocation();
@@ -206,6 +222,9 @@ export default function AppLayout() {
           <div className="fos-sidebar-brand-mark">✦</div>
           <span className="fos-sidebar-brand-text">Family OS</span>
         </div>
+        <button type="button" className="fos-nav-ajout" onClick={() => ouvrirAjoutRapide()}>
+          <span aria-hidden="true">+</span><span className="nav-label">Ajouter</span>
+        </button>
         <ul className="fos-nav" role="list">
           {mainModules.map(mod => (
             <li key={mod.path} role="listitem">
@@ -225,11 +244,18 @@ export default function AppLayout() {
       </main>
 
       <ToastContainer />
+      <AjoutRapide />
     </div>
 
       {/* ── Floating pill nav — hors du shell pour éviter le clipping iOS overflow:hidden ── */}
       <nav className="fos-pill" aria-label="Navigation">
         {PILL_ITEMS.map(path => {
+          if (path === '+') return (
+            <button key="+" type="button" className="fos-pill-fab" aria-label="Ajouter une tâche, un événement ou une idée"
+              onClick={() => ouvrirAjoutRapide()}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          );
           const mod = NAV_MODULES.find(m => m.path === path)!;
           return (
             <NavLink key={mod.path} to={mod.path} aria-label={mod.ariaLabel}

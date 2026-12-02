@@ -49,6 +49,8 @@ export interface EvenementFormData {
   notes?: string;
   contexteMedical: boolean;
   sousTaches?: { titre: string; fait: boolean; id?: string }[];
+  /** Agenda : catégorie choisie (sinon déduite du type) */
+  categorie?: Evenement['categorie'];
 }
 
 export interface ReunionFormData {
