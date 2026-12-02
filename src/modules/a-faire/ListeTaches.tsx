@@ -1,109 +1,106 @@
 /**
- * Liste centrale des tâches (option A de la spec), hors Ménage.
- * Cocher passe par TacheService, le service propriétaire des tâches.
+ * À faire › Tâches — liste centrale des tâches (option A), au design et au
+ * fonctionnement du prototype : groupes En retard, Aujourd'hui, Cette semaine
+ * (7 jours), Plus tard, Sans date ; trois compteurs ; filtre par événement.
+ * Inclut les éléments datés « À préparer » des événements. Hors Ménage.
  */
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useNavigate } from 'react-router-dom'
 import { db } from '../../core/db/database'
 import { newEntity } from '../../core/db/helpers'
-import { TacheService } from '../maison/services/TacheService'
 import { jourISO } from '../../core/agenda/agendaItems'
-import type { Tache } from '../../shared/types'
+import { finISO, modifierElement } from '../../core/evenements/ficheEvenement'
+import { TacheService } from '../maison/services/TacheService'
+import { CATEGORIES_EVENEMENT, categorieEvenement, styleTeinte } from '../../shared/utils/categoriesEvenement'
+import { Ck, F, Inline, add, usePhoto } from '../agenda/commun'
+import { Ligne } from '../agenda/Modules'
+import type { Evenement, Tache } from '../../shared/types'
+import '../agenda/agenda.css'
 
-type Groupe = 'retard' | 'aujourdhui' | 'avenir' | 'sansdate'
-const TITRES: Record<Groupe, string> = {
-  retard: 'En retard', aujourdhui: "Aujourd'hui", avenir: 'À venir', sansdate: 'Sans date',
-}
+interface Item { cle: string; titre: string; date?: string; fait: boolean; evenementId?: string; prep?: string; tache?: Tache }
+type Groupe = 'late' | 'today' | 'week' | 'later' | 'none'
 
-export function groupeTache(t: Pick<Tache, 'dateEcheance'>, aujourdhui: string): Groupe {
+export function groupeTache(t: Pick<Tache, 'dateEcheance'>, aujourdhui: string): 'retard' | 'aujourdhui' | 'avenir' | 'sansdate' {
   if (!t.dateEcheance) return 'sansdate'
   const j = jourISO(new Date(t.dateEcheance))
   return j < aujourdhui ? 'retard' : j === aujourdhui ? 'aujourdhui' : 'avenir'
 }
 
-function dateCourte(d: Date): string {
-  return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
-}
-
 export function ListeTaches() {
-  const [titre, setTitre] = useState('')
-  const [voirFaites, setVoirFaites] = useState(false)
-  const taches = useLiveQuery(() => db.taches
-    .filter(t => !t.deletedAt && !t.archive && t.moduleOrigine !== 'maison' && !t.parentTache)
-    .toArray(), [])
+  const navigate = useNavigate()
+  const [filtre, setFiltre] = useState('all')
+  const t = jourISO(new Date()), wk = add(t, 7)
+  const donnees = useLiveQuery(async () => {
+    const [taches, preps, evts] = await Promise.all([
+      db.taches.filter(x => !x.deletedAt && !x.archive && x.moduleOrigine !== 'maison' && !x.parentTache && x.statut !== 'fait').toArray(),
+      db.elementsEvenement.filter(x => x.type === 'prep' && !x.deletedAt && !x.archive && (x.st ?? 0) < 2).toArray(),
+      db.evenements.filter(e => !e.deletedAt && !e.archive).toArray(),
+    ])
+    return { taches, preps, evts }
+  }, [])
+  const evParId = useMemo(() => new Map((donnees?.evts ?? []).map(e => [e.id, e])), [donnees])
 
-  const aujourdhui = jourISO(new Date())
-  const { groupes, faites } = useMemo(() => {
-    const g: Record<Groupe, Tache[]> = { retard: [], aujourdhui: [], avenir: [], sansdate: [] }
-    const f: Tache[] = []
-    const ilYa7Jours = Date.now() - 7 * 86400000
-    for (const t of taches ?? []) {
-      if (t.statut === 'fait') { if (t.completeeLe && +new Date(t.completeeLe) > ilYa7Jours) f.push(t); continue }
-      g[groupeTache(t, aujourdhui)].push(t)
-    }
-    for (const liste of Object.values(g)) {
-      liste.sort((a, b) => (a.dateEcheance ? +new Date(a.dateEcheance) : Infinity) - (b.dateEcheance ? +new Date(b.dateEcheance) : Infinity)
-        || +new Date(a.createdAt) - +new Date(b.createdAt))
-    }
-    return { groupes: g, faites: f.sort((a, b) => +new Date(b.completeeLe!) - +new Date(a.completeeLe!)) }
-  }, [taches, aujourdhui])
-
-  async function ajouter() {
-    const t = titre.trim()
-    if (!t) return
-    await db.taches.add(newEntity<Tache>({ titre: t, statut: 'a_faire', moduleOrigine: 'dashboard', recurrence: false, archive: false }))
-    setTitre('')
+  const B: Record<Groupe, Item[]> = { late: [], today: [], week: [], later: [], none: [] }
+  const items: Item[] = [
+    ...(donnees?.taches ?? []).map(x => ({ cle: x.id, titre: x.titre, date: x.dateEcheance ? jourISO(new Date(x.dateEcheance)) : undefined, fait: false, evenementId: x.evenementAssocie, tache: x })),
+    ...(donnees?.preps ?? []).filter(x => evParId.has(x.evenementId)).map(x => ({ cle: x.id, titre: x.texte, date: x.date || undefined, fait: false, evenementId: x.evenementId, prep: x.id })),
+  ]
+  for (const x of items) {
+    if (filtre !== 'all' && x.evenementId !== filtre) continue
+    if (!x.date) B.none.push(x); else if (x.date < t) B.late.push(x); else if (x.date === t) B.today.push(x); else if (x.date <= wk) B.week.push(x); else B.later.push(x)
   }
+  const avenir = (donnees?.evts ?? []).filter(e => !e.recurrence && finISO(e) >= t).sort((a, b) => +new Date(a.dateDebut) - +new Date(b.dateDebut))
+  const sauter = (id: string, repli: string) => (document.getElementById(id) ?? document.getElementById(repli))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-  if (!taches) return null
-  const rien = Object.values(groupes).every(l => l.length === 0)
+  const ligne = (x: Item) => {
+    const e = x.evenementId ? evParId.get(x.evenementId) : undefined
+    const retard = !!x.date && x.date < t
+    const sous = [x.date ? `${retard ? 'En retard · ' : ''}${F.short(x.date)}` : null, e ? `${e.titre}${x.prep ? ' · à préparer' : ''}` : null].filter(Boolean).join(' · ')
+    return <Ligne key={x.cle} titre={x.titre} retard={retard} sous={sous || undefined}
+      style={x.prep ? { paddingLeft: 14 } : undefined}
+      gauche={x.prep ? undefined : <Ck on={false} onClick={() => TacheService.completerTache(x.cle)} />}
+      droite={x.prep ? <button type="button" className="state st0 press" onClick={() => modifierElement(x.prep!, { st: 2 })}>À préparer</button> : e ? <Mini e={e} /> : undefined}
+      ouvrir={() => e && navigate(`/agenda/evenement/${e.id}/${x.prep ? 'prep' : 'checklist'}`)} />
+  }
+  const bloc = (id: string, titre: string, arr: Item[], rouge?: boolean) => arr.length > 0 && (
+    <div key={id}>
+      <div className={`grp${rouge ? ' red' : ''}`} id={id}>{titre}</div>
+      <div className="list">{arr.sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(ligne)}</div>
+    </div>
+  )
+  const vide = !Object.values(B).some(a => a.length)
 
   return (
-    <div className="taches">
-      <form className="taches__ajout" onSubmit={e => { e.preventDefault(); ajouter() }}>
-        <input className="taches__champ" value={titre} onChange={e => setTitre(e.target.value)}
-          placeholder="Ajouter une tâche" aria-label="Nouvelle tâche" enterKeyHint="done" />
-        {titre.trim() && <button type="submit" className="taches__valider">Ajouter</button>}
-      </form>
-
-      {rien && <p className="taches__vide">Rien à faire pour l'instant.</p>}
-
-      {(Object.keys(TITRES) as Groupe[]).filter(g => groupes[g].length).map(g => (
-        <section key={g} className="taches__groupe">
-          <h2 className={`taches__titre${g === 'retard' ? ' taches__titre--retard' : ''}`}>{TITRES[g]}</h2>
-          <ul className="taches__liste">
-            {groupes[g].map(t => <LigneTache key={t.id} tache={t} />)}
-          </ul>
-        </section>
-      ))}
-
-      {faites.length > 0 && (
-        <section className="taches__groupe">
-          <button type="button" className="taches__bascule" onClick={() => setVoirFaites(v => !v)} aria-expanded={voirFaites}>
-            {voirFaites ? 'Masquer' : 'Voir'} les tâches faites cette semaine ({faites.length})
-          </button>
-          {voirFaites && <ul className="taches__liste">{faites.map(t => <LigneTache key={t.id} tache={t} />)}</ul>}
-        </section>
-      )}
+    <div className="ag" style={{ background: 'transparent', minHeight: 0, paddingBottom: 0 }}>
+      <div className="wrap" style={{ paddingTop: 0 }}>
+        <div className="mut">Une chose à la fois.</div>
+        <div className="stat3">
+          <button type="button" onClick={() => sauter('g-late', 'g-late')}><b style={{ color: 'var(--danger)' }}>{B.late.length}</b><small>En retard</small></button>
+          <button type="button" onClick={() => sauter('g-today', 'g-week')}><b>{B.today.length + B.week.length}</b><small>Cette semaine</small></button>
+          <button type="button" onClick={() => sauter('g-later', 'g-none')}><b>{B.later.length + B.none.length}</b><small>Plus tard</small></button>
+        </div>
+        <div className="cats" style={{ flexWrap: 'nowrap', overflowX: 'auto', margin: '14px -20px 0', padding: '0 20px 4px', scrollbarWidth: 'none' }}>
+          <button type="button" className={filtre === 'all' ? 'on' : ''} onClick={() => setFiltre('all')} style={{ background: 'var(--surface)', flex: 'none' }}>Tous</button>
+          {avenir.map(e => (
+            <button key={e.id} type="button" className={filtre === e.id ? 'on' : ''} onClick={() => setFiltre(e.id)}
+              style={{ ...styleTeinte(CATEGORIES_EVENEMENT[categorieEvenement(e)].teinte), flex: 'none' }}>{e.titre}</button>
+          ))}
+        </div>
+        {bloc('g-late', 'En retard', B.late, true)}{bloc('g-today', 'Aujourd’hui', B.today)}{bloc('g-week', 'Cette semaine', B.week)}
+        {bloc('g-later', 'Plus tard', B.later)}{bloc('g-none', 'Sans date', B.none)}
+        {vide && donnees && <div className="card empty" style={{ marginTop: 18 }}>Tout est fait.</div>}
+        <div className="grp">Ajouter</div>
+        <div className="list">
+          <Inline placeholder="Ajouter une tâche" ajouter={x => db.taches.add(newEntity<Tache>({ titre: x, statut: 'a_faire', moduleOrigine: 'dashboard', recurrence: false, archive: false }))} />
+        </div>
+      </div>
     </div>
   )
 }
 
-function LigneTache({ tache }: { tache: Tache }) {
-  const fait = tache.statut === 'fait'
-  return (
-    <li className={`tache${fait ? ' tache--faite' : ''}`}>
-      <button type="button" className="tache__case" role="checkbox" aria-checked={fait}
-        aria-label={fait ? `Rouvrir « ${tache.titre} »` : `Marquer « ${tache.titre} » comme faite`}
-        onClick={() => (fait ? TacheService.rouvrir(tache.id) : TacheService.completerTache(tache.id))}>
-        {fait && (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
-        )}
-      </button>
-      <span className="tache__texte">
-        <span className="tache__titre">{tache.titre}</span>
-        {tache.dateEcheance && <span className="tache__date">{dateCourte(new Date(tache.dateEcheance))}{tache.heureRappel ? ` · ${tache.heureRappel}` : ''}</span>}
-      </span>
-    </li>
-  )
+function Mini({ e }: { e: Evenement }) {
+  const url = usePhoto(e.photoId, 'calendrier')
+  const s = styleTeinte(CATEGORIES_EVENEMENT[categorieEvenement(e)].teinte)
+  return url ? <img className="mthumb" src={url} alt="" /> : <span className="mthumb" style={s} />
 }

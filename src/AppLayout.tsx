@@ -16,6 +16,7 @@ import { useOfflineStatus } from './shared/hooks/useOfflineStatus';
 import { ToastContainer } from './shared/components/ui/ToastContainer/ToastContainer';
 import { SyncPastille } from './shared/components/layout/SyncPastille/SyncPastille';
 import { AjoutRapide } from './shared/components/layout/AjoutRapide/AjoutRapide';
+import { ZoneToast } from './modules/agenda/commun';
 import { ouvrirAjoutRapide } from './shared/components/layout/AjoutRapide/ouvrirAjoutRapide';
 import './styles/shell.css';
 import './styles/agenda-palette.css';
@@ -246,6 +247,7 @@ export default function AppLayout() {
 
       <ToastContainer />
       <AjoutRapide />
+      <ZoneToast />
     </div>
 
       {/* ── Floating pill nav — hors du shell pour éviter le clipping iOS overflow:hidden ── */}

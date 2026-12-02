@@ -6,7 +6,9 @@
 import { Route, Routes } from 'react-router-dom'
 import { VueCalendrier } from './VueCalendrier'
 import { FicheEvenement } from './FicheEvenement'
-import { ZoneToast } from './commun'
+import { VueModule, VueValise } from './Modules'
+import { PageJour } from './PageJour'
+import { VueEvenements } from './VueEvenements'
 import './agenda.css'
 
 export default function AgendaModule() {
@@ -14,10 +16,13 @@ export default function AgendaModule() {
     <>
       <Routes>
         <Route index element={<VueCalendrier />} />
+        <Route path="evenements" element={<VueEvenements />} />
+        <Route path="jour/:date" element={<PageJour />} />
         <Route path="evenement/:id" element={<FicheEvenement />} />
+        <Route path="evenement/:id/valises/:who" element={<VueValise />} />
+        <Route path="evenement/:id/:module" element={<VueModule />} />
         <Route path="*" element={<VueCalendrier />} />
       </Routes>
-      <ZoneToast />
     </>
   )
 }
