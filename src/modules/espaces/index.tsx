@@ -12,11 +12,13 @@ interface Espace {
   description: string
   chemin: string
   teinte: string
-  liens?: { nom: string; chemin: string }[]
+  liens?: { nom: string; chemin: string; onglet?: string }[]
 }
 
 const ESPACES: Espace[] = [
   { nom: 'Cuisine', description: 'Menus, recettes et stocks', chemin: '/cuisine', teinte: 'ambre' },
+  { nom: 'Courses', description: 'Liste de courses et catalogue des produits', chemin: '/courses', teinte: 'ambre',
+    liens: [{ nom: 'Liste de courses', chemin: '/courses', onglet: 'liste' }, { nom: 'Produits', chemin: '/courses', onglet: 'produits' }] },
   { nom: 'Enfants', description: 'Activités, programme et progrès', chemin: '/enfants', teinte: 'ciel',
     liens: [{ nom: 'Activités du jour', chemin: '/activites-du-jour' }, { nom: 'Programme du jour', chemin: '/programme-du-jour' }] },
   { nom: 'Maison', description: 'Ménage à la demande et décoration', chemin: '/menage', teinte: 'sauge',
@@ -46,7 +48,8 @@ export default function EspacesPage() {
             {e.liens && (
               <div className="espace__liens">
                 {e.liens.map(l => (
-                  <button key={l.chemin} type="button" className="espace__lien" onClick={() => navigate(l.chemin)}>{l.nom}</button>
+                  <button key={l.nom} type="button" className="espace__lien"
+                    onClick={() => navigate(l.chemin, l.onglet ? { state: { tab: l.onglet } } : undefined)}>{l.nom}</button>
                 ))}
               </div>
             )}
