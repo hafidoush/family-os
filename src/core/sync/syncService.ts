@@ -103,7 +103,6 @@ export const TABLE_MAP: Record<string, string> = {
   sortiesPersonnelles:      'sorties_personnelles',
   elementsEvenement:        'elements_evenement',
   modelesJournee:           'modeles_journee',
-  planChaise:               'plan_chaise',
 }
 
 const DEXIE_TABLES = Object.keys(TABLE_MAP)

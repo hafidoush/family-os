@@ -86,7 +86,6 @@ class FamilyOSDatabase extends Dexie {
   parametresSync!: Table<ParametreSync, string>
   exportSnapshots!: Table<ExportSnapshot, string>
   modelesJournee!: Table<import('@shared/types').ModeleJournee, string>
-  planChaise!: Table<import('@shared/types').PlanChaise, string>
   elementsEvenement!: Table<import('@shared/types').ElementEvenement, string>
   photosEnAttente!: Table<import('../photos/photosEvenements').PhotoEnAttente, string>
 
@@ -633,10 +632,9 @@ class FamilyOSDatabase extends Dexie {
       elementsEvenement: 'id, evenementId, type, date, updatedAt',
     })
 
-    // ─── Version 19 — « Ma semaine » : modèles de journée et plan de la chaise ─
+    // ─── Version 19 — « Ma semaine » : modèles de journée ────────────────────
     this.version(19).stores({
       modelesJournee: 'id, type, updatedAt',
-      planChaise: 'id, updatedAt',
     })
 
     // Quand une version plus récente de l'app ouvre la base, cette page-ci se

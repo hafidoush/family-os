@@ -108,16 +108,6 @@ export interface ModeleJournee extends AuditWithDevice {
   zones?: Record<string, string>
   archive?: boolean
 }
-/** Plan de la chaise : un seul enregistrement, synchronisé */
-export interface PlanChaise extends AuditWithDevice {
-  id: string
-  started: number | null
-  stage: number
-  nights: { date: string; stage: number; ok: boolean }[]
-  done: boolean
-  justUp?: boolean
-  archive?: boolean
-}
 
 /** Catégories de l'Agenda (prototype « Notre vie de famille » + rendez-vous léger de la spec). */
 export type CategorieEvenement =

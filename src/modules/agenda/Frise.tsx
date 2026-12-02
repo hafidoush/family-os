@@ -141,7 +141,6 @@ export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
           } else {
             titre = `${b.titre} · ${sortieMeteo[0]}`
             texte = sortieMeteo[1]
-            if (meteo === 'rain') contenu = <button type="button" className="ms-plus" style={{ color: teinte(b.famille).color }} onClick={() => navigate('/routines#pluie')}>La boîte « jours de pluie » ›</button>
           }
           avantBloc = (
             <div className="ms-meteo-zone">
