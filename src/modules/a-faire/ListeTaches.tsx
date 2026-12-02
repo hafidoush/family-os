@@ -10,15 +10,15 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '../../core/db/database'
 import { newEntity } from '../../core/db/helpers'
 import { jourISO } from '../../core/agenda/agendaItems'
-import { finISO, modifierElement } from '../../core/evenements/ficheEvenement'
+import { etapeSuivante, finISO } from '../../core/evenements/ficheEvenement'
 import { TacheService } from '../maison/services/TacheService'
 import { CATEGORIES_EVENEMENT, categorieEvenement, styleTeinte } from '../../shared/utils/categoriesEvenement'
 import { Ck, F, Inline, add, usePhoto } from '../agenda/commun'
 import { Ligne } from '../agenda/Modules'
-import type { Evenement, Tache } from '../../shared/types'
+import type { ElementEvenement, Evenement, Tache } from '../../shared/types'
 import '../agenda/agenda.css'
 
-interface Item { cle: string; titre: string; date?: string; fait: boolean; evenementId?: string; prep?: string; tache?: Tache }
+interface Item { cle: string; titre: string; date?: string; fait: boolean; evenementId?: string; prep?: ElementEvenement; tache?: Tache }
 type Groupe = 'late' | 'today' | 'week' | 'later' | 'none'
 
 export function groupeTache(t: Pick<Tache, 'dateEcheance'>, aujourdhui: string): 'retard' | 'aujourdhui' | 'avenir' | 'sansdate' {
@@ -44,13 +44,13 @@ export function ListeTaches() {
   const B: Record<Groupe, Item[]> = { late: [], today: [], week: [], later: [], none: [] }
   const items: Item[] = [
     ...(donnees?.taches ?? []).map(x => ({ cle: x.id, titre: x.titre, date: x.dateEcheance ? jourISO(new Date(x.dateEcheance)) : undefined, fait: false, evenementId: x.evenementAssocie, tache: x })),
-    ...(donnees?.preps ?? []).filter(x => evParId.has(x.evenementId)).map(x => ({ cle: x.id, titre: x.texte, date: x.date || undefined, fait: false, evenementId: x.evenementId, prep: x.id })),
+    ...(donnees?.preps ?? []).filter(x => evParId.has(x.evenementId)).map(x => ({ cle: x.id, titre: x.texte, date: x.date || undefined, fait: false, evenementId: x.evenementId, prep: x })),
   ]
   for (const x of items) {
     if (filtre !== 'all' && x.evenementId !== filtre) continue
     if (!x.date) B.none.push(x); else if (x.date < t) B.late.push(x); else if (x.date === t) B.today.push(x); else if (x.date <= wk) B.week.push(x); else B.later.push(x)
   }
-  const avenir = (donnees?.evts ?? []).filter(e => !e.recurrence && finISO(e) >= t).sort((a, b) => +new Date(a.dateDebut) - +new Date(b.dateDebut))
+  const avenir = (donnees?.evts ?? []).filter(e => e.recurrence || finISO(e) >= t).sort((a, b) => +new Date(a.dateDebut) - +new Date(b.dateDebut))
   const sauter = (id: string, repli: string) => (document.getElementById(id) ?? document.getElementById(repli))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   const ligne = (x: Item) => {
@@ -60,7 +60,7 @@ export function ListeTaches() {
     return <Ligne key={x.cle} titre={x.titre} retard={retard} sous={sous || undefined}
       style={x.prep ? { paddingLeft: 14 } : undefined}
       gauche={x.prep ? undefined : <Ck on={false} onClick={() => TacheService.completerTache(x.cle)} />}
-      droite={x.prep ? <button type="button" className="state st0 press" onClick={() => modifierElement(x.prep!, { st: 2 })}>À préparer</button> : e ? <Mini e={e} /> : undefined}
+      droite={x.prep ? <EtatPrep x={x.prep} /> : e ? <Mini e={e} /> : undefined}
       ouvrir={() => e && navigate(`/agenda/evenement/${e.id}/${x.prep ? 'prep' : 'checklist'}`)} />
   }
   const bloc = (id: string, titre: string, arr: Item[], rouge?: boolean) => arr.length > 0 && (
@@ -103,4 +103,10 @@ function Mini({ e }: { e: Evenement }) {
   const url = usePhoto(e.photoId, 'calendrier')
   const s = styleTeinte(CATEGORIES_EVENEMENT[categorieEvenement(e)].teinte)
   return url ? <img className="mthumb" src={url} alt="" /> : <span className="mthumb" style={s} />
+}
+
+const STP = ['À préparer', 'Prêt', 'Emporté'], TEINTES = ['', 'ambre', 'vert']
+function EtatPrep({ x }: { x: ElementEvenement }) {
+  const st = x.st ?? 0, t = TEINTES[st]
+  return <button type="button" className={`state press${t ? '' : ' st0'}`} style={t ? styleTeinte(t) : undefined} onClick={() => etapeSuivante(x)}>{STP[st]}</button>
 }

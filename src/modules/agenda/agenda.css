@@ -233,3 +233,7 @@
 /* Fond blanc : les cases vides gardent un contour très fin pour rester lisibles */
 .ag .day:not(.has):not(.out) { border-color: var(--border-subtle); }
 .ag .strip button:not(.on), .ag .arrows, .ag .round { border: 1px solid var(--border-subtle); }
+.ag .calhead h1 { white-space: nowrap; }
+.ag .arrows { flex: none; }
+.ag-sheet .tabs3 button:not(.on) { background: var(--surface2); }
+.ag-sheet select.fld { -webkit-appearance: menulist; appearance: auto; }

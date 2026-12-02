@@ -14,7 +14,17 @@ import { evenementService } from '../modules/famille/services/evenementService'
 async function demo() {
   // Repart de zéro pour les événements de démonstration (préfixe « Démo » dans les notes)
   const anciens = await db.evenements.filter(e => (e.notes ?? '') === 'demo').toArray()
-  for (const e of anciens) await db.evenements.delete(e.id)
+  for (const e of anciens) {
+    // (base de test uniquement) tout ce qui appartient aux anciennes démonstrations
+    await db.taches.where('id').anyOf((await db.taches.filter(t => t.evenementAssocie === e.id).toArray()).map(t => t.id)).delete()
+    await db.coursesItems.where('evenementId').equals(e.id).delete()
+    await db.elementsEvenement.where('evenementId').equals(e.id).delete()
+    await db.evenements.delete(e.id)
+  }
+  // tâches orphelines laissées par une démonstration précédente
+  const ids = new Set((await db.evenements.toArray()).map(e => e.id))
+  const orphelines = await db.taches.filter(t => !!t.evenementAssocie && !ids.has(t.evenementAssocie)).toArray()
+  await db.taches.bulkDelete(orphelines.map(t => t.id))
 
   const ev = async (d: Parameters<typeof creerEvenement>[0], extra: Record<string, unknown> = {}) => {
     const id = await creerEvenement(d)
