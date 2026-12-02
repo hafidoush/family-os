@@ -51,8 +51,8 @@ describe('Catégories d\'événement', () => {
 
 describe('Base de l\'appareil en version 16', () => {
   it('passe en version 16 avec les deux nouveaux index (puis 17 et 18)', () => {
-    expect(SCHEMA_VERSION).toBe(18)
-    expect(db.verno).toBe(18)
+    expect(SCHEMA_VERSION).toBe(19)
+    expect(db.verno).toBe(19)
     expect(db.evenements.schema.idxByName.categorie).toBeDefined()
     expect(db.coursesItems.schema.idxByName.evenementId).toBeDefined()
   })

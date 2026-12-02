@@ -14,7 +14,7 @@ import type {
 } from '@shared/types'
 
 // ─── Version du schéma — incrémenter à chaque migration ──────────────────────
-export const SCHEMA_VERSION = 18
+export const SCHEMA_VERSION = 19
 
 // ─── Définition de la base ────────────────────────────────────────────────────
 class FamilyOSDatabase extends Dexie {
@@ -85,6 +85,8 @@ class FamilyOSDatabase extends Dexie {
   // Système
   parametresSync!: Table<ParametreSync, string>
   exportSnapshots!: Table<ExportSnapshot, string>
+  modelesJournee!: Table<import('@shared/types').ModeleJournee, string>
+  planChaise!: Table<import('@shared/types').PlanChaise, string>
   elementsEvenement!: Table<import('@shared/types').ElementEvenement, string>
   photosEnAttente!: Table<import('../photos/photosEvenements').PhotoEnAttente, string>
 
@@ -629,6 +631,12 @@ class FamilyOSDatabase extends Dexie {
     // dans taches et les courses dans coursesItems (aucune copie).
     this.version(18).stores({
       elementsEvenement: 'id, evenementId, type, date, updatedAt',
+    })
+
+    // ─── Version 19 — « Ma semaine » : modèles de journée et plan de la chaise ─
+    this.version(19).stores({
+      modelesJournee: 'id, type, updatedAt',
+      planChaise: 'id, updatedAt',
     })
 
     // Quand une version plus récente de l'app ouvre la base, cette page-ci se

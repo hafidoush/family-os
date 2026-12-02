@@ -12,6 +12,9 @@ import { TacheService } from '../modules/maison/services/TacheService'
 import { evenementService } from '../modules/famille/services/evenementService'
 
 async function demo() {
+  await (await import('../core/agenda/calendrierScolaireAgenda')).assurerCalendrierScolaire()
+  await (await import('../core/maSemaine/modeles')).assurerModelesJournee()
+  ;(await import('../core/agenda/suiviCalendrier')).suivreCalendrierScolaire()
   // Repart de zéro pour les événements de démonstration (préfixe « Démo » dans les notes)
   const anciens = await db.evenements.filter(e => (e.notes ?? '') === 'demo').toArray()
   for (const e of anciens) {

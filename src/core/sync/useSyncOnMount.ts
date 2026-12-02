@@ -129,6 +129,8 @@ export function useSyncOnMount() {
       .then(() => repairCatalogueProduits().catch(e => console.warn('[sync] repairCatalogueProduits non-fatal:', e)))
       // Vacances, fériés et sorties du mercredi : importés une seule fois dans l'Agenda (identifiants stables)
       .then(() => import('../agenda/calendrierScolaireAgenda').then(m => m.assurerCalendrierScolaire()).catch(e => console.warn('[sync] calendrier scolaire non-fatal:', e)))
+      // Modèles de journée « Ma semaine » : blocs du prototype, créés une seule fois
+      .then(() => import('../maSemaine/modeles').then(m => m.assurerModelesJournee()).catch(e => console.warn('[sync] modèles de journée non-fatal:', e)))
       .then(() => safe(drainQueue, 'drainQueue'))
       .then(() => safe(async () => { await envoyerPhotosEnAttente() }, 'envoyerPhotosEnAttente'))
       // Léger (une requête d'identifiants par table) : avant l'envoi complet, qui peut durer plusieurs minutes

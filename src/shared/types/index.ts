@@ -82,6 +82,43 @@ export type TypeEvenement =
   | 'medical'
 export type FrequenceEvenement = 'quotidienne' | 'hebdomadaire' | 'mensuelle' | 'annuelle'
 
+/** « Ma semaine » : familles de blocs et modèles de journée */
+export type FamilleBloc = 'travail' | 'maison' | 'enfants' | 'moi' | 'nuit'
+export type TypeModele = 'ecole' | 'maison-semaine' | 'maison-weekend'
+export type LienBloc = 'menage' | 'cuisine' | 'activites' | 'routines'
+/** Contenu calculé à l'affichage (relié aux modules) */
+export type SpecialBloc = 'menage-quotidien' | 'zone' | 'diner' | 'sortie' | 'moment' | 'routine'
+export interface BlocJournee {
+  id: string
+  debut: string        // HH:mm
+  fin?: string         // HH:mm (absent pour le dernier bloc « Au lit »)
+  famille: FamilleBloc
+  icone: string
+  titre: string
+  texte: string
+  lien?: LienBloc
+  special?: SpecialBloc
+}
+export interface ModeleJournee extends AuditWithDevice {
+  id: string
+  type: TypeModele
+  nom: string
+  blocs: BlocJournee[]
+  /** École : zone de ménage par jour (1 = lundi … 5 = vendredi) */
+  zones?: Record<string, string>
+  archive?: boolean
+}
+/** Plan de la chaise : un seul enregistrement, synchronisé */
+export interface PlanChaise extends AuditWithDevice {
+  id: string
+  started: number | null
+  stage: number
+  nights: { date: string; stage: number; ok: boolean }[]
+  done: boolean
+  justUp?: boolean
+  archive?: boolean
+}
+
 /** Catégories de l'Agenda (prototype « Notre vie de famille » + rendez-vous léger de la spec). */
 export type CategorieEvenement =
   | 'voyage' | 'mariage' | 'anniv' | 'ecole' | 'ramadan' | 'maison' | 'famille' | 'rdv'
