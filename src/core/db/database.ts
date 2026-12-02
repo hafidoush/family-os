@@ -14,7 +14,7 @@ import type {
 } from '@shared/types'
 
 // ─── Version du schéma — incrémenter à chaque migration ──────────────────────
-export const SCHEMA_VERSION = 17
+export const SCHEMA_VERSION = 18
 
 // ─── Définition de la base ────────────────────────────────────────────────────
 class FamilyOSDatabase extends Dexie {
@@ -85,6 +85,7 @@ class FamilyOSDatabase extends Dexie {
   // Système
   parametresSync!: Table<ParametreSync, string>
   exportSnapshots!: Table<ExportSnapshot, string>
+  elementsEvenement!: Table<import('@shared/types').ElementEvenement, string>
   photosEnAttente!: Table<import('../photos/photosEvenements').PhotoEnAttente, string>
 
   constructor() {
@@ -621,6 +622,13 @@ class FamilyOSDatabase extends Dexie {
     // Photos pas encore envoyées au cloud : sur l'appareil seulement, jamais synchronisées.
     this.version(17).stores({
       photosEnAttente: 'id, creeLe',
+    })
+
+    // ─── Version 18 — éléments des modules d'événement (Agenda, prototype) ──
+    // Valises, à préparer, invités, idées, programme, budget. La checklist reste
+    // dans taches et les courses dans coursesItems (aucune copie).
+    this.version(18).stores({
+      elementsEvenement: 'id, evenementId, type, date, updatedAt',
     })
 
     // Quand une version plus récente de l'app ouvre la base, cette page-ci se

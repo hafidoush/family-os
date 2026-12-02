@@ -1,0 +1,27 @@
+/* Palette de l'Agenda, tirée des couleurs de Family OS (validée le 02/12/2026).
+   Recette des boutons « Faire / Acheter / Planifier » : fond transparent,
+   contour de la même couleur, texte foncé de la même famille. */
+:root {
+  --ag-lavande-fond: rgba(167,139,250,.18); --ag-lavande-bord: rgba(167,139,250,.35); --ag-lavande-encre: #5B52C4; --ag-lavande-plein: hsl(255,70%,93%);
+  --ag-ambre-fond: rgba(251,191,36,.18);    --ag-ambre-bord: rgba(251,191,36,.4);     --ag-ambre-encre: #92600A;   --ag-ambre-plein: hsl(45,95%,90%);
+  --ag-orange-fond: rgba(251,146,60,.15);   --ag-orange-bord: rgba(251,146,60,.35);   --ag-orange-encre: #C2440A;  --ag-orange-plein: hsl(27,95%,92%);
+  --ag-ciel-fond: hsla(208,70%,60%,.16);    --ag-ciel-bord: hsla(208,70%,60%,.38);    --ag-ciel-encre: hsl(208,55%,33%); --ag-ciel-plein: hsl(208,70%,92%);
+  --ag-rose-fond: hsla(340,65%,65%,.16);    --ag-rose-bord: hsla(340,65%,65%,.38);    --ag-rose-encre: hsl(340,50%,38%); --ag-rose-plein: hsl(340,65%,93%);
+  --ag-vert-fond: hsla(142,50%,50%,.15);    --ag-vert-bord: hsla(142,50%,50%,.36);    --ag-vert-encre: hsl(142,50%,26%); --ag-vert-plein: hsl(142,45%,91%);
+  --ag-violet-fond: hsla(280,60%,65%,.16);  --ag-violet-bord: hsla(280,60%,65%,.38);  --ag-violet-encre: hsl(280,45%,36%); --ag-violet-plein: hsl(280,60%,93%);
+  --ag-gris-fond: hsla(240,6%,60%,.14);     --ag-gris-bord: hsla(240,6%,60%,.34);     --ag-gris-encre: hsl(240,5%,30%); --ag-gris-plein: hsl(240,8%,93%);
+}
+:root[data-theme="dark"] {
+  --ag-lavande-encre: #C4B8FF; --ag-ambre-encre: #F5CC6B; --ag-orange-encre: #FFB27A; --ag-ciel-encre: hsl(208,80%,78%);
+  --ag-rose-encre: hsl(340,75%,80%); --ag-vert-encre: hsl(142,50%,70%); --ag-violet-encre: hsl(280,65%,82%); --ag-gris-encre: hsl(240,8%,78%);
+  --ag-lavande-plein: hsl(255,25%,24%); --ag-ambre-plein: hsl(40,30%,22%); --ag-orange-plein: hsl(25,30%,22%); --ag-ciel-plein: hsl(208,30%,22%);
+  --ag-rose-plein: hsl(340,25%,23%); --ag-vert-plein: hsl(142,22%,20%); --ag-violet-plein: hsl(280,22%,24%); --ag-gris-plein: hsl(240,6%,22%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ag-lavande-encre: #C4B8FF; --ag-ambre-encre: #F5CC6B; --ag-orange-encre: #FFB27A; --ag-ciel-encre: hsl(208,80%,78%);
+    --ag-rose-encre: hsl(340,75%,80%); --ag-vert-encre: hsl(142,50%,70%); --ag-violet-encre: hsl(280,65%,82%); --ag-gris-encre: hsl(240,8%,78%);
+    --ag-lavande-plein: hsl(255,25%,24%); --ag-ambre-plein: hsl(40,30%,22%); --ag-orange-plein: hsl(25,30%,22%); --ag-ciel-plein: hsl(208,30%,22%);
+    --ag-rose-plein: hsl(340,25%,23%); --ag-vert-plein: hsl(142,22%,20%); --ag-violet-plein: hsl(280,22%,24%); --ag-gris-plein: hsl(240,6%,22%);
+  }
+}

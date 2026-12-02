@@ -18,6 +18,7 @@ import { SyncPastille } from './shared/components/layout/SyncPastille/SyncPastil
 import { AjoutRapide } from './shared/components/layout/AjoutRapide/AjoutRapide';
 import { ouvrirAjoutRapide } from './shared/components/layout/AjoutRapide/ouvrirAjoutRapide';
 import './styles/shell.css';
+import './styles/agenda-palette.css';
 
 // ---------------------------------------------------------------------------
 // Icônes SVG minimalistes

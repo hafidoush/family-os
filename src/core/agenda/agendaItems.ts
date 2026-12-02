@@ -12,12 +12,12 @@
  * `projeterAgenda` est une fonction pure (testée) ; `getAgendaItems` lit la base.
  */
 import { db } from '../db/database'
-import type { CategorieEvenement, Evenement, Menu, MenuSlot, PlanificationActivite, Tache, TypeRepas } from '../../shared/types'
+import type { CategorieEvenement, ElementEvenement, Evenement, Menu, MenuSlot, PlanificationActivite, Tache, TypeRepas } from '../../shared/types'
 import { categorieEvenement, estDiscret } from '../../shared/utils/categoriesEvenement'
 import { periodesScolaires } from '../../shared/utils/calendrierScolaire'
 import { getNocesLabel } from '../../shared/utils/noces'
 
-export type SourceAgenda = 'evenement' | 'periode' | 'ferie' | 'repas' | 'tache' | 'activite'
+export type SourceAgenda = 'evenement' | 'periode' | 'ferie' | 'repas' | 'tache' | 'activite' | 'preparer' | 'programme'
 
 export interface ItemAgenda {
   /** Clé unique de l'élément affiché (source, identifiant d'origine, jour) */
@@ -39,6 +39,11 @@ export interface ItemAgenda {
   /** Repas : type de repas ; tâche : faite ou non */
   repas?: TypeRepas
   fait?: boolean
+  /** Tâche, élément à préparer ou étape de programme : l'événement auquel il appartient */
+  evenementId?: string
+  /** Événement : cadrage de la photo */
+  photoFocus?: Evenement['photoFocus']
+  note?: string
 }
 
 export interface SourcesAgenda {
@@ -49,6 +54,8 @@ export interface SourcesAgenda {
   recettes: { id: string; nom: string }[]
   planifications: PlanificationActivite[]
   activites: { id: string; nom: string }[]
+  /** Éléments datés « À préparer » et « Programme » des événements */
+  elements?: ElementEvenement[]
 }
 
 // ─── Dates en heure locale (jamais toISOString, qui passe en UTC) ────────────
@@ -187,7 +194,7 @@ export function projeterAgenda(s: SourcesAgenda, debut: string, fin: string): It
       items.push({
         cle: `evenement:${e.id}:${jour}`, source: 'evenement', sourceId: e.id,
         date: jour, dateFin: duree ? ajouterJours(jour, duree) : undefined,
-        titre, heure, lieu: e.lieu, categorie: categorieEvenement(e), couleur: e.couleur, photoId: e.photoId,
+        titre, heure, lieu: e.lieu, categorie: categorieEvenement(e), couleur: e.couleur, photoId: e.photoId, photoFocus: e.photoFocus,
         discret: estDiscret(e),
       })
     }
@@ -231,7 +238,7 @@ export function projeterAgenda(s: SourcesAgenda, debut: string, fin: string): It
     if (jour < debut || jour > fin) continue
     items.push({
       cle: `tache:${t.id}:${jour}`, source: 'tache', sourceId: t.id, date: jour, titre: t.titre,
-      heure: t.heureRappel, fait: t.statut === 'fait', discret: false,
+      heure: t.heureRappel, fait: t.statut === 'fait', discret: false, evenementId: t.evenementAssocie,
     })
   }
 
@@ -244,6 +251,14 @@ export function projeterAgenda(s: SourcesAgenda, debut: string, fin: string): It
       cle: `activite:${p.id}:${jour}`, source: 'activite', sourceId: p.id, date: jour,
       titre: activites.get(p.activite) ?? 'Activité', heure: p.heurePrevue, fait: p.statut === 'realisee', discret: false,
     })
+  }
+
+  // 6. Éléments d'événement datés : « À préparer » (tâches datées) et étapes du Programme
+  const evenementsVivants = new Set(s.evenements.filter(vivant).map(e => e.id))
+  for (const x of (s.elements ?? []).filter(x => vivant(x) && x.date && evenementsVivants.has(x.evenementId))) {
+    if (x.date! < debut || x.date! > fin) continue
+    if (x.type === 'prep') items.push({ cle: `preparer:${x.id}`, source: 'preparer', sourceId: x.id, date: x.date!, titre: x.texte, fait: (x.st ?? 0) === 2, discret: false, evenementId: x.evenementId })
+    if (x.type === 'programme') items.push({ cle: `programme:${x.id}`, source: 'programme', sourceId: x.id, date: x.date!, titre: x.texte, heure: x.time, note: x.note, discret: false, evenementId: x.evenementId })
   }
 
   return items.sort((a, b) => a.date.localeCompare(b.date) || (a.heure ?? '').localeCompare(b.heure ?? ''))
@@ -266,9 +281,10 @@ export async function getAgendaItems(debut: string, fin: string): Promise<ItemAg
   // Seulement les noms utiles (les recettes portent leurs photos : on ne les charge pas toutes)
   const idsRecettes = [...new Set(menuSlots.map(m => m.recette).filter((x): x is string => !!x))]
   const idsActivites = [...new Set(planifications.map(p => p.activite))]
+  const elements = await db.elementsEvenement.where('date').between(debut, fin, true, true).toArray()
   const [recettes, activites] = await Promise.all([
     db.recettes.bulkGet(idsRecettes).then(r => r.filter(Boolean).map(x => ({ id: x!.id, nom: x!.nom }))),
     db.activites.bulkGet(idsActivites).then(a => a.filter(Boolean).map(x => ({ id: x!.id, nom: x!.nom }))),
   ])
-  return projeterAgenda({ evenements, taches, menus, menuSlots, recettes, planifications, activites } as SourcesAgenda, debut, fin)
+  return projeterAgenda({ evenements, taches, menus, menuSlots, recettes, planifications, activites, elements } as SourcesAgenda, debut, fin)
 }

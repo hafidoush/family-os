@@ -11,7 +11,7 @@ import { supabase } from '../supabase/client'
 import { db } from '../db/database'
 
 export const ESPACE_PHOTOS = 'evenements'
-export const TAILLES = { calendrier: 300, couverture: 1200 } as const
+export const TAILLES = { calendrier: 300, couverture: 1400 } as const
 export type TaillePhoto = keyof typeof TAILLES
 
 export interface PhotoEnAttente {

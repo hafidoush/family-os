@@ -55,3 +55,7 @@ button.accueil-carte { cursor: pointer; }
 .accueil-activite { display: flex; flex-direction: column; gap: 4px; }
 .accueil-activite__titre { font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
 @media (min-width: 768px) { .accueil-agenda { max-width: 720px; } }
+.accueil-agenda .thumb { position: relative; display: grid; place-items: center; overflow: hidden; border: 1px solid transparent; }
+.accueil-agenda .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.accueil-agenda .thumb .i { display: block; }
+.accueil-agenda svg.i, .accueil-agenda svg.i * { fill: none !important; }

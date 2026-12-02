@@ -55,6 +55,8 @@ export interface EvenementFormData {
   photoFocus?: Evenement['photoFocus'];
   discret?: boolean;
   modulesActifs?: Evenement['modulesActifs'];
+  budget?: number;
+  heureDebut?: string;
 }
 
 export interface ReunionFormData {

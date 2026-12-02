@@ -20,7 +20,7 @@ type Genre = 'tache' | 'evenement' | 'idee'
 const GENRES: { cle: Genre; nom: string }[] = [
   { cle: 'tache', nom: 'Tâche' }, { cle: 'evenement', nom: 'Événement' }, { cle: 'idee', nom: 'Idée' },
 ]
-const TYPE_PAR_CATEGORIE: Partial<Record<CategorieEvenement, Evenement['type']>> = { rdv: 'rendez_vous', anniversaire: 'anniversaire' }
+const TYPE_PAR_CATEGORIE: Partial<Record<CategorieEvenement, Evenement['type']>> = { rdv: 'rendez_vous', anniv: 'anniversaire' }
 
 interface Annulable { texte: string; table: 'taches' | 'evenements' | 'pensees'; id: string }
 

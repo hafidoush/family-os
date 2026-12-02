@@ -11,7 +11,7 @@ import { db } from '../../../core/db/database'
 import { ajouterJours, getAgendaItems, itemsDuJour, jourISO } from '../../../core/agenda/agendaItems'
 import { getInfoJour } from '../../../shared/utils/calendrierScolaire'
 import { TacheService } from '../../maison/services/TacheService'
-import { PhotoEvenement } from '../../agenda/PhotoEvenement'
+import { Thumb } from '../../agenda/commun'
 import './AccueilAgenda.css'
 
 const LETTRES = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
@@ -57,7 +57,7 @@ export function AccueilAgenda() {
                 <span className="accueil-semaine__lettre">{LETTRES[new Date(a, m - 1, d).getDay()]}</span>
                 <span className="accueil-semaine__numero">{d}</span>
                 <span className="accueil-semaine__cadre">
-                  {evt?.categorie && <PhotoEvenement className="accueil-semaine__visuel" photoId={evt.photoId} categorie={evt.categorie} taille="calendrier" tailleIcone={14} />}
+                  {evt?.categorie && <Thumb className="accueil-semaine__visuel" o={{ categorie: evt.categorie, photoId: evt.photoId, photoFocus: evt.photoFocus }} taille={14} />}
                 </span>
               </button>
             )
@@ -68,7 +68,7 @@ export function AccueilAgenda() {
       {/* 5. Prochain événement */}
       {prochain && (
         <button type="button" className="accueil-carte accueil-prochain" onClick={() => navigate(`/agenda/evenement/${prochain.evt.sourceId}?date=${prochain.evt.date}`)}>
-          {prochain.evt.categorie && <PhotoEvenement className="accueil-prochain__visuel" photoId={prochain.evt.photoId} categorie={prochain.evt.categorie} taille="calendrier" tailleIcone={22} />}
+          {prochain.evt.categorie && <Thumb className="accueil-prochain__visuel" o={{ categorie: prochain.evt.categorie, photoId: prochain.evt.photoId, photoFocus: prochain.evt.photoFocus }} taille={22} />}
           <span className="accueil-prochain__texte">
             <span className="accueil-carte__etiquette">Prochain événement</span>
             <span className="accueil-prochain__titre">{prochain.evt.titre}</span>

@@ -4,7 +4,7 @@ import { db, SCHEMA_VERSION } from '../database'
 import { CoursesService } from '../../../modules/cuisine/services/CoursesService'
 import { evenementService } from '../../../modules/famille/services/evenementService'
 import {
-  CATEGORIES_EVENEMENT, MODULES_FONCTIONNELS, categorieEvenement, estDiscret,
+  CATEGORIES_EVENEMENT, categorieEvenement, estDiscret,
 } from '../../../shared/utils/categoriesEvenement'
 
 // Phase 1, étape 7 : nouveaux champs facultatifs. Base simulée en mémoire, jamais la vraie.
@@ -21,7 +21,7 @@ describe('Catégories d\'événement', () => {
     expect(categorieEvenement({ type: 'rendez_vous' })).toBe('rdv')
     expect(categorieEvenement({ type: 'medical' })).toBe('rdv')
     expect(categorieEvenement({ type: 'rappel' })).toBe('rdv')
-    expect(categorieEvenement({ type: 'anniversaire' })).toBe('anniversaire')
+    expect(categorieEvenement({ type: 'anniversaire' })).toBe('anniv')
     expect(categorieEvenement({ type: 'sortie' })).toBe('famille')
     expect(categorieEvenement({ type: 'evenement' })).toBe('famille')
   })
@@ -36,18 +36,23 @@ describe('Catégories d\'événement', () => {
     expect(estDiscret({ type: 'anniversaire' })).toBe(false)
   })
 
-  it('les 8 catégories de la spec, avec Checklist et Courses comme seuls modules fonctionnels', () => {
+  it('les 7 catégories du prototype + rendez-vous, avec leurs modules par défaut', () => {
     expect(Object.keys(CATEGORIES_EVENEMENT)).toEqual(
-      ['rdv', 'deplacement', 'mariage', 'anniversaire', 'ecole', 'ramadan', 'maison', 'famille'])
-    expect(CATEGORIES_EVENEMENT.rdv.modulesProposes).toEqual([])
-    expect(MODULES_FONCTIONNELS).toEqual(['checklist', 'courses'])
+      ['voyage', 'mariage', 'anniv', 'ecole', 'ramadan', 'maison', 'famille', 'rdv'])
+    expect(CATEGORIES_EVENEMENT.anniv.modulesParDefaut).toEqual(['checklist', 'invites', 'courses', 'idees', 'programme', 'budget'])
+    expect(CATEGORIES_EVENEMENT.rdv.modulesParDefaut).toEqual([])
+  })
+
+  it('les anciennes clés (phases 2 et 3) sont relues avec les clés du prototype', () => {
+    expect(categorieEvenement({ type: 'evenement', categorie: 'deplacement' as never })).toBe('voyage')
+    expect(categorieEvenement({ type: 'evenement', categorie: 'anniversaire' as never })).toBe('anniv')
   })
 })
 
 describe('Base de l\'appareil en version 16', () => {
-  it('passe en version 16 avec les deux nouveaux index (17 avec les photos)', () => {
-    expect(SCHEMA_VERSION).toBe(17)
-    expect(db.verno).toBe(17)
+  it('passe en version 16 avec les deux nouveaux index (puis 17 et 18)', () => {
+    expect(SCHEMA_VERSION).toBe(18)
+    expect(db.verno).toBe(18)
     expect(db.evenements.schema.idxByName.categorie).toBeDefined()
     expect(db.coursesItems.schema.idxByName.evenementId).toBeDefined()
   })

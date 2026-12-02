@@ -29,6 +29,8 @@ export const evenementService = {
       contexteMedical: data.contexteMedical,
       archive: false,
       ...(data.categorie ? { categorie: data.categorie } : {}),
+      ...(data.modulesActifs ? { modulesActifs: data.modulesActifs } : {}),
+      ...(data.heureDebut ? { heureDebut: data.heureDebut } : {}),
     });
     await db.evenements.add(evenement);
 
@@ -48,6 +50,8 @@ export const evenementService = {
     if (data.photoFocus !== undefined) patch.photoFocus = data.photoFocus;
     if (data.discret !== undefined) patch.discret = data.discret;
     if (data.modulesActifs !== undefined) patch.modulesActifs = data.modulesActifs;
+    if (data.budget !== undefined) patch.budget = data.budget;
+    if (data.heureDebut !== undefined) patch.heureDebut = data.heureDebut || undefined;
     if (data.description !== undefined) patch.description = data.description;
     if (data.type !== undefined) patch.type = data.type;
     if (data.couleur !== undefined) patch.couleur = data.couleur;

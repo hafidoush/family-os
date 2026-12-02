@@ -82,12 +82,42 @@ export type TypeEvenement =
   | 'medical'
 export type FrequenceEvenement = 'quotidienne' | 'hebdomadaire' | 'mensuelle' | 'annuelle'
 
-/** Catégories de l'Agenda (spec Agenda & Événements). La catégorie propose des modules, elle ne les active pas. */
+/** Catégories de l'Agenda (prototype « Notre vie de famille » + rendez-vous léger de la spec). */
 export type CategorieEvenement =
-  | 'rdv' | 'deplacement' | 'mariage' | 'anniversaire' | 'ecole' | 'ramadan' | 'maison' | 'famille'
+  | 'voyage' | 'mariage' | 'anniv' | 'ecole' | 'ramadan' | 'maison' | 'famille' | 'rdv'
+/** Modules d'un événement (prototype). */
 export type ModuleEvenement =
-  | 'checklist' | 'courses' | 'valises' | 'a_preparer' | 'budget' | 'invites' | 'idees'
-export interface PointFocus { x: number; y: number }
+  | 'checklist' | 'valises' | 'prep' | 'courses' | 'invites' | 'idees' | 'programme' | 'budget'
+/** Cadrage de la photo : haut (50 % 15 %), centre, bas (50 % 85 %). */
+export type CadragePhoto = 'haut' | 'centre' | 'bas'
+
+/**
+ * Élément d'un module d'événement qui n'a pas d'autre propriétaire :
+ * valises, à préparer, invités, idées, programme, budget.
+ * (La checklist est dans taches, les courses dans coursesItems.)
+ */
+export type TypeElementEvenement = 'valises' | 'prep' | 'invites' | 'idees' | 'programme' | 'budget'
+export interface ElementEvenement extends AuditWithDevice {
+  id: string
+  evenementId: string
+  type: TypeElementEvenement
+  texte: string
+  /** Valises : prénom du membre, ou « Commun » */
+  who?: string
+  /** À préparer : 0 à préparer, 1 prêt, 2 emporté · Invités : 0 en attente, 1 confirmé, 2 décliné */
+  st?: number
+  /** Invités : nombre de personnes du foyer */
+  nb?: number
+  qty?: string
+  price?: number
+  done?: boolean
+  date?: string // AAAA-MM-JJ
+  time?: string // HH:mm
+  note?: string
+  link?: string
+  photoId?: string
+  archive?: boolean
+}
 
 export interface Evenement extends AuditWithDevice {
   id: string
@@ -115,8 +145,10 @@ export interface Evenement extends AuditWithDevice {
   categorie?: CategorieEvenement
   /** Photo de l'événement (espace photos, étape 8) */
   photoId?: string
-  /** Point de la photo à garder visible au recadrage, de 0 à 1 */
-  photoFocus?: PointFocus
+  /** Cadrage de la photo */
+  photoFocus?: CadragePhoto
+  /** Budget total prévu (module Budget) */
+  budget?: number
   /** Période discrète (Ramadan…) : une ligne discrète dans l'agenda */
   discret?: boolean
   /** Modules activés sur la fiche de l'événement */

@@ -1,313 +1,118 @@
-/**
- * FAMILY OS — Fiche événement à deux niveaux (phase 3)
- *   Rendez-vous léger : titre, date, heure, lieu, participants. Pas de photo,
- *   pas de progression, pas de module.
- *   Événement complet : couverture photo (titre sous la photo), compte à rebours,
- *   prochaine action, progression, modules actifs, « + Ajouter un module ».
- * Checklist et Courses lisent et écrivent dans la liste centrale de tâches et la
- * vraie liste de courses : rien n'est copié.
- */
+/** Fiche événement (prototype) : couverture photo, préparatifs, modules, notes. */
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { db } from '../../core/db/database'
-import { ajouterJours, jourISO, occurrences, titreOccurrence } from '../../core/agenda/agendaItems'
-import {
-  MODULES_EVENEMENT, activerModule, ajouterCourseEvenement, ajouterTacheChecklist, estComplet,
-  modulesAffiches, modulesAjoutables, prochaineAction, progression, retirerModule, supprimerEvenement,
-} from '../../core/evenements/ficheEvenement'
+import { occurrences } from '../../core/agenda/agendaItems'
+import { finISO, modulesDe, progression, resume } from '../../core/evenements/ficheEvenement'
 import { ajouterPhoto } from '../../core/photos/photosEvenements'
-import { TacheService } from '../maison/services/TacheService'
-import { CoursesService } from '../cuisine/services/CoursesService'
 import { evenementService } from '../famille/services/evenementService'
-import { ConfirmModal } from '../../shared/components/ui/ConfirmModal/ConfirmModal'
-import { CATEGORIES_EVENEMENT, categorieEvenement } from '../../shared/utils/categoriesEvenement'
-import type { CategorieEvenement, Evenement, ModuleEvenement } from '../../shared/types'
-import { PhotoEvenement } from './PhotoEvenement'
-import { libelleJour } from './useAgenda'
+import { CATEGORIES_EVENEMENT, MODULES, categorieEvenement, positionPhoto, styleTeinte } from '../../shared/utils/categoriesEvenement'
+import { F, Icone, Page, add, cap, dd, iso, plage, tIso, toast, useContenu, usePhoto } from './commun'
+import { FeuilleEdition, FeuilleModules } from './Feuilles'
 
-function compteARebours(jour: string, aujourdhui: string): string {
-  const [a, m, j] = jour.split('-').map(Number), [a2, m2, j2] = aujourdhui.split('-').map(Number)
-  const n = Math.round((new Date(a, m - 1, j).getTime() - new Date(a2, m2 - 1, j2).getTime()) / 86400000)
-  if (n === 0) return "C'est aujourd'hui"
-  if (n === 1) return 'Demain'
-  if (n > 1) return `Dans ${n} jours`
-  return n === -1 ? 'Hier' : `Il y a ${-n} jours`
+function Anneau({ p }: { p: number }) {
+  const r = 26, c = 2 * Math.PI * r
+  return (
+    <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+      <circle cx="34" cy="34" r={r} fill="none" stroke="var(--surface2)" strokeWidth="7" />
+      <circle cx="34" cy="34" r={r} fill="none" stroke="var(--accent)" strokeWidth="7" strokeLinecap="round"
+        strokeDasharray={c.toFixed(1)} strokeDashoffset={(c * (1 - p / 100)).toFixed(1)} transform="rotate(-90 34 34)" style={{ transition: 'stroke-dashoffset 350ms' }} />
+      {p >= 100 && <path d="M25 34.5l6 6 12-13" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  )
 }
 
 export function FicheEvenement() {
   const { id } = useParams<{ id: string }>()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const evt = useLiveQuery(() => (id ? db.evenements.get(id) : undefined), [id])
-  const [edition, setEdition] = useState(false)
-  const [confirmer, setConfirmer] = useState(false)
+  const e = useLiveQuery(() => (id ? db.evenements.get(id) : undefined), [id])
+  const contenu = useContenu(id)
+  const [feuille, setFeuille] = useState<'edition' | 'modules' | null>(null)
+  const fichier = useRef<HTMLInputElement>(null)
+  const url = usePhoto(e?.photoId, 'couverture')
+  const [notes, setNotes] = useState<string | null>(null)
 
-  if (evt === undefined) return null
-  if (!evt || evt.deletedAt) {
-    return (
-      <div className="fiche">
-        <button type="button" className="agenda__retour fiche__retour" onClick={() => navigate('/agenda')}>‹ Agenda</button>
-        <p className="agenda__vide">Cet événement n'existe plus. S'il vient d'être supprimé, il est dans la corbeille (Paramètres › Données).</p>
-      </div>
-    )
+  if (e === undefined) return null
+  if (!e || e.deletedAt) return <Page><div className="card empty" style={{ marginTop: 24 }}>Cet événement est dans la corbeille (Paramètres › Données).</div></Page>
+
+  const t = tIso()
+  const cat = categorieEvenement(e), c = CATEGORIES_EVENEMENT[cat]
+  // Occurrence affichée : celle demandée, sinon la prochaine (les anniversaires reviennent chaque année)
+  const duree = dd(finISO(e), iso(new Date(e.dateDebut)))
+  const demande = params.get('date')
+  const debut = demande && /^\d{4}-\d{2}-\d{2}$/.test(demande) ? demande : (occurrences(e, t, add(t, 400))[0] ?? iso(new Date(e.dateDebut)))
+  const fin = add(debut, duree)
+  const modules = modulesDe(e)
+  const p = contenu ? progression(contenu, modules) : { faits: 0, total: 0, pourcent: 0 }
+  const n = dd(debut, t)
+  const heure = e.journeeEntiere ? undefined : (e.heureDebut ?? `${String(new Date(e.dateDebut).getHours()).padStart(2, '0')}:${String(new Date(e.dateDebut).getMinutes()).padStart(2, '0')}`)
+  const leger = cat === 'rdv' && !modules.length && !e.photoId
+
+  async function photo(f: File) {
+    toast('Photo en cours d’ajout…')
+    try { await evenementService.update(e!.id, { photoId: await ajouterPhoto(f) }); toast('Photo ajoutée') }
+    catch { toast('La photo n’a pas pu être ajoutée') }
   }
 
-  const aujourdhui = jourISO(new Date())
-  const demande = params.get('date')
-  // Date de l'occurrence affichée : celle demandée, sinon la prochaine (ou la date de l'événement)
-  const jour = demande && /^\d{4}-\d{2}-\d{2}$/.test(demande)
-    ? demande
-    : occurrences(evt, aujourdhui, ajouterJours(aujourdhui, 400))[0] ?? jourISO(new Date(evt.dateDebut))
-  const titre = titreOccurrence(evt, jour)
-  const complet = estComplet(evt)
-  const categorie = categorieEvenement(evt)
-
   return (
-    <div className="fiche">
-      <button type="button" className="agenda__retour fiche__retour" onClick={() => navigate(-1)}>‹ Retour</button>
+    <Page>
+      <div className="cover" style={styleTeinte(c.teinte)}>
+        {url ? <img src={url} alt="" style={{ objectPosition: positionPhoto(e) }} />
+          : <button type="button" className="addphoto press" onClick={() => fichier.current?.click()}><Icone nom="camera" taille={20} /> Ajouter une photo</button>}
+        <button type="button" className="gbtn l press" onClick={() => navigate(-1)} aria-label="Retour"><Icone nom="left" taille={22} trait={2.2} /></button>
+        <button type="button" className="gbtn r1 press" onClick={() => setFeuille('edition')} aria-label="Modifier"><Icone nom="pencil" taille={20} /></button>
+        {url && <button type="button" className="gbtn r2 press" onClick={() => fichier.current?.click()} aria-label="Changer la photo"><Icone nom="camera" taille={20} /></button>}
+      </div>
+      <input ref={fichier} type="file" accept="image/*" hidden onChange={x => { const f = x.target.files?.[0]; x.target.value = ''; if (f) photo(f) }} />
 
-      {complet ? (
-        <>
-          <div className="fiche__couverture">
-            <PhotoEvenement className="fiche__photo" photoId={evt.photoId} categorie={categorie} taille="couverture" tailleIcone={48} />
-            <BoutonPhoto evenement={evt} />
-          </div>
-          <header className="fiche__entete">
-            <p className="fiche__categorie">{CATEGORIES_EVENEMENT[categorie].libelle}</p>
-            <h1 className="fiche__titre">{titre}</h1>
-            <p className="fiche__quand">
-              {libelleJour(jour)}{!evt.journeeEntiere && evt.heureDebut ? ` · ${evt.heureDebut}` : ''}{evt.lieu ? ` · ${evt.lieu}` : ''}
-            </p>
-            <p className="fiche__rebours">{compteARebours(jour, aujourdhui)}</p>
-          </header>
-          <Suivi evenement={evt} />
-        </>
-      ) : (
-        <header className="fiche__entete fiche__entete--leger">
-          <p className="fiche__categorie">Rendez-vous</p>
-          <h1 className="fiche__titre">{titre}</h1>
-          <p className="fiche__quand">{libelleJour(jour)}{evt.heureDebut && !evt.journeeEntiere ? ` · ${evt.heureDebut}` : ' · toute la journée'}</p>
-          {evt.lieu && <p className="fiche__ligne">{evt.lieu}</p>}
-          <Participants ids={evt.personnesAssociees ?? []} />
-          <p className="fiche__rebours">{compteARebours(jour, aujourdhui)}</p>
-        </header>
-      )}
-
-      <AjoutModule evenement={evt} />
-
-      <div className="fiche__actions">
-        <button type="button" className="fiche__bouton" onClick={() => setEdition(true)}>Modifier</button>
-        <button type="button" className="fiche__bouton fiche__bouton--discret" onClick={() => setConfirmer(true)}>Supprimer</button>
+      <div style={{ marginTop: 18 }}>
+        <span style={{ color: styleTeinte(c.teinte).color, fontWeight: 800, fontSize: 13 }}>{c.libelle}</span>
+        <h1 className="etitle">{e.titre}</h1>
+        <div className="meta"><Icone nom="cal" taille={18} /> {debut === fin ? cap(F.full(debut)) : plage(debut, fin)}{heure ? ` · ${heure}` : ''}</div>
+        {e.lieu && <div className="meta"><Icone nom="pin" taille={18} /> {e.lieu}</div>}
       </div>
 
-      {edition && <EditionEvenement evenement={evt} fermer={() => setEdition(false)} />}
-      <ConfirmModal open={confirmer} danger title="Supprimer cet événement ?"
-        message="Il va dans la corbeille pendant 30 jours, avec ses tâches et ses courses pas encore achetées. Tu pourras le restaurer depuis Paramètres › Données."
-        confirmLabel="Mettre à la corbeille" onCancel={() => setConfirmer(false)}
-        onConfirm={async () => { setConfirmer(false); await supprimerEvenement(evt.id); navigate('/agenda', { replace: true }) }} />
-    </div>
-  )
-}
-
-function Participants({ ids }: { ids: string[] }) {
-  const membres = useLiveQuery(() => db.membres.bulkGet(ids), [ids.join(',')])
-  const noms = (membres ?? []).filter(Boolean).map(m => m!.prenom)
-  return noms.length ? <p className="fiche__ligne">Avec {noms.join(', ')}</p> : null
-}
-
-function BoutonPhoto({ evenement }: { evenement: Evenement }) {
-  const entree = useRef<HTMLInputElement>(null)
-  const [enCours, setEnCours] = useState(false)
-  return (
-    <>
-      <button type="button" className="fiche__bouton-photo" disabled={enCours} onClick={() => entree.current?.click()}>
-        {enCours ? 'Préparation…' : evenement.photoId ? 'Changer la photo' : 'Ajouter une photo'}
-      </button>
-      <input ref={entree} type="file" accept="image/*" hidden onChange={async e => {
-        const f = e.target.files?.[0]
-        e.target.value = ''
-        if (!f) return
-        setEnCours(true)
-        try { await evenementService.update(evenement.id, { photoId: await ajouterPhoto(f) }) } finally { setEnCours(false) }
-      }} />
-    </>
-  )
-}
-
-// ─── Suivi : prochaine action, progression, modules ──────────────────────────
-
-function Suivi({ evenement }: { evenement: Evenement }) {
-  const taches = useLiveQuery(() => db.taches.filter(t => t.evenementAssocie === evenement.id && !t.archive && !t.deletedAt).toArray(), [evenement.id])
-  const courses = useLiveQuery(async () => {
-    const items = await db.coursesItems.where('evenementId').equals(evenement.id).filter(i => !i.deletedAt && !i.archive).toArray()
-    const produits = await db.produits.bulkGet(items.map(i => i.produit).filter(Boolean))
-    const noms = new Map(produits.filter(Boolean).map(p => [p!.id, p!.nom]))
-    return items.map(i => ({ ...i, libelle: i.nom || noms.get(i.produit) || 'Article' }))
-  }, [evenement.id])
-  if (!taches || !courses) return null
-
-  const modules = modulesAffiches(evenement)
-  const { faits, total } = progression(taches, courses)
-  const action = prochaineAction(taches, courses.map(c => ({ nom: c.libelle, coche: c.coche })))
-
-  return (
-    <>
-      {total > 0 && (
-        <section className="fiche__suivi">
-          {action && <p className="fiche__action"><span>Prochaine action</span>{action}</p>}
-          <div className="fiche__progression" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={faits}
-            aria-label={`${faits} sur ${total} fait${faits > 1 ? 's' : ''}`}>
-            <span style={{ width: `${Math.round((faits / total) * 100)}%` }} />
+      {!leger && (
+        <div className="prog card">
+          <div>
+            <div className="mut" style={{ fontWeight: 700, fontSize: 14 }}>Préparatifs</div>
+            <div className="pc">{p.pourcent} %</div>
+            <div className="mut">{p.faits} élément{p.faits > 1 ? 's' : ''} sur {p.total}</div>
           </div>
-          <p className="fiche__compte">{faits} sur {total}</p>
-        </section>
-      )}
-
-      {modules.includes('checklist') && (
-        <section className="fiche-module">
-          <EnteteModule evenement={evenement} module="checklist" />
-          <ul className="fiche-module__liste">
-            {taches.sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt)).map(t => (
-              <LigneCochable key={t.id} titre={t.titre} fait={t.statut === 'fait'}
-                basculer={() => (t.statut === 'fait' ? TacheService.rouvrir(t.id) : TacheService.completerTache(t.id))} />
-            ))}
-          </ul>
-          <AjoutLigne placeholder="Ajouter une tâche" ajouter={titre => ajouterTacheChecklist(evenement.id, titre)} />
-        </section>
-      )}
-
-      {modules.includes('courses') && (
-        <section className="fiche-module">
-          <EnteteModule evenement={evenement} module="courses" />
-          <ul className="fiche-module__liste">
-            {courses.map(c => (
-              <LigneCochable key={c.id} titre={c.libelle} fait={c.coche} basculer={() => CoursesService.toggleCoche(c.id)} />
-            ))}
-          </ul>
-          <AjoutLigne placeholder="Ajouter un article" ajouter={nom => ajouterCourseEvenement(evenement.id, nom)} />
-          <p className="fiche-module__note">Ces articles sont aussi dans ta liste de courses.</p>
-        </section>
-      )}
-    </>
-  )
-}
-
-function EnteteModule({ evenement, module }: { evenement: Evenement; module: ModuleEvenement }) {
-  const [confirmer, setConfirmer] = useState(false)
-  return (
-    <div className="fiche-module__entete">
-      <h2 className="fiche-module__titre">{MODULES_EVENEMENT[module].nom}</h2>
-      <button type="button" className="fiche-module__retirer" onClick={() => setConfirmer(true)}>Retirer</button>
-      <ConfirmModal open={confirmer} title={`Retirer « ${MODULES_EVENEMENT[module].nom} » de la fiche ?`}
-        message="Le module disparaît de la fiche, mais rien n'est supprimé : les tâches et les courses restent dans tes listes."
-        confirmLabel="Retirer" onCancel={() => setConfirmer(false)}
-        onConfirm={async () => { setConfirmer(false); await retirerModule(evenement, module) }} />
-    </div>
-  )
-}
-
-function LigneCochable({ titre, fait, basculer }: { titre: string; fait: boolean; basculer: () => void }) {
-  return (
-    <li className={`ligne-tache${fait ? ' ligne-tache--faite' : ''}`}>
-      <button type="button" className="ligne-tache__case" role="checkbox" aria-checked={fait}
-        aria-label={fait ? `Décocher « ${titre} »` : `Cocher « ${titre} »`} onClick={basculer}>
-        {fait && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>}
-      </button>
-      <span className="ligne-tache__titre">{titre}</span>
-    </li>
-  )
-}
-
-function AjoutLigne({ placeholder, ajouter }: { placeholder: string; ajouter: (texte: string) => Promise<unknown> }) {
-  const [texte, setTexte] = useState('')
-  return (
-    <form className="fiche-module__ajout" onSubmit={async e => { e.preventDefault(); if (texte.trim()) { await ajouter(texte); setTexte('') } }}>
-      <input className="fiche-module__champ" value={texte} onChange={e => setTexte(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="done" />
-      {texte.trim() && <button type="submit" className="fiche-module__valider">Ajouter</button>}
-    </form>
-  )
-}
-
-function AjoutModule({ evenement }: { evenement: Evenement }) {
-  const [ouvert, setOuvert] = useState(false)
-  const possibles = modulesAjoutables(evenement)
-  if (!possibles.length) return null
-  return (
-    <div className="fiche__ajout-module">
-      {!ouvert ? (
-        <button type="button" className="fiche__bouton fiche__bouton--pointille" onClick={() => setOuvert(true)}>+ Ajouter un module</button>
-      ) : (
-        <div className="fiche__modules-possibles">
-          {possibles.map(m => (
-            <button key={m} type="button" className="fiche__bouton" onClick={async () => { await activerModule(evenement, m); setOuvert(false) }}>
-              {MODULES_EVENEMENT[m].nom}
-            </button>
-          ))}
-          <button type="button" className="fiche__bouton fiche__bouton--discret" onClick={() => setOuvert(false)}>Annuler</button>
+          <Anneau p={p.pourcent} />
+          <div className="foot"><Icone nom="clock" taille={18} /> {fin < t ? 'Terminé' : n <= 0 ? 'C’est en cours' : `Encore ${n} jour${n > 1 ? 's' : ''}`}</div>
         </div>
       )}
-    </div>
-  )
-}
 
-// ─── Modifier ────────────────────────────────────────────────────────────────
-
-function EditionEvenement({ evenement, fermer }: { evenement: Evenement; fermer: () => void }) {
-  const debut = new Date(evenement.dateDebut)
-  const [titre, setTitre] = useState(evenement.titre)
-  const [date, setDate] = useState(jourISO(debut))
-  const [heure, setHeure] = useState(evenement.journeeEntiere ? '' : (evenement.heureDebut ?? `${String(debut.getHours()).padStart(2, '0')}:${String(debut.getMinutes()).padStart(2, '0')}`))
-  const [lieu, setLieu] = useState(evenement.lieu ?? '')
-  const [categorie, setCategorie] = useState<CategorieEvenement>(categorieEvenement(evenement))
-  const [participants, setParticipants] = useState<string[]>(evenement.personnesAssociees ?? [])
-  const membres = useLiveQuery(() => db.membres.filter(m => m.actif && !m.deletedAt).toArray(), [])
-
-  async function enregistrer() {
-    await evenementService.update(evenement.id, {
-      titre: titre.trim() || evenement.titre,
-      dateDebut: `${date}T${heure || '00:00'}`, journeeEntiere: !heure,
-      lieu: lieu.trim() || undefined, categorie, personnesAssociees: participants,
-    })
-    fermer()
-  }
-
-  return (
-    <>
-      <div className="ajout-rapide__voile" onClick={fermer} />
-      <div className="ajout-rapide" role="dialog" aria-modal="true" aria-label="Modifier l'événement">
-        <div className="ajout-rapide__poignee" aria-hidden="true" />
-        <form onSubmit={e => { e.preventDefault(); enregistrer() }}>
-          <input className="ajout-rapide__champ" value={titre} onChange={e => setTitre(e.target.value)} aria-label="Titre" />
-          <div className="ajout-rapide__ligne">
-            <input type="date" className="ajout-rapide__petit" value={date} onChange={e => setDate(e.target.value)} aria-label="Date" />
-            <input type="time" className="ajout-rapide__petit" value={heure} onChange={e => setHeure(e.target.value)} aria-label="Heure (facultative)" />
-          </div>
-          <div className="ajout-rapide__ligne">
-            <input className="ajout-rapide__petit ajout-rapide__petit--large" value={lieu} onChange={e => setLieu(e.target.value)} placeholder="Lieu (facultatif)" aria-label="Lieu" />
-          </div>
-          {!!membres?.length && (
-            <div className="ajout-rapide__puces" aria-label="Participants">
-              {membres.map(m => {
-                const actif = participants.includes(m.id)
-                return <button key={m.id} type="button" aria-pressed={actif} className={`ajout-rapide__puce${actif ? ' ajout-rapide__puce--active' : ''}`}
-                  onClick={() => setParticipants(p => actif ? p.filter(x => x !== m.id) : [...p, m.id])}>{m.prenom}</button>
-              })}
-            </div>
-          )}
-          <div className="ajout-rapide__puces" aria-label="Catégorie">
-            {(Object.keys(CATEGORIES_EVENEMENT) as CategorieEvenement[]).map(c => (
-              <button key={c} type="button" aria-pressed={categorie === c} className={`ajout-rapide__puce${categorie === c ? ' ajout-rapide__puce--active' : ''}`}
-                onClick={() => setCategorie(c)}>{CATEGORIES_EVENEMENT[c].libelle}</button>
-            ))}
-          </div>
-          {evenement.recurrence && <p className="fiche-module__note">Cet événement revient chaque année : la modification vaut pour toutes les années.</p>}
-          <div className="ajout-rapide__actions">
-            <button type="button" className="ajout-rapide__secondaire" onClick={fermer}>Annuler</button>
-            <button type="submit" className="ajout-rapide__principal">Enregistrer</button>
-          </div>
-        </form>
+      <div className="sec">
+        <h2>Organiser l'événement</h2>
+        <button type="button" className="link" onClick={() => setFeuille('modules')}>Gérer</button>
       </div>
-    </>
+      <div className="mods">
+        {modules.map(m => {
+          const t2 = MODULES[m]
+          return (
+            <button key={m} type="button" className="mod card press" onClick={() => navigate(`/agenda/evenement/${e.id}/${m}?date=${debut}`)}>
+              <span className="mi" style={styleTeinte(t2.teinte)}><Icone nom={t2.icone} taille={22} /></span>
+              <span><b>{t2.libelle}</b><small>{contenu ? resume(m, contenu, e) : ''}</small></span>
+            </button>
+          )
+        })}
+        <button type="button" className="mod card press" onClick={() => setFeuille('modules')} style={{ border: '1.5px dashed var(--border-default)', boxShadow: 'none', background: 'transparent' }}>
+          <span className="mi" style={{ background: 'var(--surface2)' }}><Icone nom="plus" taille={22} /></span>
+          <span><b>Ajouter</b><small>Un autre module</small></span>
+        </button>
+      </div>
+
+      <div className="sec"><h2>Notes</h2></div>
+      <textarea className="notes" placeholder="Adresse, horaires, codes, idées…" value={notes ?? (e.notes === 'demo' ? '' : e.notes ?? '')}
+        onChange={x => setNotes(x.target.value)}
+        onBlur={async () => { if (notes !== null && notes !== (e.notes ?? '')) await evenementService.update(e.id, { notes }) }} />
+
+      {feuille === 'edition' && <FeuilleEdition e={e} fermer={() => setFeuille(null)} apresSuppression={() => navigate('/agenda', { replace: true })} />}
+      {feuille === 'modules' && <FeuilleModules e={e} contenu={contenu} fermer={() => setFeuille(null)} />}
+    </Page>
   )
 }

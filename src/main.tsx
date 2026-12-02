@@ -58,3 +58,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>
 )
+
+// App de test hors ligne : données de démonstration de l'Agenda (jamais en production)
+if (import.meta.env.DEV && import.meta.env.VITE_HORS_LIGNE === '1') import('./dev/demoAgenda')

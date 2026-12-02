@@ -30,20 +30,20 @@ beforeEach(async () => {
 
 describe('Photos des événements', () => {
   it('réduit le plus grand côté, sans jamais agrandir', () => {
-    expect(dimensionsCible(4000, 3000, 1200)).toEqual({ largeur: 1200, hauteur: 900 })
+    expect(dimensionsCible(4000, 3000, 1400)).toEqual({ largeur: 1400, hauteur: 1050 })
     expect(dimensionsCible(3000, 4000, 300)).toEqual({ largeur: 225, hauteur: 300 })
     expect(dimensionsCible(200, 100, 300)).toEqual({ largeur: 200, hauteur: 100 })
   })
 
   it('range chaque photo dans le dossier de l\'utilisatrice, en deux tailles', () => {
     expect(cheminPhoto('u1', 'p1', 'calendrier')).toBe('u1/p1-300.jpg')
-    expect(cheminPhoto('u1', 'p1', 'couverture')).toBe('u1/p1-1200.jpg')
+    expect(cheminPhoto('u1', 'p1', 'couverture')).toBe('u1/p1-1400.jpg')
   })
 
   it('une photo en attente part au cloud puis quitte l\'appareil', async () => {
     await db.photosEnAttente.put({ id: 'p1', calendrier: new Blob(['a']), couverture: new Blob(['b']), creeLe: new Date() })
     expect(await envoyerPhotosEnAttente()).toBe(1)
-    expect(envoyes.chemins).toEqual(['u1/p1-300.jpg', 'u1/p1-1200.jpg'])
+    expect(envoyes.chemins).toEqual(['u1/p1-300.jpg', 'u1/p1-1400.jpg'])
     expect(await db.photosEnAttente.count()).toBe(0)
   })
 
