@@ -81,7 +81,7 @@ describe('sauvegarde de l\'appareil', () => {
   it('contient toutes les tables, sauf les instantanés, avec les bons nombres', async () => {
     await remplirBase()
     const backup = await exportLocal()
-    const attendues = db.tables.map(t => t.name).filter(n => n !== 'exportSnapshots').sort()
+    const attendues = db.tables.map(t => t.name).filter(n => n !== 'exportSnapshots' && n !== 'photosEnAttente').sort()
     expect(Object.keys(backup.tables).sort()).toEqual(attendues)
     expect(backup.tables.evenements.count).toBe(2)
     expect(backup.tables.evenementsDetails.count).toBe(1) // oubliée par l'ancien export

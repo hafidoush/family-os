@@ -14,7 +14,7 @@ import type {
 } from '@shared/types'
 
 // ─── Version du schéma — incrémenter à chaque migration ──────────────────────
-export const SCHEMA_VERSION = 16
+export const SCHEMA_VERSION = 17
 
 // ─── Définition de la base ────────────────────────────────────────────────────
 class FamilyOSDatabase extends Dexie {
@@ -85,6 +85,7 @@ class FamilyOSDatabase extends Dexie {
   // Système
   parametresSync!: Table<ParametreSync, string>
   exportSnapshots!: Table<ExportSnapshot, string>
+  photosEnAttente!: Table<import('../photos/photosEvenements').PhotoEnAttente, string>
 
   constructor() {
     super('FamilyOS')
@@ -614,6 +615,12 @@ class FamilyOSDatabase extends Dexie {
     this.version(16).stores({
       evenements: 'id, type, categorie, dateDebut, archive, updatedAt, *personnesAssociees',
       coursesItems: 'id, produit, coche, source, ajoutePar, evenementId, updatedAt',
+    })
+
+    // ─── Version 17 — photos des événements (phase 1, étape 8) ──────────────
+    // Photos pas encore envoyées au cloud : sur l'appareil seulement, jamais synchronisées.
+    this.version(17).stores({
+      photosEnAttente: 'id, creeLe',
     })
 
     // Quand une version plus récente de l'app ouvre la base, cette page-ci se

@@ -17,7 +17,8 @@ import {
   type BackupFile, type ParsedBackup,
 } from './backupFormat'
 
-const EXCLUDED_TABLES = new Set(['exportSnapshots'])
+// photosEnAttente : images en attente d'envoi (non sérialisables en JSON) ; les photos ont leur propre sauvegarde
+const EXCLUDED_TABLES = new Set(['exportSnapshots', 'photosEnAttente'])
 export const VERIFICATION_DB_NAME = 'FamilyOS-verification'
 const SNAPSHOTS_GARDES = 3
 
