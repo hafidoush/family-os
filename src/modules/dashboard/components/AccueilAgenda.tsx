@@ -12,7 +12,28 @@ import { ajouterJours, getAgendaItems, itemsDuJour, jourISO } from '../../../cor
 import { getInfoJour } from '../../../shared/utils/calendrierScolaire'
 import { TacheService } from '../../maison/services/TacheService'
 import { Thumb } from '../../agenda/commun'
+import { useModeleDuJour, useMaintenant } from '../../agenda/Frise'
+import { blocEnCours, heureAffichee, minutes } from '../../../core/maSemaine/modeles'
 import './AccueilAgenda.css'
+
+/** « Maintenant : Travail jusqu'à 11 h 45 · Ensuite : Midi avec eux ». Toucher ouvre la page du jour. */
+function LigneMaintenant({ aujourdhui }: { aujourdhui: string }) {
+  const navigate = useNavigate()
+  const { modele } = useModeleDuJour(aujourdhui)
+  const m = useMaintenant(true)
+  if (!modele) return null
+  const b = modele.blocs
+  const en = blocEnCours(b, m)
+  const ensuite = b.find(x => minutes(x.debut) > m)
+  if (!en && !ensuite) return null
+  return (
+    <button type="button" className="accueil-maintenant" onClick={() => navigate(`/agenda/jour/${aujourdhui}`)}>
+      {en && <span><b>Maintenant :</b> {en.titre}{en.fin ? ` jusqu'à ${heureAffichee(en.fin)}` : ''}</span>}
+      {en && ensuite && <span aria-hidden="true"> · </span>}
+      {ensuite && <span><b>Ensuite :</b> {ensuite.titre}</span>}
+    </button>
+  )
+}
 
 const LETTRES = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
 
@@ -26,7 +47,7 @@ export function AccueilAgenda() {
   const semaine = useLiveQuery(() => getAgendaItems(aujourdhui, ajouterJours(aujourdhui, 6)), [aujourdhui])
   const prochain = useLiveQuery(async () => {
     const items = await getAgendaItems(aujourdhui, ajouterJours(aujourdhui, 90))
-    const evt = items.find(i => i.source === 'evenement' && !i.discret)
+    const evt = items.find(i => i.source === 'evenement' && !i.discret && !(i.sourceId ?? '').startsWith('sortie-mercredi-'))
     if (!evt?.sourceId) return null
     const preparatifs = await db.taches
       .filter(t => t.evenementAssocie === evt.sourceId && !t.deletedAt && !t.archive && t.statut !== 'fait').count()
@@ -45,12 +66,15 @@ export function AccueilAgenda() {
 
   return (
     <div className="accueil-agenda">
+      {/* 3. Maintenant · Ensuite (« Ma semaine ») */}
+      <LigneMaintenant aujourdhui={aujourdhui} />
+
       {/* 4. La semaine en un coup d'œil */}
       {semaine && (
         <section className="accueil-semaine" aria-label="La semaine">
           {jours.map(j => {
             const [a, m, d] = j.split('-').map(Number)
-            const evt = itemsDuJour(semaine, j).find(i => i.source === 'evenement' && !i.discret)
+            const evt = itemsDuJour(semaine, j).find(i => i.source === 'evenement' && !i.discret && !(i.sourceId ?? '').startsWith('sortie-mercredi-'))
             return (
               <button key={j} type="button" className={`accueil-semaine__jour${j === aujourdhui ? ' accueil-semaine__jour--aujourdhui' : ''}`}
                 onClick={() => navigate(`/agenda/jour/${j}`)} aria-label={`${new Date(a, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${evt ? ` : ${evt.titre}` : ''}`}>

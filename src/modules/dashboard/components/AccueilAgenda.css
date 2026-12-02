@@ -59,3 +59,11 @@ button.accueil-carte { cursor: pointer; }
 .accueil-agenda .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .accueil-agenda .thumb .i { display: block; }
 .accueil-agenda svg.i, .accueil-agenda svg.i * { fill: none !important; }
+
+/* « Maintenant · Ensuite » : une seule ligne, comme les puces « Dans ma tête » */
+.accueil-maintenant {
+  display: block; width: 100%; text-align: left; padding: 12px 16px; border-radius: 16px; cursor: pointer;
+  background: var(--ag-lavande-fond); border: 1px solid var(--ag-lavande-bord); color: var(--ag-lavande-encre);
+  font: 500 14px/1.4 Manrope, -apple-system, sans-serif;
+}
+.accueil-maintenant b { font-weight: 700; }
