@@ -29,8 +29,9 @@ function addDays(d: Date, n: number): Date {
   return r
 }
 
+// Date locale AAAA-MM-JJ (toISOString passait en UTC : en France, minuit devenait la veille)
 function toISO(d: Date): string {
-  return d.toISOString().split('T')[0]
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 // ─── Jours fériés France ──────────────────────────────────────────────────────
@@ -118,4 +119,26 @@ export function getInfoJour(date: Date): InfoJour {
 export function infoAujourdhui(): InfoJour { return getInfoJour(new Date()) }
 export function infoDemain(): InfoJour {
   return getInfoJour(addDays(new Date(), 1))
+}
+
+// ─── Périodes pour l'Agenda (projection : rien n'est enregistré) ─────────────
+
+export interface PeriodeScolaire {
+  type: 'periode' | 'ferie'
+  label: string
+  debut: string // AAAA-MM-JJ inclus
+  fin: string   // AAAA-MM-JJ inclus
+}
+
+/** Vacances (zone A) et jours fériés qui recouvrent la période demandée. */
+export function periodesScolaires(debut: string, fin: string): PeriodeScolaire[] {
+  const resultat: PeriodeScolaire[] = VACANCES_ZONE_A
+    .filter(v => v.debut <= fin && v.fin >= debut)
+    .map(v => ({ type: 'periode' as const, label: v.label, debut: v.debut, fin: v.fin }))
+  for (let a = Number(debut.slice(0, 4)); a <= Number(fin.slice(0, 4)); a++) {
+    for (const f of getJoursFeries(a)) {
+      if (f.date >= debut && f.date <= fin) resultat.push({ type: 'ferie', label: f.label, debut: f.date, fin: f.date })
+    }
+  }
+  return resultat.sort((x, y) => x.debut.localeCompare(y.debut))
 }
