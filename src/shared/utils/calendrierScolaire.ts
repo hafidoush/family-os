@@ -91,6 +91,44 @@ export interface InfoJour {
   labelFerie?: string
 }
 
+// ─── Vacances et fériés lus depuis l'Agenda (« Ma semaine », étape 1) ────────
+// Une fois importés dans l'Agenda, ce sont eux qui font foi ; la liste écrite
+// ci-dessus ne sert plus qu'en secours, avant la première lecture.
+export interface PeriodeAgenda { debut: string; fin: string; label: string; ferie: boolean }
+let periodesAgenda: PeriodeAgenda[] | null = null
+export function definirPeriodesAgenda(p: PeriodeAgenda[] | null) { periodesAgenda = p && p.length ? p : null }
+
+function vacancesDe(iso: string): string | undefined {
+  if (periodesAgenda) return periodesAgenda.find(p => !p.ferie && iso >= p.debut && iso <= p.fin)?.label
+  return VACANCES_ZONE_A.find(v => iso >= v.debut && iso <= v.fin)?.label
+}
+function ferieDe(iso: string): string | undefined {
+  if (periodesAgenda) return periodesAgenda.find(p => p.ferie && iso >= p.debut && iso <= p.fin)?.label
+  const a = Number(iso.slice(0, 4))
+  return [...getJoursFeries(a), ...getJoursFeries(a - 1)].find(f => f.date === iso)?.label
+}
+
+export type TypeDeJour = 'ecole' | 'maison'
+export interface InfoTypeJour {
+  type: TypeDeJour
+  /** Lundi à vendredi (le moment avec Maman existe ces jours-là à la maison) */
+  semaine: boolean
+  mercredi: boolean
+  vacances?: string
+  ferie?: string
+}
+/**
+ * Type de jour, calculé sans saisie :
+ *  École = lundi, mardi, jeudi, vendredi, hors vacances et fériés ;
+ *  Maison = mercredi, samedi, dimanche, et tous les jours de vacances ou fériés.
+ */
+export function typeDeJour(date: Date): InfoTypeJour {
+  const iso = toISO(date), j = date.getDay()
+  const vacances = vacancesDe(iso), ferie = ferieDe(iso)
+  const ecole = [1, 2, 4, 5].includes(j) && !vacances && !ferie
+  return { type: ecole ? 'ecole' : 'maison', semaine: j >= 1 && j <= 5, mercredi: j === 3, vacances, ferie }
+}
+
 export function getInfoJour(date: Date): InfoJour {
   const iso = toISO(date)
   const jourSemaine = date.getDay() // 0=dim, 1=lun … 6=sam
@@ -101,13 +139,13 @@ export function getInfoJour(date: Date): InfoJour {
   if (jourSemaine === 6) return { pasEcole: true, raison: 'Samedi',   vacances: false, ferie: false }
 
   // Jour férié
-  const feries = [...getJoursFeries(annee), ...getJoursFeries(annee - 1)]
-  const ferie = feries.find(f => f.date === iso)
-  if (ferie) return { pasEcole: true, raison: ferie.label, vacances: false, ferie: true, labelFerie: ferie.label }
+  void annee
+  const ferie = ferieDe(iso)
+  if (ferie) return { pasEcole: true, raison: ferie, vacances: false, ferie: true, labelFerie: ferie }
 
   // Vacances scolaires
-  const vacance = VACANCES_ZONE_A.find(v => iso >= v.debut && iso <= v.fin)
-  if (vacance) return { pasEcole: true, raison: vacance.label, vacances: true, ferie: false }
+  const vacance = vacancesDe(iso)
+  if (vacance) return { pasEcole: true, raison: vacance, vacances: true, ferie: false }
 
   // Mercredi (pas d'école l'après-midi en général, mais école le matin)
   if (jourSemaine === 3) return { pasEcole: false, raison: 'Mercredi', vacances: false, ferie: false }

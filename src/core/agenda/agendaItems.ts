@@ -200,8 +200,10 @@ export function projeterAgenda(s: SourcesAgenda, debut: string, fin: string): It
     }
   }
 
-  // 2. Vacances scolaires et jours fériés : calculés, jamais enregistrés
-  for (const p of periodesScolaires(debut, fin)) {
+  // 2. Vacances scolaires et jours fériés : importés dans l'Agenda (événements
+  //    discrets « vacances-… » / « ferie-… ») ; la liste du code ne sert qu'en secours
+  const importes = s.evenements.some(e => e.id.startsWith('vacances-') || e.id.startsWith('ferie-'))
+  for (const p of importes ? [] : periodesScolaires(debut, fin)) {
     items.push({
       cle: `${p.type}:${p.debut}`, source: p.type, sourceId: null,
       date: p.debut < debut ? debut : p.debut, dateFin: p.fin > p.debut ? p.fin : undefined,

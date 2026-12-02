@@ -61,3 +61,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 // App de test hors ligne : données de démonstration de l'Agenda (jamais en production)
 if (import.meta.env.DEV && import.meta.env.VITE_HORS_LIGNE === '1') import('./dev/demoAgenda')
+
+// Vacances et fériés : lus depuis l'Agenda pour toute l'app
+import('./core/agenda/suiviCalendrier').then(m => m.suivreCalendrierScolaire())

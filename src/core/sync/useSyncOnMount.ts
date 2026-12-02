@@ -127,6 +127,8 @@ export function useSyncOnMount() {
       // Premier lancement d'un appareil : données de départ créées seulement maintenant
       .then(() => (seedEnAttenteDuCloud ? seedDatabase().catch(e => console.warn('[sync] seedDatabase après récupération non-fatal:', e)) : undefined))
       .then(() => repairCatalogueProduits().catch(e => console.warn('[sync] repairCatalogueProduits non-fatal:', e)))
+      // Vacances, fériés et sorties du mercredi : importés une seule fois dans l'Agenda (identifiants stables)
+      .then(() => import('../agenda/calendrierScolaireAgenda').then(m => m.assurerCalendrierScolaire()).catch(e => console.warn('[sync] calendrier scolaire non-fatal:', e)))
       .then(() => safe(drainQueue, 'drainQueue'))
       .then(() => safe(async () => { await envoyerPhotosEnAttente() }, 'envoyerPhotosEnAttente'))
       // Léger (une requête d'identifiants par table) : avant l'envoi complet, qui peut durer plusieurs minutes
