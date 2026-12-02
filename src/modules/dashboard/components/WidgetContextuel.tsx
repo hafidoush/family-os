@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { BoutonParametres } from '../../../shared/components/layout/EnTetePage/EnTetePage';
 import { useMeteo } from '../hooks/useMeteo';
 import { useTheme } from '@shared/hooks/useTheme';
 import './WidgetContextuel.css';
@@ -67,6 +68,8 @@ export function WidgetContextuel() {
         <span className="widget-contextuel-topbar__mode-label">
           {mode === 'light' ? 'light' : mode === 'dark' ? 'dark' : 'auto'}<br/>mode
         </span>
+        {/* Paramètres : icône discrète en haut de l'écran (phase 2) */}
+        <BoutonParametres />
       </div>
     </div>
   );

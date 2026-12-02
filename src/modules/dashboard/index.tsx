@@ -2,7 +2,7 @@ import { useState }                  from 'react';
 import { BandeauMateriel }           from './components/BandeauMateriel';
 import { WidgetContextuel }          from './components/WidgetContextuel';
 import { WidgetCapturePensee }       from './components/WidgetCapturePensee';
-import { WidgetProgrammeDuJour }     from './components/WidgetProgrammeDuJour';
+import { AccueilAgenda }             from './components/AccueilAgenda';
 import { WidgetMenu }                from './components/WidgetMenu';
 import { WidgetCalendrier }          from './components/WidgetCalendrier';
 import { WidgetPenseesAchats }       from './components/WidgetPenseesAchats';
@@ -28,8 +28,9 @@ export default function Dashboard() {
       {/* ── Hero + capture ── */}
       <WidgetCapturePensee />
 
-      {/* ── Programme du jour ── */}
-      <WidgetProgrammeDuJour />
+      {/* ── Semaine, prochain événement, à ne pas oublier, activité (phase 2) ──
+          La grille « Au programme aujourd'hui » est retirée (spec) ; elle reste à /programme-du-jour */}
+      <AccueilAgenda />
 
       {/* ── Dans ma tête / À acheter ── */}
       <div style={{ marginTop: 20 }}>
