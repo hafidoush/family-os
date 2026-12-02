@@ -16,6 +16,9 @@ import { selectTasksForToday } from '../menage/engine/menageEngine'
 import { typeDeJour } from '../../shared/utils/calendrierScolaire'
 import type { BlocJournee, FamilleBloc } from '../../shared/types'
 import { Icone, P0, Thumb, occDeItem, tIso } from './commun'
+import { RepereFrise, useHorairesJour } from '../../shared/components/Prieres/Prieres'
+import { useRamadan } from '../../shared/hooks/usePrieres'
+import { PRIERES, hhmm, jourParis, type NomPriere } from '../../core/prieres/prieres'
 
 export const TEINTE_FAMILLE: Record<FamilleBloc, string> = { travail: 'lavande', maison: 'ambre', enfants: 'vert', moi: 'orange', nuit: 'violet' }
 const LIBELLE: Record<string, string> = { travail: 'Travail', maison: 'Maison', enfants: 'Enfants', moi: 'Pour toi' }
@@ -92,6 +95,8 @@ export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
     const toutes = await db.taches.filter(x => x.moduleOrigine === 'maison' && !x.deletedAt && !x.archive).toArray()
     return selectTasksForToday(toutes, P0(k)).map(x => x.titre)
   }, [k])
+  const prieres = useHorairesJour(k)
+  const ramadan = useRamadan(k)
   if (!modele) return null
 
   const blocs = modele.blocs
@@ -110,6 +115,28 @@ export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
   const sortieMeteo = SORTIE_METEO[meteo][type === 'ecole' ? 'ecole' : 'maison']
   const jour = String(P0(k).getDay())
   const premier = enfants?.length ? enfants[Math.floor(P0(k).getTime() / 864e5) % enfants.length] : undefined
+
+  // Repères de prière : sur la jonction la plus proche du bloc qui contient l'heure
+  // (au-dessus s'il est dans la première moitié, en dessous sinon), jamais sur le texte.
+  // La pastille porte l'heure exacte. Avant le premier bloc ou après le dernier : en tête ou en fin.
+  type Repere = { p: NomPriere; d: Date }
+  const avantBlocs: Record<number, Repere[]> = {}, apresBlocs: Record<number, Repere[]> = {}
+  for (const p of PRIERES) {
+    if (!prieres) break
+    const d = prieres.h[p]
+    if (jourParis(d) !== k) continue // Isha après minuit : il appartient à la nuit, pas à la frise du jour
+    const m = minutes(hhmm(d))
+    const dernier = blocs.length - 1
+    const finJour = blocs[dernier].fin ? minutes(blocs[dernier].fin!) : 24 * 60
+    if (m < minutes(blocs[0].debut)) { (avantBlocs[0] ??= []).push({ p, d }); continue }
+    if (m >= finJour) { (apresBlocs[dernier] ??= []).push({ p, d }); continue }
+    const i = indexBloc(hhmm(d))
+    const b = blocs[i]
+    const fin = b.fin ? minutes(b.fin) : finJour
+    const f = fin > minutes(b.debut) ? (m - minutes(b.debut)) / (fin - minutes(b.debut)) : 0
+    ;((f < 0.5 ? avantBlocs : apresBlocs)[i] ??= []).push({ p, d })
+  }
+  const reperes = (l?: Repere[]) => l?.map(r => <RepereFrise key={r.p} p={r.p} d={r.d} ramadan={ramadan} />)
 
   return (
     <div className="ms-frise">
@@ -158,6 +185,7 @@ export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
         return (
           <div key={b.id}>
             {avantBloc}
+            {reperes(avantBlocs[i])}
             <div className="ms-blk">
               <div className="ms-heure">{heureAffichee(b.debut)}</div>
               <div className={`ms-carte${now ? ' now' : ''}`} style={{ ['--c' as string]: teinte(b.famille).color, ['--cs' as string]: teinte(b.famille).background, ['--cb' as string]: teinte(b.famille).borderColor }}>
@@ -175,6 +203,7 @@ export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
                 ))}
               </div>
             </div>
+            {reperes(apresBlocs[i])}
           </div>
         )
       })}

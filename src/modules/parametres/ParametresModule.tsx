@@ -20,6 +20,7 @@ import { ConfirmModal } from '../../shared/components/ui/ConfirmModal';
 import { useHabitudesEditable } from '../../shared/hooks/useHabitudes';
 import type { Membre, CategorieProduit, CategorieRecette, JourSemaineNum, HabitBatchCooking } from '@shared/types';
 
+import { SectionPrieres } from './SectionPrieres'
 import { SectionSauvegarde } from './SectionSauvegarde';
 import { SectionCorbeille } from './SectionCorbeille';
 import { SectionFusionProduits } from './SectionFusionProduits';
@@ -30,7 +31,7 @@ import './ParametresModule.css';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Tab = 'membres' | 'categories' | 'habitudes' | 'donnees' | 'ia' | 'sync';
+type Tab = 'membres' | 'categories' | 'habitudes' | 'prieres' | 'donnees' | 'ia' | 'sync';
 
 // ─── Section Membres ──────────────────────────────────────────────────────────
 
@@ -1090,6 +1091,7 @@ export default function ParametresModule() {
         <button className={`param-tab${tab === 'membres' ? ' param-tab--active' : ''}`} onClick={() => setTab('membres')}>Membres</button>
         <button className={`param-tab${tab === 'categories' ? ' param-tab--active' : ''}`} onClick={() => setTab('categories')}>Catégories</button>
         <button className={`param-tab${tab === 'habitudes' ? ' param-tab--active' : ''}`} onClick={() => setTab('habitudes')}>Habitudes</button>
+        <button className={`param-tab${tab === 'prieres' ? ' param-tab--active' : ''}`} onClick={() => setTab('prieres')}>Prières</button>
         <button className={`param-tab${tab === 'donnees' ? ' param-tab--active' : ''}`} onClick={() => setTab('donnees')}>Données</button>
         <button className={`param-tab${tab === 'ia' ? ' param-tab--active' : ''}`} onClick={() => setTab('ia')}>IA ✦</button>
         <button className={`param-tab${tab === 'sync' ? ' param-tab--active' : ''}`} onClick={() => setTab('sync')}>Sync</button>
@@ -1098,6 +1100,7 @@ export default function ParametresModule() {
       {tab === 'membres'    && <SectionMembres />}
       {tab === 'categories' && <SectionCategories />}
       {tab === 'habitudes'  && <SectionHabitudes />}
+      {tab === 'prieres'    && <SectionPrieres />}
       {tab === 'donnees'    && <SectionDonnees />}
       {tab === 'ia'         && <SectionIA />}
       {tab === 'sync'       && <SectionSync />}

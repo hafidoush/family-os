@@ -1,0 +1,52 @@
+/* Horaires de prière — teinte douce (lavande), rien de criard */
+
+/* Accueil : prochaine prière */
+.priere-prochaine {
+  display: inline-flex; align-items: center; gap: 7px; align-self: flex-start;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  background: var(--surface-1); border: 1px solid var(--ag-lavande-bord); color: var(--text-secondary);
+  font: 500 13.5px/1.3 Manrope, -apple-system, sans-serif;
+}
+.priere-prochaine .i { color: var(--ag-lavande-encre); flex: none; }
+.priere-prochaine b { color: var(--text-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.priere-prochaine__demain { color: var(--text-secondary); }
+
+/* Accueil, Ramadan : l'iftar en grand */
+.priere-iftar {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  padding: 16px 18px; border-radius: 18px;
+  background: var(--ag-lavande-fond); border: 1px solid var(--ag-lavande-bord); color: var(--ag-lavande-encre);
+  font: 500 20px/1.2 Manrope, -apple-system, sans-serif;
+}
+.priere-iftar b { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Page du jour : ligne compacte sous la date */
+.prieres-jour {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; margin: 10px 0 8px;
+}
+.prieres-jour__item {
+  display: grid; justify-items: center; flex: 1 1 0; min-width: 0;
+  padding: 5px 2px; border-radius: 12px; border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.prieres-jour__item small { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.prieres-jour__item b { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.prieres-jour__item--prochaine { background: var(--ag-lavande-fond); border-color: var(--ag-lavande-bord); }
+.prieres-jour__item--prochaine small, .prieres-jour__item--prochaine b { color: var(--ag-lavande-encre); }
+.prieres-jour__chourouq { flex-basis: 100%; font-size: 11.5px; color: var(--text-secondary); text-align: center; opacity: .85; }
+
+/* Frise : repère posé par-dessus les blocs, sans les couper */
+.priere-repere { position: relative; height: 20px; margin: -2px 0 6px; pointer-events: none; }
+.ms-blk + .priere-repere { margin: 6px 0 -2px; }
+.priere-repere__trait {
+  position: absolute; left: 66px; right: 0; top: 50%;
+  border-top: 1px dashed var(--ag-lavande-bord);
+}
+.priere-repere__pastille {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-1); border: 1px solid var(--ag-lavande-bord); color: var(--ag-lavande-encre);
+  font: 600 11px/1.4 Manrope, -apple-system, sans-serif; font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+}

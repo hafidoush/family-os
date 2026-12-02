@@ -26,10 +26,16 @@
   background: #F7F6F4;
   border-radius: var(--radius-full, 9999px);
   padding: 4px;
+  /* 7 onglets : défilement horizontal dans la barre, jamais de la page */
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.param-tabs::-webkit-scrollbar { display: none; }
 
 .param-tab {
-  flex: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
   border: none;
   border-radius: var(--radius-full, 9999px);
   padding: 9px 8px;

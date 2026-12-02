@@ -25,6 +25,8 @@ const ESPACES: Espace[] = [
     liens: [{ nom: 'Membres et souvenirs', chemin: '/famille' }, { nom: 'Réceptions', chemin: '/receptions' }] },
   { nom: 'Moi', description: 'Soin de soi, wishlist, sport et pensées', chemin: '/myself', teinte: 'rose',
     liens: [{ nom: 'Soin de soi, sport', chemin: '/myself' }, { nom: 'Mes pensées', chemin: '/pensees' }] },
+  { nom: 'Routines', description: 'Les repères de la journée', chemin: '/prieres', teinte: 'lavande',
+    liens: [{ nom: 'Prière', chemin: '/prieres' }] },
   { nom: 'Finances', description: 'Budget et enveloppes', chemin: '/budget', teinte: 'sable' },
   { nom: 'Achats', description: 'Ce qu’il faut acheter, par catégorie', chemin: '/achats', teinte: 'peche' },
 ]

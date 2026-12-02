@@ -1,0 +1,13 @@
+.prieres { min-height: 100%; padding-bottom: calc(var(--nav-pill-clearance, 96px) + 16px); background: var(--bg-base, var(--surface-2)); font-family: var(--font-body); }
+.prieres__corps { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.prieres__lieu { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.prieres__tableau { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 6px; }
+.prieres__rang { display: grid; grid-template-columns: minmax(64px, 1.3fr) repeat(5, minmax(0, 1fr)); align-items: center; gap: 2px; padding: 8px 6px; border-radius: 12px; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--text-primary); }
+.prieres__rang > span { text-align: center; }
+.prieres__rang--tete { font-size: 11px; font-weight: 700; color: var(--text-secondary); padding-bottom: 4px; }
+.prieres__rang--auj { background: var(--ag-lavande-fond); }
+.prieres__jour { text-align: left !important; font-weight: 600; font-size: 13px; display: grid; }
+.prieres__jour small { font-weight: 500; font-size: 10.5px; color: var(--text-secondary); }
+.prieres__prochaine { font-weight: 800; color: var(--ag-lavande-encre); }
+.prieres__reglages { align-self: flex-start; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer; font: 600 14px/1 var(--font-body); background: var(--surface-1); border: 1px solid var(--ag-lavande-bord); color: var(--ag-lavande-encre); }
+.prieres__note { margin: 0; font-size: 12px; color: var(--text-secondary); }

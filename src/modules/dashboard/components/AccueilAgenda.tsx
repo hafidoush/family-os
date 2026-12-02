@@ -14,6 +14,7 @@ import { TacheService } from '../../maison/services/TacheService'
 import { Thumb } from '../../agenda/commun'
 import { useModeleDuJour, useMaintenant } from '../../agenda/Frise'
 import { blocEnCours, heureAffichee, minutes } from '../../../core/maSemaine/modeles'
+import { ProchainePriereAccueil } from '../../../shared/components/Prieres/Prieres'
 import './AccueilAgenda.css'
 
 /** « Maintenant : Travail jusqu'à 11 h 45 · Ensuite : Midi avec eux ». Toucher ouvre la page du jour. */
@@ -68,6 +69,8 @@ export function AccueilAgenda() {
     <div className="accueil-agenda">
       {/* 3. Maintenant · Ensuite (« Ma semaine ») */}
       <LigneMaintenant aujourdhui={aujourdhui} />
+      {/* Prochaine prière : toujours visible, même si le bloc suivant est autre chose */}
+      <ProchainePriereAccueil ouvrir={() => navigate(`/agenda/jour/${aujourdhui}`)} />
 
       {/* 4. La semaine en un coup d'œil */}
       {semaine && (

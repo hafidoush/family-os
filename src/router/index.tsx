@@ -38,6 +38,7 @@ const ActivitesDuJour  = lazy(() => import('../modules/dashboard/pages/Activites
 const ProgrammeDuJour  = lazy(() => import('../modules/dashboard/pages/ProgrammeDuJourPage'))
 // MenageDuJourPage supprimé — remplacé par /menage (onglet Du jour)
 const PagePartage      = lazy(() => import('../modules/partage/PagePartage'))
+const Prieres          = lazy(() => import('../modules/prieres'))
 
 function ModuleFallback() {
   return (
@@ -129,6 +130,7 @@ export function AppRouter() {
         <Route path="nous/*"            element={S(Nous)}            />
         <Route path="receptions/*"      element={S(Receptions)}      />
         <Route path="activites-du-jour" element={S(ActivitesDuJour)} />
+        <Route path="prieres"           element={S(Prieres)}         />
         <Route path="programme-du-jour" element={S(ProgrammeDuJour)} />
         <Route path="menage-du-jour"    element={<Navigate to="/menage" replace />} />
 

@@ -17,6 +17,7 @@ import {
   Ck, F, Icone, P0, Page, Thumb, add, cap, evenementsDuJour, monday, tIso, tachesDuJour, useAgenda,
 } from './commun'
 import { Ligne } from './Modules'
+import { LignePrieresJour } from '../../shared/components/Prieres/Prieres'
 import type { ItemAgenda } from '../../core/agenda/agendaItems'
 
 const NOMS_REPAS: Record<string, string> = { petit_dejeuner: 'Petit-déjeuner', dejeuner: 'Déjeuner', collation: 'Goûter', diner: 'Dîner' }
@@ -74,6 +75,7 @@ export function PageJour() {
       </div>
       <div className="mut" style={{ fontWeight: 600 }}>{cap(F.wl(k))}</div>
       <h1 className="dtitle">{F.dm(k)}</h1>
+      <LignePrieresJour date={k} />
       <div className="mut">{evs.length} événement{evs.length > 1 ? 's' : ''} · {left} tâche{left > 1 ? 's' : ''} à faire</div>
 
       <div className="strip">
