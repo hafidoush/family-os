@@ -718,6 +718,9 @@ BEGIN
     GET DIAGNOSTICS n = ROW_COUNT;
     RAISE NOTICE '% : % date(s) recalée(s)', t, n;
   END LOOP;
+  -- Fin de la remise à niveau : la nouvelle règle s'applique de nouveau tout de
+  -- suite (même si d'autres instructions suivent dans la même exécution)
+  PERFORM set_config('family_os.alignement', 'non', true);
 END;
 $$;
 
