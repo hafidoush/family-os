@@ -237,3 +237,39 @@
 .ag .arrows { flex: none; }
 .ag-sheet .tabs3 button:not(.on) { background: var(--surface2); }
 .ag-sheet select.fld { -webkit-appearance: menulist; appearance: auto; }
+
+/* ══ « Ma semaine » dans la page du jour (frise, résumé, météo, bandeaux) ══ */
+.ag .ms-resume { padding: 16px; margin: 14px 0 0; }
+.ag .ms-barre { display: flex; height: 12px; border-radius: 999px; overflow: hidden; margin: 14px 0 10px; gap: 2px; }
+.ag .ms-barre span { display: block; height: 100%; }
+.ag .ms-legende { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; color: var(--text2); font-weight: 500; }
+.ag .ms-legende b { color: var(--text); font-weight: 600; }
+.ag .ms-legende i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.ag .ms-bandeau { display: flex; gap: 10px; align-items: center; border-radius: 16px; padding: 10px 14px; margin: 12px 0 0; font-size: 13.5px; font-weight: 500; border: 1px solid transparent; width: 100%; text-align: left; }
+.ag .ms-bandeau b { font-weight: 700; }
+.ag .ms-meteo-titre { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin: 6px 2px 8px; }
+.ag .ms-meteo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.ag .ms-meteo button { border-radius: 14px; padding: 9px 4px; background: var(--surface); box-shadow: var(--sh-card); border: 1px solid var(--border-subtle); font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--text); }
+.ag .ms-meteo button.on { background: var(--ag-vert-fond); border-color: var(--ag-vert-bord); color: var(--ag-vert-encre); }
+.ag .ms-frise { display: flex; flex-direction: column; gap: 8px; }
+.ag .ms-blk { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: stretch; }
+.ag .ms-heure { font-size: 13px; font-weight: 600; color: var(--text2); padding-top: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.ag .ms-carte { background: var(--surface); border-radius: 18px; padding: 12px 14px; box-shadow: var(--sh-card); border: 1px solid var(--border-subtle); border-left: 5px solid var(--c); min-width: 0; }
+.ag .ms-carte .t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ag .ms-carte h3 { display: flex; gap: 8px; align-items: baseline; font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.ag .ms-carte h3 .i { align-self: center; color: var(--c); }
+.ag .ms-carte .dur { font-size: 12px; font-weight: 600; color: var(--c); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ag .ms-carte p { margin: 4px 0 0; font-size: 13.5px; color: var(--text2); }
+.ag .ms-carte.now { background: var(--cs); border-color: var(--cb); border-left-color: var(--c); box-shadow: 0 0 0 2px var(--c), var(--sh-card); }
+.ag .ms-now { font-size: 11px; font-weight: 700; color: var(--c); background: var(--surface); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+.ag .ms-liste { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--text2); }
+.ag .ms-plat { display: flex; align-items: center; gap: 6px; margin: 6px 0 0 !important; font-weight: 600; color: var(--text) !important; }
+.ag .ms-plus { margin-top: 8px; font-size: 13px; font-weight: 600; min-height: 32px; }
+.ag .ms-etapes { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--text); }
+.ag .ms-etapes li { margin-bottom: 4px; } .ag .ms-etapes li span { color: var(--text2); }
+.ag .ms-evt { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border-subtle); text-align: left; }
+.ag .ms-evt__vignette { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+.ag .ms-evt b { display: block; font-weight: 700; font-size: 14px; } .ag .ms-evt small { color: var(--text2); font-size: 12px; }
+.ag .ms-etape { display: block; width: 100%; text-align: left; margin-top: 6px; font-size: 13.5px; }
+.ag .ms-etape small { color: var(--text2); }
+.ag .strip button small.ms-type { font-size: 8.5px; letter-spacing: .02em; }
