@@ -13,7 +13,7 @@ export function VueEvenements() {
   const passes = useLiveQuery(() => db.evenements.filter(e => !e.deletedAt && !e.archive && !e.recurrence && finISO(e) < t).toArray(), [t])
   const avenir = useMemo(() => {
     const vus = new Set<string>(), r: Occ[] = []
-    for (const i of futurs ?? []) if (i.source === 'evenement' && !vus.has(i.sourceId!)) { vus.add(i.sourceId!); r.push(occDeItem(i)) }
+    for (const i of futurs ?? []) if (i.source === 'evenement' && !i.discret && !i.sourceId!.startsWith('sortie-mercredi-') && !vus.has(i.sourceId!)) { vus.add(i.sourceId!); r.push(occDeItem(i)) }
     return r
   }, [futurs])
   const passesOcc = (passes ?? []).map(e => occDeEvenement(e)).sort((a, b) => b.debut.localeCompare(a.debut))

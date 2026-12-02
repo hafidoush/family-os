@@ -273,3 +273,4 @@
 .ag .ms-etape { display: block; width: 100%; text-align: left; margin-top: 6px; font-size: 13.5px; }
 .ag .ms-etape small { color: var(--text2); }
 .ag .strip button small.ms-type { font-size: 8.5px; letter-spacing: .02em; }
+.ag .day .sortie { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ag-vert-encre); opacity: .9; }

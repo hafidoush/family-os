@@ -8,6 +8,7 @@ import {
 } from './commun'
 import { CADRAGES } from '../../shared/utils/categoriesEvenement'
 import type { ItemAgenda } from '../../core/agenda/agendaItems'
+import { estSortieDuMois } from '../../core/agenda/calendrierScolaireAgenda'
 
 export function VueCalendrier() {
   const navigate = useNavigate()
@@ -56,7 +57,7 @@ export function VueCalendrier() {
 
   const prochains = useMemo(() => {
     const vus = new Set<string>(), r: Occ[] = []
-    for (const i of futurs ?? []) if (i.source === 'evenement' && !i.discret && !vus.has(i.sourceId!)) { vus.add(i.sourceId!); r.push(occDeItem(i)) }
+    for (const i of futurs ?? []) if (i.source === 'evenement' && !i.discret && !estSortieDuMois(i.sourceId!) && !vus.has(i.sourceId!)) { vus.add(i.sourceId!); r.push(occDeItem(i)) }
     return r.slice(0, 3)
   }, [futurs])
   const progs = useProgressions(prochains.map(o => o.id))
@@ -140,7 +141,9 @@ function LigneSemaine({ o, items, ouvrir }: { o: Occ; items: ItemAgenda[]; ouvri
 }
 
 function Case({ k, items, inMonth, sel, today, ouvrir }: { k: string; items: ItemAgenda[]; inMonth: boolean; sel: boolean; today: boolean; ouvrir: () => void }) {
-  const evs = evenementsDuJour(items, k)
+  const tous = evenementsDuJour(items, k)
+  const sortie = tous.find(e => estSortieDuMois(e.id))
+  const evs = tous.filter(e => !estSortieDuMois(e.id))
   const main = evs.find(e => !e.discret)
   const disc = evs.find(e => e.discret)
   const periode = items.find(i => (i.source === 'periode' || i.source === 'ferie') && i.date <= k && (i.dateFin ?? i.date) >= k)
@@ -163,6 +166,7 @@ function Case({ k, items, inMonth, sel, today, ouvrir }: { k: string; items: Ite
         </>}
         {!disc && periode && <i className="disc" style={{ background: 'var(--ag-lavande-bord)' }} />}
         {dot && <i className="dot" />}
+        {sortie && !main && <span className="sortie" aria-hidden="true"><Icone nom="party" taille={14} trait={1.9} /></span>}
       </span>
     </button>
   )
