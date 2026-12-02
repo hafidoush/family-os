@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import { ajouterJours, jourISO, type ItemAgenda } from '../../core/agenda/agendaItems'
 import { PhotoEvenement } from './PhotoEvenement'
+import { cheminFiche } from './LignesAgenda'
 import { MOIS, libelleJour, useAgenda } from './useAgenda'
 
 function dansNJours(jour: string, aujourdhui: string): string {
@@ -31,7 +32,7 @@ export function VueEvenements() {
           <ul className="evenements__liste">
             {liste.map(e => (
               <li key={e.cle}>
-                <button type="button" className="carte-evt" onClick={() => navigate(`/agenda/jour/${e.date}`)}>
+                <button type="button" className="carte-evt" onClick={() => navigate(cheminFiche(e))}>
                   {e.categorie && <PhotoEvenement className="carte-evt__visuel" photoId={e.photoId} categorie={e.categorie} taille="calendrier" tailleIcone={20} />}
                   <span className="carte-evt__texte">
                     <span className="carte-evt__titre">{e.titre}</span>

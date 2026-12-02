@@ -9,6 +9,7 @@ import { ajouterJours, jourISO } from '../../core/agenda/agendaItems'
 import { EnTetePage } from '../../shared/components/layout/EnTetePage/EnTetePage'
 import { usePersistedTab } from '../../shared/hooks/usePersistedTab'
 import { PageJour } from './PageJour'
+import { FicheEvenement } from './FicheEvenement'
 import { VueEvenements } from './VueEvenements'
 import { VueMois } from './VueMois'
 import { VueSemaine } from './VueSemaine'
@@ -63,6 +64,7 @@ export default function AgendaModule() {
     <Routes>
       <Route index element={<Vues />} />
       <Route path="jour/:date" element={<PageJour />} />
+      <Route path="evenement/:id" element={<FicheEvenement />} />
       <Route path="*" element={<Vues />} />
     </Routes>
   )

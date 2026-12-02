@@ -44,6 +44,10 @@ export const evenementService = {
     const patch: Partial<Evenement> = {};
     if (data.titre !== undefined) patch.titre = data.titre;
     if (data.categorie !== undefined) patch.categorie = data.categorie;
+    if (data.photoId !== undefined) patch.photoId = data.photoId ?? undefined;
+    if (data.photoFocus !== undefined) patch.photoFocus = data.photoFocus;
+    if (data.discret !== undefined) patch.discret = data.discret;
+    if (data.modulesActifs !== undefined) patch.modulesActifs = data.modulesActifs;
     if (data.description !== undefined) patch.description = data.description;
     if (data.type !== undefined) patch.type = data.type;
     if (data.couleur !== undefined) patch.couleur = data.couleur;

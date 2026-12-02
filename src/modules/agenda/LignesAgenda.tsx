@@ -7,8 +7,22 @@ export const NOMS_REPAS: Record<string, string> = {
   petit_dejeuner: 'Petit-déjeuner', dejeuner: 'Déjeuner', diner: 'Dîner', collation: 'Goûter',
 }
 
-export function PastilleEvenement({ item }: { item: ItemAgenda }) {
+/** Adresse de la fiche d'un événement, pour le jour de cette occurrence. */
+export function cheminFiche(item: Pick<ItemAgenda, 'sourceId' | 'date'>): string {
+  return `/agenda/evenement/${item.sourceId}?date=${item.date}`
+}
+
+export function PastilleEvenement({ item, ouvrir }: { item: ItemAgenda; ouvrir?: () => void }) {
   const style = item.categorie ? fondCategorie(item.categorie) : undefined
+  if (ouvrir) {
+    return (
+      <button type="button" className="pastille-evt pastille-evt--bouton" style={style} onClick={ouvrir}>
+        {item.categorie && <IconeCategorie categorie={item.categorie} taille={14} />}
+        <span className="pastille-evt__titre">{item.titre}</span>
+        {item.heure && <span className="pastille-evt__heure">{item.heure}</span>}
+      </button>
+    )
+  }
   return (
     <span className="pastille-evt" style={style}>
       {item.categorie && <IconeCategorie categorie={item.categorie} taille={14} />}

@@ -67,7 +67,7 @@ export function AccueilAgenda() {
 
       {/* 5. Prochain événement */}
       {prochain && (
-        <button type="button" className="accueil-carte accueil-prochain" onClick={() => navigate(`/agenda/jour/${prochain.evt.date}`)}>
+        <button type="button" className="accueil-carte accueil-prochain" onClick={() => navigate(`/agenda/evenement/${prochain.evt.sourceId}?date=${prochain.evt.date}`)}>
           {prochain.evt.categorie && <PhotoEvenement className="accueil-prochain__visuel" photoId={prochain.evt.photoId} categorie={prochain.evt.categorie} taille="calendrier" tailleIcone={22} />}
           <span className="accueil-prochain__texte">
             <span className="accueil-carte__etiquette">Prochain événement</span>

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ajouterJours, itemsDuJour, jourISO } from '../../core/agenda/agendaItems'
-import { LigneTacheAgenda, NOMS_REPAS, PastilleEvenement } from './LignesAgenda'
+import { LigneTacheAgenda, NOMS_REPAS, PastilleEvenement, cheminFiche } from './LignesAgenda'
 import { libelleJour, useAgenda } from './useAgenda'
 
 function lirePreference(cle: string): boolean {
@@ -48,7 +48,7 @@ export function VueSemaine({ lundi, changerSemaine }: { lundi: string; changerSe
                 <span className="jour-semaine__nom">{libelleJour(jour, { weekday: 'long', day: 'numeric' })}</span>
                 {discrets.length > 0 && <span className="jour-semaine__discret">{discrets.map(d => d.titre).join(' · ')}</span>}
               </button>
-              {evenements.length > 0 && <div className="jour-semaine__evenements">{evenements.map(e => <PastilleEvenement key={e.cle} item={e} />)}</div>}
+              {evenements.length > 0 && <div className="jour-semaine__evenements">{evenements.map(e => <PastilleEvenement key={e.cle} item={e} ouvrir={() => navigate(cheminFiche(e))} />)}</div>}
               {taches.length > 0 && <ul className="jour-semaine__taches">{taches.map(t => <LigneTacheAgenda key={t.cle} item={t} />)}</ul>}
               {repasDuJour.map(r => <p key={r.cle} className="jour-semaine__repas">{NOMS_REPAS[r.repas!]} · {r.titre}</p>)}
               {vide && <p className="jour-semaine__libre">Libre</p>}

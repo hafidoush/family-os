@@ -8,7 +8,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ajouterJours, itemsDuJour, jourISO } from '../../core/agenda/agendaItems'
 import { getInfoJour } from '../../shared/utils/calendrierScolaire'
 import { ouvrirAjoutRapide } from '../../shared/components/layout/AjoutRapide/ouvrirAjoutRapide'
-import { LigneTacheAgenda, NOMS_REPAS, PastilleEvenement } from './LignesAgenda'
+import { LigneTacheAgenda, NOMS_REPAS, PastilleEvenement, cheminFiche } from './LignesAgenda'
 import { PhotoEvenement } from './PhotoEvenement'
 import { JOURS_COURTS, libelleJour, lundiDe, useAgenda } from './useAgenda'
 
@@ -57,7 +57,7 @@ export function PageJour() {
       </nav>
 
       {principal && (
-        <article className="evt-principal">
+        <button type="button" className="evt-principal" onClick={() => navigate(cheminFiche(principal))}>
           {principal.categorie && <PhotoEvenement className="evt-principal__photo" photoId={principal.photoId} categorie={principal.categorie} taille="couverture" tailleIcone={40} />}
           <div className="evt-principal__texte">
             <h2 className="evt-principal__titre">{principal.titre}</h2>
@@ -65,9 +65,9 @@ export function PageJour() {
               {[principal.heure, principal.lieu].filter(Boolean).join(' · ') || 'Toute la journée'}
             </p>
           </div>
-        </article>
+        </button>
       )}
-      {autres.length > 0 && <div className="page-jour__autres">{autres.map(e => <PastilleEvenement key={e.cle} item={e} />)}</div>}
+      {autres.length > 0 && <div className="page-jour__autres">{autres.map(e => <PastilleEvenement key={e.cle} item={e} ouvrir={() => navigate(cheminFiche(e))} />)}</div>}
 
       {taches.length > 0 && (
         <section className="bloc-jour">

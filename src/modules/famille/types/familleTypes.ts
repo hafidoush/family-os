@@ -51,6 +51,10 @@ export interface EvenementFormData {
   sousTaches?: { titre: string; fait: boolean; id?: string }[];
   /** Agenda : catégorie choisie (sinon déduite du type) */
   categorie?: Evenement['categorie'];
+  photoId?: string | null;
+  photoFocus?: Evenement['photoFocus'];
+  discret?: boolean;
+  modulesActifs?: Evenement['modulesActifs'];
 }
 
 export interface ReunionFormData {
