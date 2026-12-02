@@ -14,6 +14,8 @@ export interface CreateCoursesItemInput {
   notes?: string;
   menuId?: string;
   recetteId?: string;
+  /** Courses d'un événement (Agenda). Absent : liste générale, comme aujourd'hui. */
+  evenementId?: string;
 }
 
 export interface UpdateCoursesItemInput {
@@ -31,7 +33,10 @@ export const CoursesService = {
   /** Ajoute un item manuel à la liste de courses (déduplique sur produitId ou nom) */
   async addItem(input: CreateCoursesItemInput): Promise<string> {
     // Déduplication : si un item actif avec le même produit ou nom existe déjà, on le retourne
-    const existants = await db.coursesItems.filter(i => !i.archive && !i.deletedAt).toArray();
+    // (dans la même liste : la liste générale, ou celle d'un même événement)
+    const existants = await db.coursesItems
+      .filter(i => !i.archive && !i.deletedAt && i.evenementId === input.evenementId)
+      .toArray();
     if (input.produitId) {
       const doublon = existants.find(i => i.produit === input.produitId);
       if (doublon) return doublon.id;
@@ -50,6 +55,7 @@ export const CoursesService = {
       notes: input.notes,
       menuId: input.menuId,
       recetteId: input.recetteId,
+      evenementId: input.evenementId,
       coche: false,
       source: 'manuel',
       dateAjout: new Date(),

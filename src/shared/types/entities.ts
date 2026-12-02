@@ -29,37 +29,8 @@ export type FrequenceTache =
   | 'ponctuelle';
 export type JourSemaine = 'lun' | 'mar' | 'mer' | 'jeu' | 'ven' | 'sam' | 'dim';
 
-export interface Tache extends AuditFields, DeviceField {
-  id: string;
-  titre: string;
-  description?: string;
-  statut: StatutTache;
-  priorite?: PrioriteTache;
-  moduleOrigine: ModuleOrigine;
-  contexteLibre?: string;
-  ordre?: number;
-  dateEcheance?: Date;
-  heureRappel?: string; // "HH:mm"
-  recurrence: boolean;
-  frequence?: FrequenceTache;
-  joursSemaine?: JourSemaine[];
-  dureeEstimee?: number; // minutes
-  tags?: string[]; // Tag.id[]
-  pieceAssociee?: string; // Piece.id
-  enfantAssocie?: string; // Enfant.id
-  parentTache?: string; // Tache.id
-  evenementAssocie?: string; // Evenement.id — sous-tâche d'un événement
-  projetAssocie?: string; // ProjetMaison.id
-  completeeLe?: Date;
-  dateReference?: Date; // date de départ pour le calcul de la prochaine échéance
-  archive: boolean;
-  // ── Moteur Ménage (moduleOrigine === 'maison' uniquement) ──────────────────
-  missedCount?: number           // oublis consécutifs non cochés
-  skippedUntil?: Date | null     // "Pas aujourd'hui" — réapparaît après cette date
-  menageDifficulty?: 1 | 2 | 3  // 1=léger, 2=moyen, 3=intensif
-  menageVisualImpact?: 1 | 2 | 3      // 1=invisible, 3=très visible
-  menageHealthImportance?: 1 | 2 | 3  // 1=esthétique, 3=sanitaire
-}
+/** Définition unique dans ./index (une seule copie, pour qu'elles ne divergent plus). */
+export type { Tache } from './index';
 
 // ─── ÉVÉNEMENT ────────────────────────────────────────────────────────────────
 
@@ -106,28 +77,8 @@ export interface RegleRecurrence {
   exceptions?: string[];
 }
 
-export interface Evenement extends AuditFields, DeviceField {
-  id: string;
-  titre: string;
-  description?: string;
-  type: TypeEvenement;
-  couleur?: string;          // hex color code
-  dateDebut: Date;
-  dateFin?: Date;
-  heureDebut?: string;    // "HH:MM"
-  heureFin?: string;      // "HH:MM"
-  journeeEntiere: boolean;
-  lieu?: string;
-  recurrence: boolean;
-  frequence?: FrequenceEvenement;           // rétrocompat
-  regleRecurrence?: RegleRecurrence;        // nouveau système
-  alerteMinutes?: number;    // minutes avant l'événement (0 = à l'heure, -1 = aucune)
-  personnesAssociees?: string[];
-  notes?: string;
-  moduleOrigine?: ModuleOrigine;
-  contexteMedical: boolean;
-  archive: boolean;
-}
+/** Définition unique dans ./index (une seule copie, pour qu'elles ne divergent plus). */
+export type { Evenement } from './index';
 
 // ─── PRODUIT ──────────────────────────────────────────────────────────────────
 

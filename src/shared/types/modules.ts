@@ -197,16 +197,8 @@ export interface MenuSlot extends AuditFields, DeviceField {
 
 export type SourceCourses = 'manuel' | 'stock_faible' | 'recette' | 'menu' | 'catalogue';
 
-export interface CoursesItem extends AuditFields, DeviceField {
-  id: string;
-  produit: string; // Produit.id
-  quantite?: number;
-  unite?: string;
-  coche: boolean;
-  source: SourceCourses;
-  ajoutePar?: string; // Membre.id — M-01 v2
-  dateAjout: Date;
-}
+/** Définition unique dans ./index (une seule copie, pour qu'elles ne divergent plus). */
+export type { CoursesItem } from './index';
 
 // ─── PIÈCE ────────────────────────────────────────────────────────────────────
 

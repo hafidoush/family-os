@@ -14,7 +14,7 @@ import type {
 } from '@shared/types'
 
 // ─── Version du schéma — incrémenter à chaque migration ──────────────────────
-export const SCHEMA_VERSION = 15
+export const SCHEMA_VERSION = 16
 
 // ─── Définition de la base ────────────────────────────────────────────────────
 class FamilyOSDatabase extends Dexie {
@@ -607,6 +607,14 @@ class FamilyOSDatabase extends Dexie {
     // à la base et ne peut plus rien effacer (le 01/12/2026, une ancienne
     // version a effacé physiquement des produits supprimés par la fusion).
     this.version(15).stores({})
+
+    // ─── Version 16 — Agenda (phase 1, étape 7) ─────────────────────────────
+    // Seulement deux nouveaux index, pour les nouveaux champs facultatifs
+    // (evenements.categorie, coursesItems.evenementId). Aucune donnée réécrite.
+    this.version(16).stores({
+      evenements: 'id, type, categorie, dateDebut, archive, updatedAt, *personnesAssociees',
+      coursesItems: 'id, produit, coche, source, ajoutePar, evenementId, updatedAt',
+    })
 
     // Quand une version plus récente de l'app ouvre la base, cette page-ci se
     // ferme proprement et se recharge pour passer elle aussi à la nouvelle version.

@@ -16,6 +16,7 @@ export interface AuditWithDevice extends AuditFields {
 
 // ── Entités centrales ─────────────────────────────────────────────────────────
 
+export type OrigineTache = 'evenement'
 export type StatutTache = 'a_faire' | 'en_cours' | 'fait' | 'archive'
 export type PrioriteTache = 'basse' | 'normale' | 'haute' | 'urgente'
 export type ModuleOrigine =
@@ -58,6 +59,8 @@ export interface Tache extends AuditWithDevice {
   enfantAssocie?: string // Enfant.id
   parentTache?: string // Tache.id
   evenementAssocie?: string // Evenement.id
+  /** Nouvelles origines seulement (ex. checklist d'un événement) ; moduleOrigine reste la référence */
+  origineType?: OrigineTache
   projetAssocie?: string // ProjetMaison.id
   completeeLe?: Date
   dateReference?: Date
@@ -78,6 +81,13 @@ export type TypeEvenement =
   | 'rappel'
   | 'medical'
 export type FrequenceEvenement = 'quotidienne' | 'hebdomadaire' | 'mensuelle' | 'annuelle'
+
+/** Catégories de l'Agenda (spec Agenda & Événements). La catégorie propose des modules, elle ne les active pas. */
+export type CategorieEvenement =
+  | 'rdv' | 'deplacement' | 'mariage' | 'anniversaire' | 'ecole' | 'ramadan' | 'maison' | 'famille'
+export type ModuleEvenement =
+  | 'checklist' | 'courses' | 'valises' | 'a_preparer' | 'budget' | 'invites' | 'idees'
+export interface PointFocus { x: number; y: number }
 
 export interface Evenement extends AuditWithDevice {
   id: string
@@ -100,6 +110,17 @@ export interface Evenement extends AuditWithDevice {
   moduleOrigine?: ModuleOrigine
   contexteMedical: boolean
   archive: boolean
+  // ── Agenda (phase 1, étape 7) : tous facultatifs, aucun élément existant réécrit ──
+  /** Catégorie choisie. Absente : déduite du `type` (voir categorieEvenement). */
+  categorie?: CategorieEvenement
+  /** Photo de l'événement (espace photos, étape 8) */
+  photoId?: string
+  /** Point de la photo à garder visible au recadrage, de 0 à 1 */
+  photoFocus?: PointFocus
+  /** Période discrète (Ramadan…) : une ligne discrète dans l'agenda */
+  discret?: boolean
+  /** Modules activés sur la fiche de l'événement */
+  modulesActifs?: ModuleEvenement[]
 }
 
 export type TypeProduit = 'consommable' | 'achat_ponctuel'
@@ -448,6 +469,7 @@ export interface CoursesItem extends AuditWithDevice {
   menuId?: string // Menu.id — si généré depuis un menu
   recetteId?: string // Recette.id — si généré depuis une recette
   archive?: boolean
+  evenementId?: string // Evenement.id — courses d'un événement (Agenda)
 }
 
 export type EtatGeneral = 'tres_propre' | 'propre' | 'a_entretenir' | 'urgent'
