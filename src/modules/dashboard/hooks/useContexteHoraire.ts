@@ -231,7 +231,7 @@ export function useContexteHoraire(): ContexteHoraire {
       ].slice(0, 3)
       if (!chips.length) {
         chips.push({ label: 'Voir le planning', route: '/programme-du-jour' })
-        chips.push({ label: 'Mes tâches', route: '/maison' })
+        chips.push({ label: 'Mes tâches', route: '/a-faire' })
       }
       return { moment, titre: 'Une nouvelle journée', sousTitre: sousTitre || 'Tout est là pour commencer sereinement', chips, repasDisponibles: [], dinerCeSoir: null }
     }
@@ -249,7 +249,7 @@ export function useContexteHoraire(): ContexteHoraire {
       // Chips : activités + tâches (le dîner choisi a sa propre carte dédiée)
       const chips: ChipContextuel[] = []
       chips.push({ label: 'Activités', route: '/enfants', ...(nbActiv > 0 ? { badge: `${nbActiv}` } : {}) })
-      chips.push({ label: 'Mes tâches', route: '/maison' })
+      chips.push({ label: 'Mes tâches', route: '/a-faire' })
 
       return { moment, titre: 'Le cœur de la journée', sousTitre, chips, repasDisponibles, dinerCeSoir }
     }
