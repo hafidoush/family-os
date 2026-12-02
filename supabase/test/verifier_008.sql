@@ -2,7 +2,7 @@
 -- FAMILY OS — Vérification du script 008, sur le projet de TEST uniquement.
 -- Prérequis : installer_projet_test.sql lancé, et un utilisateur de test créé
 -- (Authentication → Users → Add user).
--- Résultat : un tableau « règle / résultat » avec OK ou ÉCHEC pour chaque règle.
+-- Résultat : un tableau « règle / résultat » (8 règles) avec OK ou ÉCHEC pour chaque règle.
 -- Les lignes d'essai sont supprimées à la fin.
 -- ============================================================
 
@@ -75,8 +75,19 @@ BEGIN
   verifier := r.updated_at IS NOT NULL AND r.updated_at > now() - interval '1 minute';
   INSERT INTO resultats_008 VALUES (7, 'Sans date envoyée : heure du serveur', CASE WHEN verifier THEN 'OK' ELSE 'ÉCHEC' END);
 
+  -- 8. La table produits (sans déclencheur avant 008) est protégée aussi
+  DELETE FROM produits WHERE id LIKE 'essai-008-%';
+  INSERT INTO produits (id, user_id, data, updated_at)
+  VALUES ('essai-008-p', u, '{"nom":"récent"}', '2026-12-01T10:00:00Z');
+  UPDATE produits SET data = '{"nom":"vieux"}', updated_at = '2026-12-01T09:00:00Z' WHERE id = 'essai-008-p';
+  SELECT * INTO r FROM produits WHERE id = 'essai-008-p';
+  SELECT count(*) INTO nb FROM sync_conflits WHERE record_id = 'essai-008-p' AND table_name = 'produits';
+  verifier := r.data->>'nom' = 'récent' AND nb = 1;
+  INSERT INTO resultats_008 VALUES (8, 'Produits protégés aussi (déclencheur ajouté)', CASE WHEN verifier THEN 'OK' ELSE 'ÉCHEC' END);
+
   -- Nettoyage des lignes d'essai
   DELETE FROM taches WHERE id LIKE 'essai-008-%';
+  DELETE FROM produits WHERE id LIKE 'essai-008-%';
   DELETE FROM sync_conflits WHERE record_id LIKE 'essai-008-%';
 END;
 $$;

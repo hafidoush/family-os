@@ -721,3 +721,30 @@ BEGIN
 END;
 $$;
 
+-- ── 4. Tables sans déclencheur ──────────────────────────────
+-- Constaté le 02/12/2026 sur le vrai projet : « produits » et
+-- « programmes_annuels » n'avaient aucun déclencheur, donc aucune protection
+-- contre une version plus ancienne. On le pose sur toute table synchronisée
+-- qui n'en a pas (les autres ne sont pas touchées).
+DO $$
+DECLARE
+  t text;
+BEGIN
+  FOR t IN
+    SELECT c.table_name
+    FROM information_schema.columns c
+    JOIN information_schema.columns d
+      ON d.table_schema = c.table_schema AND d.table_name = c.table_name AND d.column_name = 'data'
+    WHERE c.table_schema = 'public' AND c.column_name = 'updated_at' AND c.table_name <> 'sync_conflits'
+      AND NOT EXISTS (
+        SELECT 1 FROM pg_trigger tg
+        JOIN pg_proc p ON p.oid = tg.tgfoid
+        WHERE tg.tgrelid = format('public.%I', c.table_name)::regclass
+          AND p.proname = 'set_updated_at' AND NOT tg.tgisinternal)
+  LOOP
+    EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION set_updated_at()',
+                   t || '_set_updated_at', t);
+    RAISE NOTICE '% : déclencheur ajouté', t;
+  END LOOP;
+END;
+$$;
