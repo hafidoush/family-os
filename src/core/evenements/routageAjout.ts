@@ -11,7 +11,7 @@
  *   « Envoyer les invitations »      → Préparatifs (vraie tâche d'À faire)
  */
 import type { ModuleEvenement } from '../../shared/types'
-import { normaliser } from '../agenda/analyseurSaisie'
+import { ACHAT_TACHE, normaliser, pourQuelquUn } from '../agenda/analyseurSaisie'
 
 export type Destination = Extract<ModuleEvenement, 'checklist' | 'courses' | 'programme' | 'idees' | 'invites' | 'prep'>
 
@@ -41,6 +41,8 @@ export function router(saisie: string): Routage | null {
   const h = /^([01]?\d|2[0-3])\s*(?:h|:)\s*([0-5]\d)?(?![\w])/.exec(n)
   if (h) return { destination: 'programme', heure: `${h[1].padStart(2, '0')}:${h[2] ?? '00'}`, texte: majuscule(reste(h[0].length)) || source }
 
+  // « Acheter cadeau Sarah » : une démarche (préparatif), pas un article de courses
+  if (ACHAT_TACHE.test(n) || (/^(re)?acheter\b/.test(n) && pourQuelquUn(source))) return { destination: 'checklist', texte: majuscule(source) }
   const achat = /^(acheter|racheter|prendre)\b/.exec(n)
   if (achat && achat[1] !== 'prendre') return { destination: 'courses', texte: majuscule(reste(achat[0].length).replace(ARTICLE, '')) || source }
   if (/^(bougies?|ballons?|assiettes|gobelets|serviettes|nappe|confettis)\b/.test(n)) return { destination: 'courses', texte: majuscule(source) }

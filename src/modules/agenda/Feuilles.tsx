@@ -10,14 +10,20 @@ import { CATEGORIES_EVENEMENT, MODULES, ORDRE_MODULES, categorieEvenement, style
 import type { CadragePhoto, CategorieEvenement, Evenement } from '../../shared/types'
 import { Icone, cap, toast, type Occ } from './commun'
 import {
-  REPETITIONS, couperSerie, decalerPreparatifs, deplacementsDecales, deplacerOccurrence, estSerie, regleSimple, repetitionDe,
+  REPETITIONS, libelleRepetition, couperSerie, decalerPreparatifs, deplacementsDecales, deplacerOccurrence, estSerie, regleSimple, repetitionDe,
   retirerOccurrence, serieReglee, type Repetition,
 } from '../../core/agenda/series'
 import type { ContenuEvenement } from '../../core/evenements/ficheEvenement'
 
 export function Feuille({ fermer, children, label, className }: { fermer: () => void; children: ReactNode; label: string; className?: string }) {
+  // Échap ferme seulement la fenêtre du dessus (la dernière posée sur la page)
+  const racine = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer() }
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const feuilles = document.querySelectorAll('body > .ag-sheet')
+      if (feuilles[feuilles.length - 1] === racine.current) fermer()
+    }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [fermer])
@@ -36,7 +42,7 @@ export function Feuille({ fermer, children, label, className }: { fermer: () => 
     onPointerCancel: () => { glisse.current = null; poser(0, true) },
   }
   return createPortal(
-    <div className={`ag-sheet${className ? ` ${className}` : ''}`}>
+    <div className={`ag-sheet${className ? ` ${className}` : ''}`} ref={racine}>
       <div className="shade" onClick={fermer} />
       <div className="panel" role="dialog" aria-modal="true" aria-label={label} ref={panneau}>
         <div className="grip" {...poignee}><div className="handle" /></div>
@@ -182,7 +188,7 @@ export function FeuilleEdition({ e, occurrence, ouvrir, fermer, apresSuppression
             <label className="lbl"><Icone nom="clock" taille={18} />Répéter</label>
             <div className="rel" role="radiogroup" aria-label="Répéter">
               {REPETITIONS.filter(x => p !== 'suivants' || x.k !== 'non').map(x => (
-                <button key={x.k} type="button" role="radio" aria-checked={rep === x.k} className={`press${rep === x.k ? ' on' : ''}`} onClick={() => setRep(x.k)}>{x.libelle}</button>
+                <button key={x.k} type="button" role="radio" aria-checked={rep === x.k} className={`press${rep === x.k ? ' on' : ''}`} onClick={() => setRep(x.k)}>{debut ? libelleRepetition(x.k, debut) : x.libelle}</button>
               ))}
               {repAvant === 'perso' && <button type="button" role="radio" aria-checked={rep === 'perso'} className={`press${rep === 'perso' ? ' on' : ''}`} onClick={() => setRep('perso')}>Comme avant</button>}
             </div>

@@ -17,11 +17,31 @@ import { ajouterJours, depuisISO, jourISO, occurrences } from './agendaItems'
 import { dateRelative, reporterEcheances } from '../evenements/echeances'
 import { ajouterTache } from '../evenements/ficheEvenement'
 
-export type Repetition = 'non' | 'semaine' | '2semaines' | 'mois' | 'annee' | 'perso'
+export type Repetition = 'non' | 'semaine' | '2semaines' | 'mois' | 'moisPosition' | 'annee' | 'perso'
 export const REPETITIONS: { k: Exclude<Repetition, 'perso'>; libelle: string }[] = [
   { k: 'non', libelle: 'Jamais' }, { k: 'semaine', libelle: 'Chaque semaine' }, { k: '2semaines', libelle: 'Toutes les 2 semaines' },
-  { k: 'mois', libelle: 'Chaque mois' }, { k: 'annee', libelle: 'Chaque année' },
+  { k: 'mois', libelle: 'Chaque mois' }, { k: 'moisPosition', libelle: 'Chaque mois, même jour de semaine' }, { k: 'annee', libelle: 'Chaque année' },
 ]
+
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+/** Rang du jour dans le mois (1 à 4) ; la 5e semaine devient « le dernier » (-1). */
+export function positionDuJour(debut: string): 1 | 2 | 3 | 4 | -1 {
+  const n = Math.ceil(depuisISO(debut).getDate() / 7)
+  return n >= 5 ? -1 : (n as 1 | 2 | 3 | 4)
+}
+/**
+ * Libellé lisible d'un choix « Répéter » pour un jour de début donné :
+ * « Chaque mois, le 16 », « Le 3e mercredi du mois » (scénario D : bibliothèque mensuelle).
+ */
+export function libelleRepetition(k: Exclude<Repetition, 'perso'>, debut: string): string {
+  const d = depuisISO(debut)
+  if (k === 'mois') return `Chaque mois, le ${d.getDate()}`
+  if (k === 'moisPosition') {
+    const p = positionDuJour(debut)
+    return `Le ${p === -1 ? 'dernier' : p === 1 ? '1er' : `${p}e`} ${JOURS[d.getDay()]} du mois`
+  }
+  return REPETITIONS.find(x => x.k === k)!.libelle
+}
 
 export const estSerie = (e: Pick<Evenement, 'recurrence' | 'regleRecurrence'>) => !!(e.recurrence || e.regleRecurrence)
 /** Seules les séries avec une règle se déplacent ou se coupent (pas les anniversaires d'origine). */
@@ -38,6 +58,7 @@ export function repetitionDe(e: Pick<Evenement, 'recurrence' | 'regleRecurrence'
   const r = e.regleRecurrence
   if (!estSerie(e)) return 'non'
   if (!r) return e.frequence === 'annuelle' || !e.frequence ? 'annee' : 'perso'
+  if (!r.maxOccurrences && r.frequence === 'mensuelle' && r.intervalle === 1 && r.typeMensuel === 'positionSemaine') return 'moisPosition'
   const simple = !r.maxOccurrences && (r.joursHebdo?.length ?? 0) <= 1 && r.typeMensuel !== 'positionSemaine'
   if (!simple) return 'perso'
   if (r.frequence === 'hebdomadaire') return r.intervalle === 2 ? '2semaines' : r.intervalle === 1 ? 'semaine' : 'perso'
@@ -51,6 +72,7 @@ export function regleSimple(rep: Exclude<Repetition, 'non' | 'perso'>, debut: st
   const base = { dateDebutRecurrence: debut, ...(jusquau ? { dateFinRecurrence: jusquau } : {}), ...(garder?.exceptions?.length ? { exceptions: garder.exceptions } : {}), ...(garder?.deplacements && Object.keys(garder.deplacements).length ? { deplacements: garder.deplacements } : {}) }
   if (rep === 'semaine' || rep === '2semaines') return { frequence: 'hebdomadaire', intervalle: rep === 'semaine' ? 1 : 2, joursHebdo: [d.getDay()], ...base }
   if (rep === 'mois') return { frequence: 'mensuelle', intervalle: 1, typeMensuel: 'jourFixe', jourFixe: d.getDate(), ...base }
+  if (rep === 'moisPosition') return { frequence: 'mensuelle', intervalle: 1, typeMensuel: 'positionSemaine', positionSemaine: positionDuJour(debut), jourDeSemaine: d.getDay(), ...base }
   return { frequence: 'annuelle', intervalle: 1, ...base }
 }
 

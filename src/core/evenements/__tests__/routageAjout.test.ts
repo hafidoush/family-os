@@ -5,6 +5,9 @@ describe('Ajout intelligent dans un événement', () => {
   it('« Acheter des bougies » → À acheter, sans le verbe ni l’article', () => {
     expect(router('Acheter des bougies')).toEqual({ destination: 'courses', texte: 'Bougies' })
   })
+  it('« Acheter cadeau Sarah » → Préparatifs (une démarche, pas un article)', () => {
+    expect(router('Acheter cadeau Sarah')).toEqual({ destination: 'checklist', texte: 'Acheter cadeau Sarah' })
+  })
   it('« Ballons dorés » → À acheter', () => {
     expect(router('Ballons dorés')).toMatchObject({ destination: 'courses', texte: 'Ballons dorés' })
   })

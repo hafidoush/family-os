@@ -92,3 +92,18 @@ describe('Préparatifs propres à chaque occurrence', () => {
     expect((await db.taches.get(t))!.statut).toBe('fait')
   })
 })
+
+describe('Chaque mois, même jour de semaine (scénario D)', () => {
+  it('« le 3e mercredi du mois » : règle, libellé et retour dans « Répéter »', async () => {
+    const { regleSimple, libelleRepetition, repetitionDe } = await import('../series')
+    const { occurrences } = await import('../agendaItems')
+    const r = regleSimple('moisPosition', '2026-12-16')
+    expect(r).toMatchObject({ frequence: 'mensuelle', typeMensuel: 'positionSemaine', positionSemaine: 3, jourDeSemaine: 3 })
+    expect(libelleRepetition('moisPosition', '2026-12-16')).toBe('Le 3e mercredi du mois')
+    expect(libelleRepetition('mois', '2026-12-16')).toBe('Chaque mois, le 16')
+    expect(libelleRepetition('moisPosition', '2026-12-30')).toBe('Le dernier mercredi du mois')
+    expect(repetitionDe({ recurrence: true, regleRecurrence: r })).toBe('moisPosition')
+    const e = { id: 'b', dateDebut: new Date('2026-12-16T10:00'), recurrence: true, regleRecurrence: r } as never
+    expect(occurrences(e, '2026-12-01', '2027-03-31').map((o: { date?: string } | string) => (typeof o === 'string' ? o : o.date))).toEqual(['2026-12-16', '2027-01-20', '2027-02-17', '2027-03-17'])
+  })
+})

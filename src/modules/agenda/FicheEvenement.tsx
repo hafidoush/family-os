@@ -8,7 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { db } from '../../core/db/database'
 import { occurrences } from '../../core/agenda/agendaItems'
-import { basculerModule, finISO, modulesDe } from '../../core/evenements/ficheEvenement'
+import { basculerModule, finISO, modulesAffiches } from '../../core/evenements/ficheEvenement'
 import { ajouterDansEvenement, carteModule, echeanceRelative, espacesSuggeres, prochaineAction } from '../../core/evenements/tableauEvenement'
 import { DESTINATIONS, router, type Destination } from '../../core/evenements/routageAjout'
 import { evenementService } from '../famille/services/evenementService'
@@ -20,7 +20,7 @@ import { FeuilleJourJ } from './JourJ'
 import { FeuilleCopie, type ModeCopie } from './Copies'
 import { LienParent, SectionSejour } from './Sejour'
 import { estPeriode } from '../../core/evenements/sejour'
-import { REPETITIONS, estSerie, origineOccurrence, repetitionDe } from '../../core/agenda/series'
+import { estSerie, libelleRepetition, origineOccurrence, repetitionDe } from '../../core/agenda/series'
 import type { Evenement } from '../../shared/types'
 
 /** Occurrence affichée : celle demandée (?date=), sinon la prochaine (les anniversaires reviennent chaque année). */
@@ -58,7 +58,8 @@ export function FicheEvenement() {
   const debut = affichee!
   const rep = estSerie(e) ? repetitionDe(e) : 'non'
   const fin = add(debut, duree)
-  const modules = modulesDe(e)
+  // Activés, plus ceux qui ont déjà du contenu (jamais de préparatif caché)
+  const modules = modulesAffiches(e, contenu)
   const n = dd(debut, t)
   const heure = e.journeeEntiere ? undefined : (e.heureDebut ?? `${String(new Date(e.dateDebut).getHours()).padStart(2, '0')}:${String(new Date(e.dateDebut).getMinutes()).padStart(2, '0')}`)
   const leger = CATEGORIES_LEGERES.includes(cat) && !modules.length
@@ -96,7 +97,7 @@ export function FicheEvenement() {
         {e.lieu && <div className="meta"><Icone nom="pin" taille={18} /> {e.lieu}</div>}
         <LienParent e={e} />
         {rep !== 'non' && (
-          <div className="meta"><Icone nom="clock" taille={18} /> {rep === 'perso' ? 'Se répète' : REPETITIONS.find(x => x.k === rep)!.libelle}
+          <div className="meta"><Icone nom="clock" taille={18} /> {rep === 'perso' ? 'Se répète' : libelleRepetition(rep, e.regleRecurrence?.dateDebutRecurrence ?? debut)}
             {occ && occ !== debut ? ` · déplacé (prévu le ${F.dm(occ)})` : ''}</div>
         )}
       </div>

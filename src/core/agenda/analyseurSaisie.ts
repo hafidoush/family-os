@@ -45,6 +45,8 @@ const MOTS_CLES: [RegExp, CategorieEvenement, string, string][] = [
   [/\b(musee|expo\w*)\b/, 'sorties', 'musee', 'musée'],
   [/\b(parc|foret|nature|pique-?nique|balade|zoo|ferme)\b/, 'sorties', 'nature', 'sortie nature'],
   [/\banniv\w*/, 'anniv', 'anniversaire', 'anniversaire'],
+  // « Fête de famille chez Mamie » : la famille l'emporte sur « fête » (scénario C)
+  [/\bfete\b.*\b(famille|mamie|papi|cousins?|cousines?|tata|tonton)\b|\b(famille|mamie|papi|cousins?|cousines?)\b.*\bfete\b/, 'famille', 'famille', 'fête de famille'],
   [/\b(mariage|henne|fete|soiree a theme)\b/, 'mariage', 'mariage', 'fête'],
   [/\b(spectacle|kermesse|reunion (des )?parents|ecole|maitresse)\b/, 'ecole', 'spectacle', 'école'],
   [/\b(train|gare|tgv)\b/, 'voyage', 'train', 'train'],
@@ -61,6 +63,11 @@ const MOTS_CLES: [RegExp, CategorieEvenement, string, string][] = [
 
 const VERBES = /^(appeler|commander|reserver|envoyer|payer|ranger|rendre|verifier|penser a|prendre|faire|nettoyer|rassembler|confirmer|preparer|ecrire|imprimer|telecharger|chercher|laver|trier|repondre|inscrire|relancer|recuperer|deposer|signer|emporter|apporter|offrir|emballer|decorer|planifier|organiser)\b/
 const ACHAT = /^(acheter|racheter)\b/
+/** « Acheter cadeau Sarah », « Acheter des fleurs pour Maman » : une démarche, pas un article de courses (scénario B). */
+export const ACHAT_TACHE = /^(?:re)?acheter\s+(?:(?:un|une|le|la|les|des|son|sa|ses|leur|leurs)\s+)?(?:cadeaux?|presents?|surprises?)\b/
+const POUR_PRENOM = /\bpour\s+\p{Lu}/u
+const POUR_PROCHE = /\bpour\s+(?:(?:ma|mon|mes|sa|son|ses|la|le|les|leur|leurs)\s+)?(?:m[eè]re|p[eè]re|maman|papa|s(?:œ|oe)ur|fr[eè]re|fille|fils|femme|mari|tante|oncle|cousins?|cousines?|amis?|amies?|copines?|copains?|ma[iî]tresse|ma[iî]tre|grands?-parents|grand-m[eè]re|grand-p[eè]re|enfants?|voisins?|voisines?|belle-m[eè]re|beau-p[eè]re)\b/iu
+export const pourQuelquUn = (source: string) => POUR_PRENOM.test(source) || POUR_PROCHE.test(source)
 const IDEE = /^(idee\s*:?|et si\b|j'aimerais\b|ce serait bien\b)/
 const MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre']
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
@@ -148,6 +155,13 @@ export function analyserSaisie(texte: string, ctx: ContexteSaisie): AnalyseSaisi
 
   // Achat : « acheter … » → liste de courses
   const achat = ACHAT.exec(n)
+  if (achat && (ACHAT_TACHE.test(n) || pourQuelquUn(source))) {
+    r.titre = majuscule(retirer(source, plages)) || majuscule(source)
+    r.type = 'tache'
+    r.raisons.unshift('un achat pour quelqu’un → tâche')
+    delete r.categorie; delete r.theme
+    return r
+  }
   if (achat) {
     r.type = 'achat'
     const reste = retirer(source.slice(achat[0].length), plages.map(([a, b]) => [a - achat[0].length, b - achat[0].length] as Plage).filter(([a]) => a >= 0))

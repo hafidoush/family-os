@@ -49,3 +49,12 @@ describe('Prochaine action', () => {
     expect(echeanceRelative('2026-12-08', '2026-12-06')).toBe('Après l’événement')
   })
 })
+
+describe('Espaces montrés sur la fiche (étape 10)', () => {
+  it('un espace jamais activé mais qui contient quelque chose reste visible', async () => {
+    const { modulesAffiches } = await import('../ficheEvenement')
+    const c = { taches: [{ id: 't' }], courses: [], elements: [{ id: 'v', type: 'valises' }] } as never
+    expect(modulesAffiches({ modulesActifs: ['programme'] }, c)).toEqual(['programme', 'checklist', 'valises'])
+    expect(modulesAffiches({}, { taches: [], courses: [], elements: [] })).toEqual([])
+  })
+})

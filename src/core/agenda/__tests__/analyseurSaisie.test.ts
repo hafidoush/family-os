@@ -13,6 +13,10 @@ describe('Analyseur de l’ajout rapide : type', () => {
   it('« Cinéma avec les enfants à 15h » : événement, Sorties & loisirs, thème cinéma', () => {
     expect(a('Cinéma avec les enfants à 15h')).toMatchObject({ type: 'evenement', titre: 'Cinéma avec les enfants', heure: '15:00', categorie: 'sorties', theme: 'cinema' })
   })
+  it('« Fête de famille chez Mamie 16h » (scénario C) : Famille, pas Mariage & fête', () => {
+    expect(a('Fête de famille chez Mamie 16h')).toMatchObject({ type: 'evenement', categorie: 'famille', heure: '16:00' })
+    expect(a('Fête de fin d’année')).toMatchObject({ categorie: 'mariage' })
+  })
   it('« Appeler le médecin à 9h » : tâche (le verbe l’emporte), heure gardée', () => {
     expect(a('Appeler le médecin à 9h')).toMatchObject({ type: 'tache', titre: 'Appeler le médecin', heure: '09:00' })
   })
@@ -21,6 +25,12 @@ describe('Analyseur de l’ajout rapide : type', () => {
   })
   it('« Acheter du lait » : achat, titre sans le verbe ni l’article', () => {
     expect(a('Acheter du lait')).toMatchObject({ type: 'achat', titre: 'Lait' })
+  })
+  it('« Acheter cadeau Sarah » (scénario B) : tâche, titre gardé, date du jour choisi', () => {
+    expect(a('Acheter cadeau Sarah', { ...JOUR, date: '2026-12-10' })).toMatchObject({ type: 'tache', titre: 'Acheter cadeau Sarah', date: '2026-12-10' })
+    expect(a('Acheter des fleurs pour Maman')).toMatchObject({ type: 'tache' })
+    expect(a('Acheter un cadeau pour ma sœur')).toMatchObject({ type: 'tache' })
+    expect(a('Acheter des pommes pour la tarte')).toMatchObject({ type: 'achat', titre: 'Pommes pour la tarte' })
   })
   it('« Acheter des bougies demain » : achat daté', () => {
     expect(a('Acheter des bougies demain')).toMatchObject({ type: 'achat', titre: 'Bougies', date: '2026-12-04' })

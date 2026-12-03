@@ -116,6 +116,22 @@ export async function contenuEvenement(evenementId: string, occurrence?: string)
 export const elementsDuType = (c: ContenuEvenement, type: TypeElementEvenement) => c.elements.filter(x => x.type === type)
 
 /**
+ * Espaces montrés sur la fiche (étape 10) : ceux activés, plus tout espace qui
+ * contient déjà quelque chose. Aucun préparatif, achat ou élément ne reste
+ * invisible parce que son espace n'a jamais été activé (anciens événements,
+ * tâches reliées depuis À faire). Rien n'est écrit.
+ */
+export function modulesAffiches(e: Pick<Evenement, 'modulesActifs'>, c: ContenuEvenement | undefined): ModuleEvenement[] {
+  const l = [...modulesDe(e)]
+  if (!c) return l
+  const ajouter = (m: ModuleEvenement, n: number) => { if (n && !l.includes(m)) l.push(m) }
+  ajouter('checklist', c.taches.length)
+  ajouter('courses', c.courses.length)
+  for (const x of c.elements) ajouter(x.type as ModuleEvenement, 1)
+  return l
+}
+
+/**
  * Progression : éléments de Checklist, Valises et Courses (cochés), plus
  * À préparer (étape « Emporté »). Pourcentage arrondi.
  */

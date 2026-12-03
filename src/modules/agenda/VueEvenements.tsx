@@ -10,7 +10,7 @@ import { db } from '../../core/db/database'
 import { finISO } from '../../core/evenements/ficheEvenement'
 import { BigCard, F, HCard, Icone, Page, Thumb, add, occDeEvenement, occDeItem, tIso, useAgenda, useProgressions, type Occ } from './commun'
 import { occurrences } from '../../core/agenda/agendaItems'
-import { REPETITIONS, estSerie, repetitionDe } from '../../core/agenda/series'
+import { estSerie, libelleRepetition, repetitionDe } from '../../core/agenda/series'
 import { listerModeles } from '../../core/evenements/modeles'
 import { FeuilleCopie } from './Copies'
 import type { Evenement } from '../../shared/types'
@@ -72,7 +72,7 @@ export function VueEvenements() {
             <Thumb o={o} />
             <span>
               <h3>{e.titre}</h3>
-              <p>{r === 'perso' ? 'Se répète' : REPETITIONS.find(x => x.k === r)?.libelle} · prochain : {F.dm(prochain)}</p>
+              <p>{r === 'perso' ? 'Se répète' : libelleRepetition(r, e.regleRecurrence?.dateDebutRecurrence ?? prochain)} · prochain : {F.dm(prochain)}</p>
             </span>
           </button>
         )
