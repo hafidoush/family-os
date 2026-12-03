@@ -18,6 +18,8 @@ import { FeuilleCouverture } from './Couverture'
 import { FeuilleEdition, FeuilleModules } from './Feuilles'
 import { FeuilleJourJ } from './JourJ'
 import { FeuilleCopie, type ModeCopie } from './Copies'
+import { LienParent, SectionSejour } from './Sejour'
+import { estPeriode } from '../../core/evenements/sejour'
 import { REPETITIONS, estSerie, origineOccurrence, repetitionDe } from '../../core/agenda/series'
 import type { Evenement } from '../../shared/types'
 
@@ -92,6 +94,7 @@ export function FicheEvenement() {
         <h1 className="etitle">{e.titre}</h1>
         <div className="meta"><Icone nom="cal" taille={18} /> {debut === fin ? cap(F.full(debut)) : plage(debut, fin)}{heure ? ` · ${heure}` : ''}{e.heureFin && heure ? ` – ${e.heureFin}` : ''}{quand ? ` · ${quand}` : ''}</div>
         {e.lieu && <div className="meta"><Icone nom="pin" taille={18} /> {e.lieu}</div>}
+        <LienParent e={e} />
         {rep !== 'non' && (
           <div className="meta"><Icone nom="clock" taille={18} /> {rep === 'perso' ? 'Se répète' : REPETITIONS.find(x => x.k === rep)!.libelle}
             {occ && occ !== debut ? ` · déplacé (prévu le ${F.dm(occ)})` : ''}</div>
@@ -159,6 +162,8 @@ export function FicheEvenement() {
               <Icone nom="plus" taille={20} /><span>Ajouter un espace</span>
             </button>
           </div>
+
+          {estPeriode(e) && <SectionSejour e={e} c={contenu} />}
 
           <div className="sec"><h2>Ajouter à cet événement</h2></div>
           <form className="fe-ajout" onSubmit={async x => {

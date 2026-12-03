@@ -13,6 +13,8 @@ import { deplacer, enregistrerOrdre, trierProgramme } from '../../core/evenement
 import { FILTRES_SUGGERES, FILTRE_MENU, filtrerIdees, filtresDes } from '../../core/evenements/inspirations'
 import { estSerie, origineOccurrence, preparatifsPrecedents, reprendrePreparatifs } from '../../core/agenda/series'
 import { occurrenceAffichee } from './FicheEvenement'
+import { SuggestionsValise } from './Sejour'
+import { estPeriode } from '../../core/evenements/sejour'
 import { ajouterPhoto } from '../../core/photos/photosEvenements'
 import { TacheService } from '../maison/services/TacheService'
 import { CoursesService } from '../cuisine/services/CoursesService'
@@ -118,6 +120,7 @@ export function VueModule() {
         return <CartePersonne key={p.nom} nom={p.nom} teinte={TEINTES_AVATARS[ix % 5]} fait={dn} total={its.length} lien={`/agenda/evenement/${e.id}/valises/${encodeURIComponent(p.nom)}`} />
       })}
       <button type="button" className="addbtn soft press" onClick={() => setEdition({ genre: 'liste' })}><Icone nom="todo" taille={20} /> Importer une liste de base</button>
+      {estPeriode(e) && <SuggestionsValise e={e} c={c} />}
     </>
   } else if (m === 'prep') {
     const it = elementsDuType(c, 'prep'), n = [0, 1, 2].map(s => it.filter(x => (x.st ?? 0) === s).length)

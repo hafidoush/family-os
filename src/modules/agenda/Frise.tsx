@@ -14,7 +14,8 @@ import { ID_MODELE, blocEnCours, duree, heureAffichee, minutes, quartDHeure, rep
 import { MENAGE_QUOTIDIEN, METEOS, ROUTINE_COUCHER, SORTIE_METEO, type Meteo } from '../../core/maSemaine/contenus'
 import { selectTasksForToday } from '../menage/engine/menageEngine'
 import { typeDeJour } from '../../shared/utils/calendrierScolaire'
-import type { BlocJournee, FamilleBloc } from '../../shared/types'
+import type { BlocJournee, FamilleBloc, ModeleJournee } from '../../shared/types'
+import { PAUSE, exceptionDuJour, type ExceptionRoutine } from '../../core/maSemaine/exceptions'
 import { Icone, P0, Thumb, occDeItem, tIso } from './commun'
 import { RepereFrise, useHorairesJour } from '../../shared/components/Prieres/Prieres'
 import { useRamadan } from '../../shared/hooks/usePrieres'
@@ -26,10 +27,24 @@ const LIBELLE: Record<string, string> = { travail: 'Travail', maison: 'Maison', 
 function lireMeteo(): Meteo { try { return (localStorage.getItem('ms_meteo') as Meteo) || 'sun' } catch { return 'sun' } }
 
 /** Données du modèle du jour (partagées avec le résumé et la ligne « Maintenant »). */
+/**
+ * Modèle de journée d'un jour. Étape 8 : pendant un séjour réglé sur « pause »
+ * ou sur un autre modèle (`routinePendant`), c'est lui qui compte ; les
+ * modèles ne sont jamais modifiés.
+ */
+export async function lireModeleDuJour(k: string): Promise<{ modele?: ModeleJournee; exception?: ExceptionRoutine }> {
+  const habituel = ID_MODELE[typeModele(P0(k))]
+  const exception = exceptionDuJour(await db.evenements.filter(e => !!e.routinePendant).toArray(), k)
+  if (exception?.routine === PAUSE) return { exception }
+  const remplace = exception ? await db.modelesJournee.get(exception.routine) : undefined
+  // Un modèle introuvable (supprimé) : la routine habituelle reste
+  return remplace ? { modele: remplace, exception } : { modele: await db.modelesJournee.get(habituel) }
+}
+
 export function useModeleDuJour(k: string) {
-  const type = typeModele(P0(k))
-  const modele = useLiveQuery(() => db.modelesJournee.get(ID_MODELE[type]), [type])
-  return { type, modele }
+  const r = useLiveQuery(() => lireModeleDuJour(k), [k])
+  const modele = r?.modele
+  return { type: modele?.type ?? typeModele(P0(k)), modele, exception: r?.exception, enPause: r?.exception?.routine === PAUSE }
 }
 
 /** Minute courante, mise à jour toutes les minutes (seulement si on affiche aujourd'hui). */
@@ -54,7 +69,7 @@ export function ResumeJournee({ k }: { k: string }) {
     let travail = 0
     for (let i = 0; i < 7; i++) {
       const d = new Date(lundi); d.setDate(lundi.getDate() + i)
-      const m = await db.modelesJournee.get(ID_MODELE[typeModele(d)])
+      const { modele: m } = await lireModeleDuJour(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
       if (m) travail += repartition(m.blocs).travail
     }
     return travail
@@ -84,7 +99,7 @@ const teinte = (f: FamilleBloc) => ({
 // ─── La frise ────────────────────────────────────────────────────────────────
 export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
   const navigate = useNavigate()
-  const { type, modele } = useModeleDuJour(k)
+  const { type, modele, exception, enPause } = useModeleDuJour(k)
   const estAujourdhui = k === tIso()
   const maintenant = useMaintenant(estAujourdhui)
   const [meteo, setMeteo] = useState<Meteo>(lireMeteo)
@@ -97,6 +112,12 @@ export function Frise({ k, items }: { k: string; items: ItemAgenda[] }) {
   }, [k])
   const prieres = useHorairesJour(k)
   const ramadan = useRamadan(k)
+  if (enPause && exception) return (
+    <button type="button" className="card frise-pause press" onClick={() => navigate(`/agenda/evenement/${exception.evenementId}`)}>
+      <Icone nom="luggage" taille={20} />
+      <span><b>Ma semaine est en pause</b><small>Pendant « {exception.titre} ». Elle reprend toute seule après.</small></span>
+    </button>
+  )
   if (!modele) return null
 
   const blocs = modele.blocs
