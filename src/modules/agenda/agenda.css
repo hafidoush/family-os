@@ -365,3 +365,41 @@
 .ag-sheet .cv-cadrages img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ag-sheet .cv-cadrages small { display: block; text-align: center; font-size: 11px; font-weight: 700; color: var(--text2); margin-top: 4px; }
 .ag-sheet .aj-apercu { align-items: center; }
+
+/* ─── Étape 4 : vue Semaine (bande de 7 jours + frise du jour) ──────────── */
+.ag .bs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; }
+.ag .bs button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 7px; border-radius: 14px; font-weight: 800; background: transparent; border: 0; color: var(--text); cursor: pointer; }
+.ag .bs button small { font-size: 11px; color: var(--text2); font-weight: 700; }
+.ag .bs button .sn { font-size: 16px; }
+.ag .bs .sth { width: 30px; height: 30px; border-radius: 9px; overflow: hidden; position: relative; display: grid; place-items: center; border: 1px solid transparent; }
+.ag .bs .sth img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ag .bs .sth.none { background: transparent; border: 1.5px dashed var(--border); }
+.ag .bs button.on { background: var(--surface); box-shadow: var(--sh-card); }
+.ag .bs button.td .sn { color: var(--accent); }
+
+.ag .sj-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 4px 6px; }
+.ag .sj-tete h2 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+.ag .sj-tete .link { font-size: 14px; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 4px 0; white-space: nowrap; }
+.ag .sj-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 4px 10px; }
+.ag .sj-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 12.5px; font-weight: 700; }
+.ag .sj-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 4px 10px; }
+.ag .sj-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 12px; background: var(--surface); box-shadow: var(--sh-card); font-size: 13.5px; font-weight: 700; color: var(--text); border: 0; }
+.ag span.sj-chip { padding-left: 10px; }
+.ag .sj-mini { width: 24px; height: 24px; border-radius: 7px; flex: none; }
+.ag .sj-note { font-size: 13px; color: var(--text2); margin: -4px 4px 12px; }
+
+.ag .sj-frise { position: relative; margin: 8px 0 8px 44px; border-left: 1px solid var(--border); }
+.ag .sj-frise .hr { position: absolute; left: -44px; width: 38px; text-align: right; font-size: 11px; font-weight: 700; color: var(--text2); transform: translateY(-7px); }
+.ag .sj-frise .hl { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); opacity: .6; }
+.ag .sj-frise .slot { position: absolute; left: 0; right: 0; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.ag .sj-frise .slot:hover, .ag .sj-frise .slot:focus-visible { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ag .sj-frise .blk { position: absolute; left: 6px; right: 4px; border-radius: 10px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; overflow: hidden; pointer-events: none; border: 1px dashed; opacity: .75; }
+.ag .sj-frise .blk span { opacity: .85; }
+.ag .sj-frise .pr { position: absolute; left: 0; right: 0; border-top: 1.5px dotted var(--text2); opacity: .6; pointer-events: none; }
+.ag .sj-frise .pr b { position: absolute; right: 4px; top: -16px; font-size: 10.5px; font-weight: 700; color: var(--text2); }
+.ag .sj-frise .evc { position: absolute; display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: 12px; background: var(--surface); box-shadow: var(--sh-card); border: 1px solid var(--border); text-align: left; overflow: hidden; z-index: 2; color: var(--text); }
+.ag .sj-frise .evc span { display: grid; min-width: 0; }
+.ag .sj-frise .evc b { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag .sj-frise .evc small { font-size: 12px; color: var(--text2); font-weight: 600; }
+.ag .sj-frise .now { position: absolute; left: -5px; right: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
+.ag .sj-frise .now::before { content: ""; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }

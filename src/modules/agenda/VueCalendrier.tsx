@@ -11,6 +11,7 @@ import { positionPhoto } from '../../shared/utils/categoriesEvenement'
 import type { ItemAgenda } from '../../core/agenda/agendaItems'
 import { estSortieDuMois } from '../../core/agenda/calendrierScolaireAgenda'
 import { ouvrirAjoutRapide } from '../../shared/components/layout/AjoutRapide/ouvrirAjoutRapide'
+import { BandeSemaine, JourSemaine } from './Semaine'
 import { PanneauJour } from './PanneauJour'
 
 export function VueCalendrier() {
@@ -19,8 +20,13 @@ export function VueCalendrier() {
   const t = tIso()
   const mode = params.get('vue') === 'semaine' ? 'week' : 'month'
   const mois = /^\d{4}-\d{2}$/.test(params.get('mois') ?? '') ? params.get('mois')! : t.slice(0, 7)
-  const semaine = /^\d{4}-\d{2}-\d{2}$/.test(params.get('semaine') ?? '') ? monday(params.get('semaine')!) : monday(t)
   const sel = params.get('jour')
+  // Sans semaine précisée : celle du jour choisi, sinon la semaine en cours
+  const semaine = /^\d{4}-\d{2}-\d{2}$/.test(params.get('semaine') ?? '') ? monday(params.get('semaine')!)
+    : /^\d{4}-\d{2}-\d{2}$/.test(sel ?? '') ? monday(sel!) : monday(t)
+  // Vue Semaine : le jour choisi s'il est dans la semaine, sinon aujourd'hui, sinon le lundi
+  const dansSemaine = (k: string | null) => !!k && k >= semaine && k <= add(semaine, 6)
+  const jourSemaine = dansSemaine(sel) ? sel! : dansSemaine(t) ? t : semaine
   const [slide, setSlide] = useState<'l' | 'r' | null>(null)
 
   const first = `${mois}-01`
@@ -89,26 +95,9 @@ export function VueCalendrier() {
       </div>
 
       {mode === 'week' ? (
-        <div className="week" {...swipe}>
-          {Array.from({ length: 7 }, (_, i) => add(semaine, i)).map(k => {
-            const evs = items ? evenementsDuJour(items, k) : []
-            const taches = items ? tachesDuJour(items, k).filter(x => !x.fait) : []
-            return (
-              <div key={k} className="wrow">
-                <button type="button" className={`wnum press${k === t ? ' today' : ''}`} onClick={() => ouvrirJour(k)}>
-                  <small>{F.wd(k).toUpperCase()}</small><b>{P0(k).getDate()}</b>
-                </button>
-                <div className="wlist">
-                  {evs.length || taches.length ? (
-                    <>
-                      {evs.map(e => <LigneSemaine key={e.id + e.debut} o={e} items={items!} ouvrir={() => navigate(`/agenda/evenement/${e.id}?date=${e.debut}`)} />)}
-                      {taches.map(x => <button key={x.cle} type="button" className="wtask press" onClick={() => ouvrirJour(k)}>{x.titre}</button>)}
-                    </>
-                  ) : <span className="mut" style={{ fontSize: 14, paddingTop: 10 }}>Aucun événement</span>}
-                </div>
-              </div>
-            )
-          })}
+        <div className="sem" {...swipe}>
+          <BandeSemaine lundi={semaine} items={items ?? []} choisi={jourSemaine} choisir={k => majParams(p => { p.set('jour', k); p.delete('panneau') })} />
+          {items && <JourSemaine k={jourSemaine} items={items} />}
         </div>
       ) : (
         <div className="calwrap">
@@ -135,16 +124,6 @@ export function VueCalendrier() {
         : <div className="card empty">Aucun événement à venir. Touche + pour en créer un.</div>}
       {panneau && <PanneauJour k={panneau} fermer={fermerPanneau} />}
     </Page>
-  )
-}
-
-function LigneSemaine({ o, items, ouvrir }: { o: Occ; items: ItemAgenda[]; ouvrir: () => void }) {
-  const tk = items.filter(x => (x.source === 'tache' || x.source === 'preparer') && x.evenementId === o.id && !x.fait).length
-  return (
-    <button type="button" className="wev press" style={teinteCat(o.categorie)} onClick={ouvrir}>
-      <b>{o.titre}</b>
-      <small>{o.heure ? `${o.heure} · ` : ''}{o.debut !== o.fin ? `jusqu'au ${F.dm(o.fin)} · ` : ''}{tk} tâche{tk > 1 ? 's' : ''}</small>
-    </button>
   )
 }
 

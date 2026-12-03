@@ -70,7 +70,7 @@ export function AjoutRapide() {
       // Événement prérempli : celui passé, sinon la fiche ouverte (jamais deviné d'après la date)
       const surFiche = location.pathname.match(/\/agenda\/evenement\/([^/?]+)/)?.[1]
       setTexte(''); setPlus(false); setCatOuvertes(false); setCouvOuverte(false)
-      setE({ ctxDate: d?.date ?? jourISO(new Date()), depuisJour: !!d?.depuisJour, type: d?.onglet ?? null, cat: null, date: null, heure: null, fin: '', lieu: '', evt: d?.evenementId ?? surFiche ?? '' })
+      setE({ ctxDate: d?.date ?? jourISO(new Date()), depuisJour: !!d?.depuisJour, type: d?.onglet ?? null, cat: null, date: null, heure: d?.heure ?? null, fin: '', lieu: '', evt: d?.evenementId ?? surFiche ?? '' })
       setOuvert(true)
       window.setTimeout(() => champ.current?.focus(), 80)
     }

@@ -1,6 +1,8 @@
 /** Ouvre l'ajout rapide, avec un jour ou un événement prérempli. */
 export interface DetailAjoutRapide {
   date?: string
+  /** Heure préremplie (créneau touché dans la vue Semaine), HH:mm */
+  heure?: string
   evenementId?: string
   /** Type imposé au départ (reste modifiable d'un toucher) */
   onglet?: 'tache' | 'evenement' | 'idee' | 'achat'
