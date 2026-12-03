@@ -41,10 +41,10 @@ function JourBande({ k, o, on, today, choisir }: { k: string; o?: Occ; on: boole
   return (
     <button type="button" role="tab" aria-selected={on} className={`press${on ? ' on' : ''}${today ? ' td' : ''}`} onClick={choisir}
       aria-label={`${F.long(k)}${o ? `, ${o.titre}` : ''}`}>
-      <small>{cap(F.wd(k)).slice(0, 3)}</small>
+      <small>{cap(F.wd(k)).charAt(0)}</small>
       <span className="sn">{P0(k).getDate()}</span>
       {o && c
-        ? <span className="sth" style={styleTeinte(c.teinte)}>{url ? <img src={url} alt="" /> : <Icone nom={c.icone} taille={14} trait={2} />}</span>
+        ? <span className="sth" style={styleTeinte(c.teinte)}>{url ? <img src={url} alt="" /> : <Icone nom={c.icone} taille={16} trait={2} />}</span>
         : <span className="sth none" />}
     </button>
   )

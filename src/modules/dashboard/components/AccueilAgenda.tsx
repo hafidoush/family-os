@@ -88,7 +88,7 @@ export function AccueilAgenda() {
       {/* 4. La semaine en un coup d'œil : même bande que la vue Semaine, toucher un jour ouvre son panneau */}
       {semaine && (
         <section className="ag accueil-bande" aria-label="La semaine">
-          <BandeSemaine debut={aujourdhui} items={semaine} choisi={aujourdhui} choisir={setPanneau} />
+          <BandeSemaine debut={aujourdhui} items={semaine} choisi={panneau ?? ''} choisir={setPanneau} />
         </section>
       )}
       {panneau && <PanneauJour k={panneau} fermer={() => setPanneau(null)} />}
