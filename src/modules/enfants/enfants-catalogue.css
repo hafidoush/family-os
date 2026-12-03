@@ -17,8 +17,8 @@
 }
 
 .catalogue-delete-btn:active {
-  background: #FEE2E2;
-  border-color: #FCA5A5;
+  background: var(--fx-b-fee2e2, #FEE2E2);
+  border-color: var(--fx-l-fca5a5, #FCA5A5);
   color: #EF4444;
   transform: scale(0.92);
 }

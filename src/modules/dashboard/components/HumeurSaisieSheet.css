@@ -13,7 +13,7 @@
   left: 0;
   right: 0;
   z-index: 801;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--fx-b-ffffff-96, rgba(255, 255, 255, 0.96));
   backdrop-filter: blur(30px);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
   padding: var(--space-4) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
@@ -71,7 +71,7 @@
 .humeur-sheet__option:hover,
 .humeur-sheet__option:active {
   background: rgba(201, 184, 232, 0.3);
-  border-color: var(--color-lavande, #C9B8E8);
+  border-color: var(--color-lavande, var(--fx-l-c9b8e8, #C9B8E8));
   transform: scale(1.06);
 }
 
@@ -105,7 +105,7 @@
   font-family: var(--font-body);
   font-size: var(--text-base);
   resize: none;
-  background: rgba(255,255,255,0.7);
+  background: var(--fx-b-ffffff-70, rgba(255,255,255,0.7));
   color: var(--color-text-primary);
   transition: border-color var(--transition-fast);
   box-sizing: border-box;
@@ -113,7 +113,7 @@
 
 .humeur-sheet__note:focus {
   outline: none;
-  border-color: var(--color-lavande, #C9B8E8);
+  border-color: var(--color-lavande, var(--fx-l-c9b8e8, #C9B8E8));
 }
 
 /* ── Boutons d'action ─────────────────────────────────────────────────────── */

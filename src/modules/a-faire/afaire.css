@@ -55,4 +55,3 @@
 @media (min-width: 768px) { .afaire > *, .espaces > * { max-width: 820px; margin-left: auto; margin-right: auto; } }
 
 :root[data-theme="dark"] .afaire { background: var(--bg-app); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .afaire { background: var(--bg-app); } }

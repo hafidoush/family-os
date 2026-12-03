@@ -3,7 +3,7 @@
    ============================================================ */
 
 .wpa-card {
-  background: #ffffff;
+  background: var(--fx-b-ffffff, #ffffff);
   border-radius: 20px;
   border: 1.5px solid rgba(167, 139, 250, 0.18);
   padding: 16px;
@@ -87,7 +87,7 @@
   font-family: var(--font-body);
   font-size: 15px;
   font-weight: 800;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   letter-spacing: -0.01em;
   margin: 0;
   white-space: nowrap;
@@ -148,7 +148,7 @@
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -171,7 +171,7 @@
   background: rgba(34, 197, 94, 0.07);
   font-family: var(--font-body);
   font-size: 12px;
-  color: #15803D;
+  color: var(--fx-t-15803d, #15803D);
   font-weight: 600;
 }
 

@@ -98,7 +98,7 @@ export function MigrationPreparationActivites() {
         <div className="param-ia-migrate-done">
           <span>Terminé — {state.updated} activité{state.updated !== 1 ? 's' : ''} analysée{state.updated !== 1 ? 's' : ''}</span>
           {state.errors.length > 0 && (
-            <p style={{ fontSize: 11, color: '#B71C1C', margin: '4px 0 0' }}>
+            <p style={{ fontSize: 11, color: 'var(--fx-t-b71c1c, #B71C1C)', margin: '4px 0 0' }}>
               {state.errors.length} erreur{state.errors.length > 1 ? 's' : ''} : {state.errors[0]}
               {state.errors.length > 1 ? ` +${state.errors.length - 1} autres` : ''}
             </p>
@@ -114,7 +114,7 @@ export function MigrationPreparationActivites() {
       )}
 
       {state.status === 'error' && (
-        <p style={{ fontSize: 13, color: '#B71C1C', margin: 0 }}>
+        <p style={{ fontSize: 13, color: 'var(--fx-t-b71c1c, #B71C1C)', margin: 0 }}>
           Toutes les requêtes ont échoué. Vérifiez votre clé OpenAI.
         </p>
       )}

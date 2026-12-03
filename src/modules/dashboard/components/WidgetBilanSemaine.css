@@ -4,7 +4,7 @@
    ===================================================================== */
 
 .widget-bilan {
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--fx-b-ffffff-88, rgba(255, 255, 255, 0.88));
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   border: 1px solid rgba(167, 139, 250, 0.16);
@@ -57,7 +57,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 17px;
   font-weight: 700;
-  color: hsl(262, 38%, 22%);
+  color: var(--fx-t-32234d, hsl(262, 38%, 22%));
   margin: 0;
   line-height: 1.2;
 }
@@ -75,7 +75,7 @@
 }
 .bilan__dismiss:hover {
   background: rgba(0, 0, 0, 0.09);
-  color: hsl(262, 10%, 35%);
+  color: var(--fx-t-575062, hsl(262, 10%, 35%));
 }
 
 /* ── Score — héros visuel ─────────────────────────────────────────── */
@@ -130,7 +130,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 22px;
   font-weight: 800;
-  color: hsl(262, 38%, 20%);
+  color: var(--fx-t-2e2046, hsl(262, 38%, 20%));
   line-height: 1;
 }
 
@@ -152,7 +152,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 15px;
   font-weight: 700;
-  color: hsl(262, 35%, 22%);
+  color: var(--fx-t-33244c, hsl(262, 35%, 22%));
   line-height: 1.25;
 }
 
@@ -169,7 +169,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 13px;
   line-height: 1.6;
-  color: hsl(262, 18%, 42%);
+  color: var(--fx-t-66587e, hsl(262, 18%, 42%));
   margin: 0;
   padding: 11px 14px;
   background: rgba(167, 139, 250, 0.07);
@@ -217,7 +217,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid hsl(40, 20%, 92%);
+  border-bottom: 1px solid var(--fx-l-efece7, hsl(40, 20%, 92%));
 }
 .bilan__row:last-child { border-bottom: none; }
 
@@ -241,7 +241,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 13.5px;
   font-weight: 600;
-  color: hsl(262, 22%, 22%);
+  color: var(--fx-t-352c44, hsl(262, 22%, 22%));
   line-height: 1.2;
 }
 
@@ -252,7 +252,7 @@
 }
 
 .bilan__row--ok    .bilan__row-valeur { color: hsl(152, 38%, 46%); }
-.bilan__row--warn  .bilan__row-valeur { color: hsl(38, 65%, 44%); }
+.bilan__row--warn  .bilan__row-valeur { color: var(--fx-t-b98427, hsl(38, 65%, 44%)); }
 .bilan__row--clay  .bilan__row-valeur { color: hsl(15, 52%, 48%); }
 
 /* Indicateur statut à droite */
@@ -273,7 +273,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: hsl(262, 55%, 97%);
+  background: var(--fx-b-f6f3fc, hsl(262, 55%, 97%));
   border-radius: 10px;
 }
 
@@ -290,7 +290,7 @@
 }
 
 .bilan__recap-text strong {
-  color: hsl(262, 43%, 40%);
+  color: var(--fx-t-5a3a92, hsl(262, 43%, 40%));
   font-weight: 700;
 }
 

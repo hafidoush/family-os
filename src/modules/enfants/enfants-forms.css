@@ -4,12 +4,12 @@
 
 /* ── Formulaire inline ── */
 .enfants-form {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--fx-b-ffffff-85, rgba(255, 255, 255, 0.85));
   backdrop-filter: blur(16px);
   border-radius: var(--enfants-card-radius);
   padding: 16px;
   margin-bottom: 16px;
-  border: 1px solid rgba(255,255,255,0.9);
+  border: 1px solid var(--fx-l-ffffff-90, rgba(255,255,255,0.9));
   animation: sectionIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -46,10 +46,10 @@
   padding: 10px 12px;
   border-radius: 10px;
   border: 1.5px solid rgba(0,0,0,0.08);
-  background: rgba(255,255,255,0.7);
+  background: var(--fx-b-ffffff-70, rgba(255,255,255,0.7));
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   outline: none;
   transition: border-color 0.2s ease;
   box-sizing: border-box;
@@ -58,7 +58,7 @@
 .enfants-form__input:focus,
 .enfants-form__select:focus,
 .enfants-form__textarea:focus {
-  border-color: var(--enfant-active-color, #F9A8D4);
+  border-color: var(--enfant-active-color, var(--fx-l-f9a8d4, #F9A8D4));
 }
 
 .enfants-form__textarea {
@@ -73,7 +73,7 @@
   margin-top: 4px;
   position: sticky;
   bottom: 0;
-  background: var(--color-bg, #FAF8F5);
+  background: var(--color-bg, var(--fx-b-faf8f5, #FAF8F5));
   padding: 10px 0 max(10px, env(safe-area-inset-bottom));
   z-index: 2;
 }
@@ -122,12 +122,12 @@
 
 .competences-stat {
   flex: 1;
-  background: rgba(255,255,255,0.6);
+  background: var(--fx-b-ffffff-60, rgba(255,255,255,0.6));
   backdrop-filter: blur(8px);
   border-radius: 12px;
   padding: 12px 10px;
   text-align: center;
-  border: 1px solid rgba(255,255,255,0.8);
+  border: 1px solid var(--fx-l-ffffff-80, rgba(255,255,255,0.8));
 }
 
 .competences-stat__value {
@@ -178,8 +178,8 @@
 .religion-cat-btn {
   padding: 9px 18px;
   border-radius: 999px;
-  border: 1.5px solid rgba(210,173,235,.20);
-  background: #F7F6F4;
+  border: 1.5px solid var(--fx-l-d2adeb-20, rgba(210,173,235,.20));
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
@@ -190,7 +190,7 @@
 }
 
 .religion-cat-btn:hover:not(.religion-cat-btn--active) {
-  border-color: rgba(210,173,235,.45);
+  border-color: var(--fx-l-d2adeb-45, rgba(210,173,235,.45));
   color: #B98FD4;
 }
 
@@ -206,11 +206,11 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  background: rgba(255,255,255,0.7);
+  background: var(--fx-b-ffffff-70, rgba(255,255,255,0.7));
   backdrop-filter: blur(12px);
   border-radius: var(--enfants-card-radius);
   margin-bottom: 8px;
-  border: 1px solid rgba(255,255,255,0.8);
+  border: 1px solid var(--fx-l-ffffff-80, rgba(255,255,255,0.8));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -230,7 +230,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
 }
 
 .religion-item__sub {
@@ -268,7 +268,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   margin-bottom: 12px;
   line-height: 1.5;
 }
@@ -283,25 +283,25 @@
   padding: 10px 14px;
   border-radius: 10px;
   border: 1.5px solid rgba(0,0,0,0.08);
-  background: rgba(255,255,255,0.7);
+  background: var(--fx-b-ffffff-70, rgba(255,255,255,0.7));
   font-family: var(--font-body);
   font-size: 13px;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   cursor: pointer;
   text-align: left;
   transition: all 0.2s ease;
 }
 
 .quiz-option--correct {
-  background: #F0FDF4;
+  background: var(--fx-b-f0fdf4, #F0FDF4);
   border-color: #22C55E;
-  color: #166534;
+  color: var(--fx-t-166534, #166534);
 }
 
 .quiz-option--wrong {
-  background: #FEF2F2;
+  background: var(--fx-b-fef2f2, #FEF2F2);
   border-color: #EF4444;
-  color: #991B1B;
+  color: var(--fx-t-991b1b, #991B1B);
 }
 
 .quiz-option:active:not(.quiz-option--correct):not(.quiz-option--wrong) {
@@ -367,7 +367,7 @@
 }
 
 .enfants-form-sheet {
-  background: var(--color-bg, #FAF8F5);
+  background: var(--color-bg, var(--fx-b-faf8f5, #FAF8F5));
   border-radius: 20px 20px 0 0;
   width: 100%;
   max-height: 90vh;
@@ -418,7 +418,7 @@
   padding: 9px 4px;
   border-radius: 10px;
   border: 1.5px solid var(--color-border);
-  background: white;
+  background: var(--fx-b-ffffff, white);
   font-size: 13px;
   font-weight: 500;
   color: var(--color-text-secondary);
@@ -427,9 +427,9 @@
 }
 
 .enfants-form__btn-choice--active {
-  background: hsl(262, 55%, 94%);
+  background: var(--fx-b-ede7f8, hsl(262, 55%, 94%));
   border-color: hsl(262, 43%, 65%);
-  color: hsl(262, 43%, 40%);
+  color: var(--fx-t-5a3a92, hsl(262, 43%, 40%));
   font-weight: 600;
 }
 
@@ -444,7 +444,7 @@
   border-radius: 999px;
   border: 1.5px solid rgba(111, 126, 214, 0.4);
   background: rgba(111, 126, 214, 0.07);
-  color: #3949AB;
+  color: var(--fx-t-3949ab, #3949AB);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -467,7 +467,7 @@
 .enfants-form__ia-error {
   margin: 5px 0 0;
   font-size: 11px;
-  color: #B71C1C;
+  color: var(--fx-t-b71c1c, #B71C1C);
 }
 
 /* ── Résultat préparation IA ─────────────────────────────────────────────── */
@@ -491,7 +491,7 @@
 .enfants-form__prep-result__label {
   font-size: 11px;
   font-weight: 700;
-  color: #2E7D32;
+  color: var(--fx-t-2e7d32, #2E7D32);
   letter-spacing: 0.02em;
 }
 
@@ -507,15 +507,15 @@
 .enfants-form__prep-result__text {
   margin: 0;
   font-size: 13px;
-  color: #2D3B2D;
+  color: var(--fx-t-2d3b2d, #2D3B2D);
   line-height: 1.5;
 }
 
 .enfants-form__btn-delete {
   padding: 11px 16px;
   border-radius: 12px;
-  border: 1.5px solid hsl(4, 70%, 80%);
-  background: hsl(4, 70%, 97%);
+  border: 1.5px solid var(--fx-l-f0ada8, hsl(4, 70%, 80%));
+  background: var(--fx-b-fdf3f2, hsl(4, 70%, 97%));
   color: hsl(4, 60%, 50%);
   font-size: 14px;
   font-weight: 600;
@@ -524,5 +524,5 @@
 }
 
 .enfants-form__btn-delete:hover {
-  background: hsl(4, 70%, 92%);
+  background: var(--fx-b-f9dedc, hsl(4, 70%, 92%));
 }

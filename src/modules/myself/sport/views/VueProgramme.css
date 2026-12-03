@@ -146,11 +146,11 @@
   letter-spacing: 0.06em;
 }
 
-.prog-cat--compound   { background: #EDE9FE; color: #6D28D9; }
-.prog-cat--unilateral { background: #FCE7F3; color: #BE185D; }
-.prog-cat--isolation  { background: #CFFAFE; color: #0E7490; }
-.prog-cat--core       { background: #FEF9C3; color: #92400E; }
-.prog-cat--cardio     { background: #D1FAE5; color: #065F46; }
+.prog-cat--compound   { background: var(--fx-b-ede9fe, #EDE9FE); color: #6D28D9; }
+.prog-cat--unilateral { background: var(--fx-b-fce7f3, #FCE7F3); color: var(--fx-t-be185d, #BE185D); }
+.prog-cat--isolation  { background: var(--fx-b-cffafe, #CFFAFE); color: var(--fx-t-0e7490, #0E7490); }
+.prog-cat--core       { background: var(--fx-b-fef9c3, #FEF9C3); color: var(--fx-t-92400e, #92400E); }
+.prog-cat--cardio     { background: var(--fx-b-d1fae5, #D1FAE5); color: var(--fx-t-065f46, #065F46); }
 
 .prog-start-btn {
   width: 100%;

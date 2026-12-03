@@ -470,7 +470,7 @@
 .seg-tabs {
   display: flex;
   gap: 0;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: 999px;
   margin: 12px 16px 0;
   padding: 4px;

@@ -74,7 +74,7 @@ export default function ReunionsModule() {
         {/* Réunions planifiées */}
         {reunionsPlanifiees.length > 0 && (
           <div style={{ marginBottom: 20 }}>
-            <h3 style={{ fontFamily: 'var(--font-display, "Playfair Display", serif)', fontSize: 15, fontWeight: 700, color: '#3D2F5E', marginBottom: 10 }}>
+            <h3 style={{ fontFamily: 'var(--font-display, "Playfair Display", serif)', fontSize: 15, fontWeight: 700, color: 'var(--fx-t-3d2f5e, #3D2F5E)', marginBottom: 10 }}>
               À venir
             </h3>
             <div className="reunions-liste">
@@ -102,7 +102,7 @@ export default function ReunionsModule() {
         {/* Réunions terminées */}
         {reunionsTerminees.length > 0 && (
           <div>
-            <h3 style={{ fontFamily: 'var(--font-display, "Playfair Display", serif)', fontSize: 15, fontWeight: 700, color: '#3D2F5E', marginBottom: 10 }}>
+            <h3 style={{ fontFamily: 'var(--font-display, "Playfair Display", serif)', fontSize: 15, fontWeight: 700, color: 'var(--fx-t-3d2f5e, #3D2F5E)', marginBottom: 10 }}>
               Historique
             </h3>
             <div className="reunions-liste">
@@ -141,7 +141,7 @@ export default function ReunionsModule() {
         {(reunions ?? []).length === 0 && (
           <div style={{ textAlign: 'center', padding: '48px 16px', color: '#9CA3AF' }}>
             <div style={{ fontSize: 48, marginBottom: 12 }}>🏠</div>
-            <p style={{ fontSize: 16, fontWeight: 600, color: '#5B4A82', marginBottom: 6 }}>
+            <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--fx-t-5b4a82, #5B4A82)', marginBottom: 6 }}>
               Aucune réunion encore
             </p>
             <p style={{ fontSize: 14, marginBottom: 20 }}>

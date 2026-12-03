@@ -107,7 +107,7 @@
 .badge--primary {
   background:   rgba(210, 173, 235, 0.12);
   color:        #8B5BAE;
-  border-color: rgba(210, 173, 235, 0.35);
+  border-color: var(--fx-l-d2adeb-35, rgba(210, 173, 235, 0.35));
 }
 
 /* ─── VARIANT : SUCCESS ──────────────────────────────────────────────────────── */
@@ -122,7 +122,7 @@
 
 .badge--warning {
   background:   rgba(254, 195, 85, 0.15);
-  color:        #9E6A10;
+  color:        var(--fx-t-9e6a10, #9E6A10);
   border-color: rgba(254, 195, 85, 0.30);
 }
 
@@ -130,7 +130,7 @@
 
 .badge--danger {
   background:   rgba(253, 119, 70, 0.10);
-  color:        #C04F25;
+  color:        var(--fx-t-c04f25, #C04F25);
   border-color: rgba(253, 119, 70, 0.20);
 }
 
@@ -144,12 +144,12 @@
 
 /* ─── VARIANTS MODULE ────────────────────────────────────────────────────────── */
 
-.badge--enfants  { background: rgba(210,173,235,.12); color: #8B5BAE; border-color: rgba(210,173,235,.30); }
-.badge--cuisine  { background: rgba(253,119,70,.10);  color: #C04F25; border-color: rgba(253,119,70,.18);  }
+.badge--enfants  { background: rgba(210,173,235,.12); color: #8B5BAE; border-color: var(--fx-l-d2adeb-30, rgba(210,173,235,.30)); }
+.badge--cuisine  { background: rgba(253,119,70,.10);  color: var(--fx-t-c04f25, #C04F25); border-color: rgba(253,119,70,.18);  }
 .badge--maison   { background: rgba(111,126,214,.10); color: #4A5AB5; border-color: rgba(111,126,214,.20); }
-.badge--famille  { background: rgba(210,173,235,.12); color: #8B5BAE; border-color: rgba(210,173,235,.30); }
-.badge--myself   { background: rgba(254,195,85,.15);  color: #9E6A10; border-color: rgba(254,195,85,.28);  }
-.badge--achats   { background: rgba(253,119,70,.10);  color: #C04F25; border-color: rgba(253,119,70,.18);  }
+.badge--famille  { background: rgba(210,173,235,.12); color: #8B5BAE; border-color: var(--fx-l-d2adeb-30, rgba(210,173,235,.30)); }
+.badge--myself   { background: rgba(254,195,85,.15);  color: var(--fx-t-9e6a10, #9E6A10); border-color: rgba(254,195,85,.28);  }
+.badge--achats   { background: rgba(253,119,70,.10);  color: var(--fx-t-c04f25, #C04F25); border-color: rgba(253,119,70,.18);  }
 
 /* ─── TAILLES ────────────────────────────────────────────────────────────────── */
 

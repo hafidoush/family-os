@@ -40,7 +40,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 9px 12px;
-  background: #ffffff;
+  background: var(--fx-b-ffffff, #ffffff);
   border-radius: 16px;
   border: none;
 }
@@ -56,7 +56,7 @@
 .widget-pensee-item__contenu {
   flex: 1;
   font-size: 0.79rem;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   line-height: 1.35;
   min-width: 0;
   overflow: hidden;
@@ -69,7 +69,7 @@
   width: 22px; height: 22px;
   border-radius: 6px; border: none;
   background: rgba(167,243,208,0.3);
-  color: #065F46; cursor: pointer;
+  color: var(--fx-t-065f46, #065F46); cursor: pointer;
   font-size: 0.7rem;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
@@ -108,7 +108,7 @@
 
 /* Pensée marquée À faire */
 .widget-pensee-item--afaire {
-  background: #ffffff;
+  background: var(--fx-b-ffffff, #ffffff);
   border-left: 3px solid #6F7ED6;
 }
 
@@ -134,7 +134,7 @@
 .widget-pensee-item__chip {
   font-size: 11px; font-weight: 600;
   padding: 4px 11px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.6);
+  border: 1px solid var(--fx-l-ffffff-60, rgba(255,255,255,0.6));
   cursor: pointer;
   transition: opacity 0.12s ease;
   white-space: nowrap;
@@ -149,12 +149,12 @@
   border-color: rgba(167,139,250,0.35);
 }
 .widget-pensee-item__chip--achat {
-  color: #92600A;
+  color: var(--fx-t-92600a, #92600A);
   background: rgba(251,191,36,0.18);
   border-color: rgba(251,191,36,0.4);
 }
 .widget-pensee-item__chip--cal {
-  color: #C2440A;
+  color: var(--fx-t-c2440a, #C2440A);
   background: rgba(251,146,60,0.15);
   border-color: rgba(251,146,60,0.35);
 }
@@ -174,7 +174,7 @@
   border: 1px solid rgba(111,126,214,0.35);
   border-radius: 8px;
   background: rgba(189,195,234,0.12);
-  color: #1A1A2E;
+  color: var(--fx-t-1a1a2e, #1A1A2E);
   outline: none;
   min-width: 0;
 }
@@ -207,7 +207,7 @@
   font-weight: 600;
   color: #6F7ED6;
   background: rgba(189,195,234,0.2);
-  border: 1px solid rgba(189,195,234,0.4);
+  border: 1px solid var(--fx-l-bdc3ea-40, rgba(189,195,234,0.4));
   border-radius: 999px;
   padding: 4px 12px;
   cursor: pointer;

@@ -1,6 +1,6 @@
 .seg-control {
   display: flex;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: 999px;
   padding: 4px;
   width: 100%;

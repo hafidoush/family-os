@@ -218,11 +218,11 @@ export function SectionCompetences() {
       {total > 0 && (
         <div className="competences-stats">
           <div className="competences-stat">
-            <span className="competences-stat__value" style={{ color: 'hsl(142,50%,32%)' }}>{acquis}</span>
+            <span className="competences-stat__value" style={{ color: 'var(--fx-t-297a47, hsl(142,50%,32%))' }}>{acquis}</span>
             <span className="competences-stat__label">Acquises</span>
           </div>
           <div className="competences-stat">
-            <span className="competences-stat__value" style={{ color: 'hsl(38,85%,42%)' }}>{enCours}</span>
+            <span className="competences-stat__value" style={{ color: 'var(--fx-t-c68310, hsl(38,85%,42%))' }}>{enCours}</span>
             <span className="competences-stat__label">En cours</span>
           </div>
           <div className="competences-stat">

@@ -27,7 +27,7 @@
   flex: 1;
   font-size: 14px;
   font-weight: 600;
-  color: #3B2F5E;
+  color: var(--fx-t-3b2f5e, #3B2F5E);
 }
 
 .wrm-close {

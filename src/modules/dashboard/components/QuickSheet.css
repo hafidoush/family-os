@@ -19,7 +19,7 @@
   left: 0;
   right: 0;
   z-index: 801;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--fx-b-ffffff-97, rgba(255, 255, 255, 0.97));
   backdrop-filter: blur(40px) saturate(180%);
   -webkit-backdrop-filter: blur(40px) saturate(180%);
   border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
@@ -73,7 +73,7 @@
   font-size: var(--text-base);
   font-weight: 400;
   color: var(--text-primary);
-  background: var(--color-neutral-50, #fafafa);
+  background: var(--color-neutral-50, var(--fx-b-fafafa, #fafafa));
   outline: none;
   box-sizing: border-box;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;

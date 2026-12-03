@@ -27,11 +27,11 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 
-  background: rgba(255,255,255,0.96);
+  background: var(--fx-b-ffffff-96, rgba(255,255,255,0.96));
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
   border-radius: 24px 24px 0 0;
-  border-top: 1px solid rgba(255,255,255,0.8);
+  border-top: 1px solid var(--fx-l-ffffff-80, rgba(255,255,255,0.8));
 
   padding: 0 0 calc(32px + env(safe-area-inset-bottom));
   animation: act-slide-up 0.3s cubic-bezier(0.34,1.2,0.64,1) both;
@@ -80,7 +80,7 @@
 .act-session__nom {
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   line-height: 1.25;
   margin: 0;
 }
@@ -98,7 +98,7 @@
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(201,184,232,0.25);
-  color: #5B21B6;
+  color: var(--fx-t-5b21b6, #5B21B6);
 }
 
 /* Corps */
@@ -121,7 +121,7 @@
 
 .act-session__section-text {
   font-size: 0.88rem;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   line-height: 1.55;
 }
 
@@ -135,7 +135,7 @@
   font-size: 0.75rem;
   padding: 3px 10px;
   background: rgba(251,191,36,0.12);
-  color: #92400E;
+  color: var(--fx-t-92400e, #92400E);
   border-radius: 999px;
   font-weight: 500;
 }
@@ -146,7 +146,7 @@
   padding: 16px;
   border-radius: 18px;
   background: linear-gradient(135deg, rgba(201,184,232,0.15), rgba(184,212,232,0.15));
-  border: 1.5px solid rgba(201,184,232,0.3);
+  border: 1.5px solid var(--fx-l-c9b8e8-30, rgba(201,184,232,0.3));
 }
 
 /* Avant démarrage */
@@ -181,7 +181,7 @@
   font-size: 1.8rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   letter-spacing: -0.02em;
 }
 
@@ -208,7 +208,7 @@
 
 .act-timer__done-msg {
   font-size: 0.82rem;
-  color: #16A34A;
+  color: var(--fx-t-16a34a, #16A34A);
   font-weight: 600;
   text-align: center;
 }
@@ -244,7 +244,7 @@
 .act-session__done-label {
   font-size: 1rem;
   font-weight: 700;
-  color: #16A34A;
+  color: var(--fx-t-16a34a, #16A34A);
 }
 
 .act-session__done-sub {

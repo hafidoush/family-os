@@ -26,8 +26,8 @@
 .achats-total {
   font-size: 0.875rem;
   color: var(--color-muted);
-  background: #F7F6F4;
-  border: 1px solid var(--color-border, #e2e8f0);
+  background: var(--fx-b-f7f6f4, #F7F6F4);
+  border: 1px solid var(--color-border, var(--fx-l-e2e8f0, #e2e8f0));
   border-radius: 12px;
   padding: 4px 10px;
 }
@@ -38,7 +38,7 @@
   display: flex;
   gap: 0;
   margin-bottom: 20px;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: var(--radius-full, 9999px);
   padding: 4px;
 }
@@ -86,7 +86,7 @@
 
 .achats-skeleton {
   height: 60px;
-  background: var(--color-border, #e2e8f0);
+  background: var(--color-border, var(--fx-b-e2e8f0, #e2e8f0));
   border-radius: 12px;
   animation: skeleton-pulse 1.5s infinite;
 }
@@ -128,8 +128,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: var(--color-surface, #fff);
-  border: 1.5px solid var(--color-border, #e2e8f0);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
+  border: 1.5px solid var(--color-border, var(--fx-l-e2e8f0, #e2e8f0));
   border-radius: 12px;
   padding: 12px;
   transition: border-color 0.15s;
@@ -137,7 +137,7 @@
 
 .achat-item--achete {
   opacity: 0.6;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
 }
 
 .achat-item__check {
@@ -145,7 +145,7 @@
   height: 32px;
   min-width: 32px;
   border-radius: 50%;
-  border: 2px solid var(--color-border, #e2e8f0);
+  border: 2px solid var(--color-border, var(--fx-l-e2e8f0, #e2e8f0));
   background: transparent;
   font-size: 0.875rem;
   cursor: pointer;
@@ -190,14 +190,14 @@
   font-size: 0.75rem;
   padding: 2px 8px;
   border-radius: 10px;
-  background: var(--color-surface-subtle, #f1f5f9);
+  background: var(--color-surface-subtle, var(--fx-b-f1f5f9, #f1f5f9));
   color: var(--color-text);
   text-decoration: none;
 }
 
-.achat-item__badge--prix { background: #e0f2fe; color: #0369a1; }
-.achat-item__badge--prio-haute  { background: #fef3c7; color: #92400e; }
-.achat-item__badge--prio-basse  { background: #f1f5f9; color: var(--color-muted); }
+.achat-item__badge--prix { background: var(--fx-b-e0f2fe, #e0f2fe); color: var(--fx-t-0369a1, #0369a1); }
+.achat-item__badge--prio-haute  { background: var(--fx-b-fef3c7, #fef3c7); color: var(--fx-t-92400e, #92400e); }
+.achat-item__badge--prio-basse  { background: var(--fx-b-f1f5f9, #f1f5f9); color: var(--color-muted); }
 .achat-item__badge--lien { cursor: pointer; }
 
 .achat-item__notes {
@@ -261,7 +261,7 @@
 }
 
 .achats-modal {
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
   border-radius: 20px 20px 0 0;
   padding: 16px 20px max(env(safe-area-inset-bottom, 0px), 20px);
   width: 100%;
@@ -274,7 +274,7 @@
 .achats-modal__handle {
   width: 40px;
   height: 4px;
-  background: var(--color-border, #e2e8f0);
+  background: var(--color-border, var(--fx-b-e2e8f0, #e2e8f0));
   border-radius: 2px;
   margin: 0 auto 16px;
 }
@@ -315,10 +315,10 @@
 .achats-form__select,
 .achats-form__textarea {
   padding: 10px 12px;
-  border: 1.5px solid var(--color-border, #e2e8f0);
+  border: 1.5px solid var(--color-border, var(--fx-l-e2e8f0, #e2e8f0));
   border-radius: 10px;
   font-size: 0.9rem;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
   color: var(--color-text);
   outline: none;
   width: 100%;
@@ -345,7 +345,7 @@
   flex-shrink: 0;
   position: sticky;
   bottom: 0;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
   padding-top: 8px;
 }
 
@@ -362,7 +362,7 @@
 }
 
 .achats-form__btn-cancel {
-  background: var(--color-surface-subtle, #f1f5f9);
+  background: var(--color-surface-subtle, var(--fx-b-f1f5f9, #f1f5f9));
   color: var(--color-text);
 }
 
@@ -375,7 +375,7 @@
 
 .achats-form__btn-delete {
   background: rgba(253,119,70,0.10);
-  color: #C04F25;
+  color: var(--fx-t-c04f25, #C04F25);
   flex: 0.6;
 }
 
@@ -394,7 +394,7 @@
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   transition: all 0.15s ease;
 }
 

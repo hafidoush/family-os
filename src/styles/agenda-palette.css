@@ -17,11 +17,3 @@
   --ag-lavande-plein: hsl(255,25%,24%); --ag-ambre-plein: hsl(40,30%,22%); --ag-orange-plein: hsl(25,30%,22%); --ag-ciel-plein: hsl(208,30%,22%);
   --ag-rose-plein: hsl(340,25%,23%); --ag-vert-plein: hsl(142,22%,20%); --ag-violet-plein: hsl(280,22%,24%); --ag-gris-plein: hsl(240,6%,22%);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ag-lavande-encre: #C4B8FF; --ag-ambre-encre: #F5CC6B; --ag-orange-encre: #FFB27A; --ag-ciel-encre: hsl(208,80%,78%);
-    --ag-rose-encre: hsl(340,75%,80%); --ag-vert-encre: hsl(142,50%,70%); --ag-violet-encre: hsl(280,65%,82%); --ag-gris-encre: hsl(240,8%,78%);
-    --ag-lavande-plein: hsl(255,25%,24%); --ag-ambre-plein: hsl(40,30%,22%); --ag-orange-plein: hsl(25,30%,22%); --ag-ciel-plein: hsl(208,30%,22%);
-    --ag-rose-plein: hsl(340,25%,23%); --ag-vert-plein: hsl(142,22%,20%); --ag-violet-plein: hsl(280,22%,24%); --ag-gris-plein: hsl(240,6%,22%);
-  }
-}

@@ -847,7 +847,7 @@ function ModuleSection({
       >
         <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem', fontWeight: 500 }}>
           <span>{info.emoji}</span>
-          <span style={{ color: 'var(--color-text, #1a1a2e)' }}>{info.label}</span>
+          <span style={{ color: 'var(--color-text, var(--fx-t-1a1a2e, #1a1a2e))' }}>{info.label}</span>
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{
@@ -867,7 +867,7 @@ function ModuleSection({
               display: 'flex', alignItems: 'center', gap: 8,
               padding: '6px 0',
               borderTop: '1px solid rgba(0,0,0,0.04)',
-              fontSize: '0.83rem', color: '#374151',
+              fontSize: '0.83rem', color: 'var(--fx-t-374151, #374151)',
             }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#A78BFA', flexShrink: 0 }} />
               {t.titre}
@@ -912,7 +912,7 @@ function ChargeDetailDrawer({
       />
       <div style={{
         position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 1000,
-        background: 'var(--color-surface, #fff)',
+        background: 'var(--color-surface, var(--fx-b-ffffff, #fff))',
         borderRadius: '20px 20px 0 0',
         padding: '20px 20px 40px',
         boxShadow: '0 -8px 40px rgba(0,0,0,0.12)',

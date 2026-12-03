@@ -91,7 +91,7 @@ export default function EvenementDetail({ evenementId, onClose, onEdit }: Props)
                 <h2 className="evenement-detail-titre">{evenement.titre}</h2>
                 <span
                   className="evenement-detail-type-badge"
-                  style={{ background: TYPE_COLORS[evenement.type] ?? 'rgba(201,184,232,0.2)', color: '#5B4A82' }}
+                  style={{ background: TYPE_COLORS[evenement.type] ?? 'rgba(201,184,232,0.2)', color: 'var(--fx-t-5b4a82, #5B4A82)' }}
                 >
                   {TYPE_LABELS[evenement.type] ?? evenement.type}
                 </span>
@@ -140,7 +140,7 @@ export default function EvenementDetail({ evenementId, onClose, onEdit }: Props)
                           padding: '3px 10px',
                           borderRadius: 20,
                           background: `${MEMBRE_COLORS[m.id] ?? '#C9B8E8'}33`,
-                          color: '#3D2F5E',
+                          color: 'var(--fx-t-3d2f5e, #3D2F5E)',
                           fontSize: 12,
                           fontWeight: 600,
                         }}

@@ -18,7 +18,7 @@
 .menus-list__title {
   font-size: 22px;
   font-weight: 700;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
   margin: 0;
 }
 
@@ -56,7 +56,7 @@
 /* ── Skeleton ── */
 .menus-list__skeleton {
   height: 140px;
-  background: linear-gradient(90deg, #F0EDF8 25%, #E8E4F4 50%, #F0EDF8 75%);
+  background: linear-gradient(90deg, var(--fx-b-f0edf8, #F0EDF8) 25%, var(--fx-b-e8e4f4, #E8E4F4) 50%, var(--fx-b-f0edf8, #F0EDF8) 75%);
   background-size: 200% 100%;
   animation: menus-shimmer 1.4s infinite;
   border-radius: 20px;
@@ -110,7 +110,7 @@
 
 .menus-sheet {
   width: 100%;
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   border-radius: 24px 24px 0 0;
   padding: 12px 20px 36px;
   animation: menus-slide-up 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -132,7 +132,7 @@
 .menus-sheet__title {
   font-size: 19px;
   font-weight: 700;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
   margin: 0 0 20px;
 }
 
@@ -174,7 +174,7 @@
 .menus-sheet__opt-label {
   font-size: 15px;
   font-weight: 600;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
 }
 
 .menus-sheet__opt-date {
@@ -191,7 +191,7 @@
   border: 1.5px solid rgba(180, 165, 210, 0.25);
   border-radius: 14px;
   font-size: 15px;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
   outline: none;
   margin-bottom: 20px;
   font-family: var(--font-body, system-ui);

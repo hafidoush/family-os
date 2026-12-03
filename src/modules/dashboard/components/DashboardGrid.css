@@ -34,7 +34,7 @@
 .dashboard-greeting__text {
   font-size: 26px;
   font-weight: 700;
-  color: hsl(240, 12%, 14%);
+  color: var(--fx-t-1f1f28, hsl(240, 12%, 14%));
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
@@ -194,7 +194,7 @@
 .bandeau-materiel__titre {
   font-size: 13px;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
   margin: 0 0 2px;
 }
 

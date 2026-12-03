@@ -54,7 +54,7 @@
   margin: 0;
   font-size: 0.83rem;
   line-height: 1.45;
-  color: var(--color-text, #1a1a2e);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1a1a2e));
 }
 
 /* ── Actions ────────────────────────────────────────── */
@@ -79,8 +79,8 @@
 }
 
 .notif-banner--info    .notif-banner__action { background: rgba(124,58,237,0.12); color: #6D28D9; }
-.notif-banner--warning .notif-banner__action { background: rgba(245,158,11,0.15); color: #92400E; }
-.notif-banner--urgent  .notif-banner__action { background: rgba(239,68,68,0.12);  color: #B91C1C; }
+.notif-banner--warning .notif-banner__action { background: rgba(245,158,11,0.15); color: var(--fx-t-92400e, #92400E); }
+.notif-banner--urgent  .notif-banner__action { background: rgba(239,68,68,0.12);  color: var(--fx-t-b91c1c, #B91C1C); }
 
 .notif-banner__action:hover { opacity: 0.8; }
 

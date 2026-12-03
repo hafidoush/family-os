@@ -245,7 +245,7 @@ function KidsCategoryPicker({ onChoisir }: { onChoisir: (cat: BatchCategorie) =>
             style={{
               display: 'flex', alignItems: 'center', gap: 14,
               padding: '16px 20px', borderRadius: 16, border: 'none', cursor: 'pointer',
-              background: 'rgba(255,255,255,0.75)',
+              background: 'var(--fx-b-ffffff-75, rgba(255,255,255,0.75))',
               boxShadow: '0 2px 12px rgba(100,80,140,0.1)',
               textAlign: 'left',
             }}
@@ -292,7 +292,7 @@ function KidsIntro({ categorie, targetCount, onTargetChange, onStart }: {
         display: 'flex', alignItems: 'center', gap: 16,
         background: 'rgba(201,184,232,0.15)', borderRadius: 16, padding: '12px 20px',
       }}>
-        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4B4660' }}>Objectif</span>
+        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--fx-t-4b4660, #4B4660)' }}>Objectif</span>
         <button
           onClick={() => onTargetChange(Math.max(1, targetCount - 1))}
           style={{
@@ -301,7 +301,7 @@ function KidsIntro({ categorie, targetCount, onTargetChange, onStart }: {
             alignItems: 'center', justifyContent: 'center', lineHeight: 1,
           }}
         >−</button>
-        <span style={{ fontSize: '1rem', fontWeight: 700, color: '#1E1C2E', minWidth: 90, textAlign: 'center' }}>
+        <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--fx-t-1e1c2e, #1E1C2E)', minWidth: 90, textAlign: 'center' }}>
           {targetCount} recette{targetCount > 1 ? 's' : ''}
         </span>
         <button

@@ -59,15 +59,12 @@ export function WidgetContextuel() {
         <button
           className="widget-contextuel-topbar__mode-toggle"
           onClick={toggle}
-          aria-label={`Thème : ${mode}. Cliquer pour changer`}
-          title={`Thème actuel : ${mode}`}
+          aria-label={mode === 'dark' ? 'Mode sombre. Toucher pour passer en mode clair' : 'Mode clair. Toucher pour passer en mode sombre'}
+          title={mode === 'dark' ? 'Mode sombre' : 'Mode clair'}
         >
           <span className={`widget-contextuel-topbar__mode-btn${mode === 'light' ? ' widget-contextuel-topbar__mode-btn--active' : ''}`}>☀</span>
           <span className={`widget-contextuel-topbar__mode-btn${mode === 'dark' ? ' widget-contextuel-topbar__mode-btn--active' : ''}`}>☽</span>
         </button>
-        <span className="widget-contextuel-topbar__mode-label">
-          {mode === 'light' ? 'light' : mode === 'dark' ? 'dark' : 'auto'}<br/>mode
-        </span>
         {/* Paramètres : icône discrète en haut de l'écran (phase 2) */}
         <BoutonParametres />
       </div>

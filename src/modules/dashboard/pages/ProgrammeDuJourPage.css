@@ -2,7 +2,7 @@
 
 .programme-jour-page {
   min-height: 100vh;
-  background: var(--bg-app, #FAF9F7);
+  background: var(--bg-app, var(--fx-b-faf9f7, #FAF9F7));
   padding-bottom: 40px;
   animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -19,7 +19,7 @@
   padding: 16px 16px 12px;
   position: sticky;
   top: 0;
-  background: var(--bg-app, #FAF9F7);
+  background: var(--bg-app, var(--fx-b-faf9f7, #FAF9F7));
   z-index: 10;
   border-bottom: 1px solid rgba(0,0,0,0.06);
 }
@@ -32,8 +32,8 @@
   height: 36px;
   border-radius: 50%;
   border: 1.5px solid rgba(0,0,0,0.1);
-  background: #F7F6F4;
-  color: var(--text-primary, #1a1a2e);
+  background: var(--fx-b-f7f6f4, #F7F6F4);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   font-size: 16px;
   cursor: pointer;
   flex-shrink: 0;
@@ -41,14 +41,14 @@
 }
 
 .programme-jour-page__back:active {
-  background: #fef3c7;
+  background: var(--fx-b-fef3c7, #fef3c7);
   transform: scale(0.92);
 }
 
 .programme-jour-page__title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -83,7 +83,7 @@
 
 /* ── Event card ── */
 .event-item {
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: 14px;
   border: 1.5px solid rgba(0,0,0,0.06);
   padding: 14px 16px;
@@ -112,7 +112,7 @@
 .event-item__titre {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0 0 3px;
   white-space: nowrap;
   overflow: hidden;
@@ -132,7 +132,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  color: var(--fx-t-b45309, #b45309);
 }
 
 .event-item__heure {

@@ -13,7 +13,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: hsl(40, 28%, 96%);
+  background: var(--fx-b-f8f6f2, hsl(40, 28%, 96%));
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
   z-index: 801;
@@ -192,7 +192,7 @@
   margin-top: var(--space-4);
   position: sticky;
   bottom: 0;
-  background: var(--color-bg, #FAF8F5);
+  background: var(--color-bg, var(--fx-b-faf8f5, #FAF8F5));
   padding: 10px 0 max(10px, env(safe-area-inset-bottom));
   z-index: 2;
 }

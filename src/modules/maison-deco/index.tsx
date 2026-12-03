@@ -140,7 +140,7 @@ function PlaceholderSection({ icon, titre, description }: { icon: string; titre:
   return (
     <div style={{ textAlign: 'center', padding: '56px 24px', color: '#9B8DB5' }}>
       <div style={{ fontSize: 44, marginBottom: 14 }}>{icon}</div>
-      <div style={{ fontSize: 17, fontWeight: 600, color: '#3D3357', marginBottom: 6 }}>{titre}</div>
+      <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--fx-t-3d3357, #3D3357)', marginBottom: 6 }}>{titre}</div>
       <div style={{ fontSize: 14, lineHeight: 1.5 }}>{description}</div>
       <div style={{ marginTop: 24, fontSize: 12, color: '#C9B8E8', fontStyle: 'italic' }}>Bientôt disponible</div>
     </div>

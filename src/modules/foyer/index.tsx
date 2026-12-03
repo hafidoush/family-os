@@ -8,11 +8,11 @@ const C = {
   lilac:     '#DBBFEE',
   orange:    '#DBBFEE',
   amber:     '#FEC355',
-  offwhite:  '#F0EEEA',
-  text:      '#1a1a2e',
+  offwhite:  'var(--fx-b-f0eeea, #F0EEEA)',
+  text:      'var(--fx-t-1a1a2e, #1a1a2e)',
   textLight: '#8b89a0',
-  card:      '#F7F6F4',
-  border:    'rgba(200,192,220,0.20)',
+  card:      'var(--fx-b-f7f6f4, #F7F6F4)',
+  border:    'var(--fx-l-c8c0dc-20, rgba(200,192,220,0.20))',
 }
 
 // ── Composants ──────────────────────────────────────────────────────────────
@@ -152,7 +152,7 @@ export default function FoyerHub() {
   return (
     <div style={{
       minHeight: '100dvh',
-      background: '#ffffff',
+      background: 'var(--fx-b-ffffff, #ffffff)',
       padding: '28px 16px 100px',
       fontFamily: 'var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif)',
     }}>

@@ -9,6 +9,7 @@ import { lazy, Suspense } from 'react'
 import AppLayout from '../AppLayout'
 import { useAuth } from '../core/auth/AuthContext'
 import LoginPage from '../modules/auth/LoginPage'
+import { ErreurModule } from './ErreurModule'
 
 // ── Lazy imports — chaque module est un chunk séparé ─────────────────────────
 const Agenda = lazy(() => import('../modules/agenda'))
@@ -67,7 +68,7 @@ function ModuleFallback() {
 }
 
 const S = (C: React.ComponentType) => (
-  <Suspense fallback={<ModuleFallback />}><C /></Suspense>
+  <ErreurModule><Suspense fallback={<ModuleFallback />}><C /></Suspense></ErreurModule>
 )
 
 /**

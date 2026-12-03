@@ -390,7 +390,7 @@
 }
 
 .recette-form__ingredient-remove:hover:not(:disabled) {
-  background: #FEE2E2;
+  background: var(--fx-b-fee2e2, #FEE2E2);
   color: #EF4444;
 }
 
@@ -459,9 +459,9 @@
 }
 
 .recette-form__etape-btn--remove:hover:not(:disabled) {
-  background: #FEE2E2;
+  background: var(--fx-b-fee2e2, #FEE2E2);
   color: #EF4444;
-  border-color: #FECACA;
+  border-color: var(--fx-l-fecaca, #FECACA);
 }
 
 .recette-form__etape-btn:disabled {
@@ -574,7 +574,7 @@
 .recette-form__tag-chip {
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1.5px solid rgba(210,173,235,.22);
+  border: 1.5px solid var(--fx-l-d2adeb-22, rgba(210,173,235,.22));
   background: transparent;
   font-family: var(--font-body);
   font-size: 13px;
@@ -586,13 +586,13 @@
 }
 
 .recette-form__tag-chip:hover:not(.recette-form__tag-chip--active) {
-  border-color: rgba(210,173,235,.50);
+  border-color: var(--fx-l-d2adeb-50, rgba(210,173,235,.50));
   color: #B98FD4;
 }
 
 .recette-form__tag-chip--active {
   background: rgba(210,173,235,.22);
   border-color: rgba(154, 92, 163, 0.50);
-  color: #7B3FA0;
+  color: var(--fx-t-7b3fa0, #7B3FA0);
   font-weight: 600;
 }

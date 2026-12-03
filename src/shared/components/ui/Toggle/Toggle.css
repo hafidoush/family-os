@@ -21,7 +21,7 @@
 }
 
 .toggle--off {
-  background: #DDD8E8;
+  background: var(--fx-b-ddd8e8, #DDD8E8);
 }
 
 .toggle::after {

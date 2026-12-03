@@ -594,7 +594,7 @@ function SectionHabitudes() {
       {saved && (
         <p style={{
           marginTop: 12, padding: '8px 14px', borderRadius: 10,
-          background: 'rgba(52,211,153,0.12)', color: '#065F46',
+          background: 'rgba(52,211,153,0.12)', color: 'var(--fx-t-065f46, #065F46)',
           fontSize: '0.83rem', fontWeight: 500,
         }}>
           Habitudes enregistrées
@@ -632,7 +632,7 @@ function BatchCookingHabitField({ label, labelDetail, value, onChange }: BatchCo
         >
           <span style={{
             position: 'absolute', top: 3, left: value.actif ? 23 : 3,
-            width: 18, height: 18, borderRadius: '50%', background: '#fff',
+            width: 18, height: 18, borderRadius: '50%', background: '#fff', // fx-garder : pastille d'interrupteur, toujours blanche
             transition: 'left 0.2s',
           }} />
         </button>

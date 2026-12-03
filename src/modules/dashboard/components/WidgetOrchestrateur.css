@@ -3,7 +3,7 @@
    ===================================================================== */
 
 .widget-orc {
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--fx-b-ffffff-82, rgba(255, 255, 255, 0.82));
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid rgba(167, 139, 250, 0.18);
@@ -44,7 +44,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 15px;
   font-weight: 600;
-  color: hsl(262, 43%, 30%);
+  color: var(--fx-t-442c6d, hsl(262, 43%, 30%));
   margin: 0;
 }
 
@@ -53,7 +53,7 @@
   font-size: 12px;
   font-weight: 600;
   color: hsl(262, 43%, 49%);
-  background: hsl(262, 55%, 93%);
+  background: var(--fx-b-ebe3f7, hsl(262, 55%, 93%));
   padding: 3px 9px;
   border-radius: 20px;
   white-space: nowrap;
@@ -62,7 +62,7 @@
 /* Barre de progression */
 .orc-semaine__progress-bar {
   height: 4px;
-  background: hsl(262, 30%, 92%);
+  background: var(--fx-b-e9e4f1, hsl(262, 30%, 92%));
   border-radius: 2px;
   overflow: hidden;
 }
@@ -86,8 +86,8 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: hsl(40, 35%, 97%);
-  border: 1.5px solid hsl(40, 25%, 89%);
+  background: var(--fx-b-faf8f5, hsl(40, 35%, 97%));
+  border: 1.5px solid var(--fx-l-eae5dc, hsl(40, 25%, 89%));
   border-radius: 12px;
   cursor: pointer;
   text-align: left;
@@ -98,7 +98,7 @@
 .orc-step:active { transform: scale(0.97); }
 
 .orc-step--done {
-  background: hsl(142, 50%, 95%);
+  background: var(--fx-b-ecf9f1, hsl(142, 50%, 95%));
   border-color: hsl(142, 45%, 75%);
 }
 
@@ -106,8 +106,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1.5px solid hsl(262, 30%, 82%);
+  background: var(--fx-b-ffffff-80, rgba(255, 255, 255, 0.8));
+  border: 1.5px solid var(--fx-l-cdc3df, hsl(262, 30%, 82%));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -116,9 +116,9 @@
 }
 
 .orc-step--done .orc-step__check {
-  background: hsl(142, 45%, 88%);
+  background: var(--fx-b-d3eedd, hsl(142, 45%, 88%));
   border-color: hsl(142, 45%, 65%);
-  color: hsl(142, 45%, 30%);
+  color: var(--fx-t-2a6f43, hsl(142, 45%, 30%));
   font-size: 12px;
   font-weight: 700;
 }
@@ -134,12 +134,12 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 13px;
   font-weight: 600;
-  color: hsl(262, 20%, 25%);
+  color: var(--fx-t-3c334c, hsl(262, 20%, 25%));
   line-height: 1.2;
 }
 
 .orc-step--done .orc-step__label {
-  color: hsl(142, 35%, 32%);
+  color: var(--fx-t-356e4a, hsl(142, 35%, 32%));
 }
 
 .orc-step__detail {
@@ -210,13 +210,13 @@
   -webkit-tap-highlight-color: transparent;
   transition: color 0.15s ease;
 }
-.orc-semaine__close:hover { color: var(--color-text, #1A1825); }
+.orc-semaine__close:hover { color: var(--color-text, var(--fx-t-1a1825, #1A1825)); }
 
 /* Message "tout fait" */
 .orc-semaine__done-msg {
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 13px;
-  color: hsl(142, 40%, 40%);
+  color: var(--fx-t-3d8f5b, hsl(142, 40%, 40%));
   text-align: center;
   margin: 0;
   padding: 8px 0 2px;
@@ -226,7 +226,7 @@
 
 .orc-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, hsl(262, 30%, 88%), transparent);
+  background: linear-gradient(90deg, transparent, var(--fx-b-ded7ea, hsl(262, 30%, 88%)), transparent);
   margin: 0 16px;
 }
 
@@ -270,18 +270,18 @@
 .orc-action:active { transform: scale(0.98); opacity: 0.88; }
 
 .orc-action--urgent {
-  background: hsl(4, 70%, 96%);
-  border-color: hsl(4, 60%, 84%);
+  background: var(--fx-b-fcefee, hsl(4, 70%, 96%));
+  border-color: var(--fx-l-efc1be, hsl(4, 60%, 84%));
 }
 
 .orc-action--important {
-  background: hsl(38, 90%, 96%);
-  border-color: hsl(38, 75%, 82%);
+  background: var(--fx-b-fef7ec, hsl(38, 90%, 96%));
+  border-color: var(--fx-l-f4daaf, hsl(38, 75%, 82%));
 }
 
 .orc-action--utile {
-  background: hsl(262, 55%, 97%);
-  border-color: hsl(262, 40%, 88%);
+  background: var(--fx-b-f6f3fc, hsl(262, 55%, 97%));
+  border-color: var(--fx-l-ddd4ed, hsl(262, 40%, 88%));
 }
 
 .orc-action__left {
@@ -320,7 +320,7 @@
   font-family: var(--font-body, -apple-system, sans-serif);
   font-size: 13.5px;
   font-weight: 600;
-  color: hsl(262, 20%, 22%);
+  color: var(--fx-t-352d43, hsl(262, 20%, 22%));
   line-height: 1.3;
 }
 
@@ -332,7 +332,7 @@
 }
 
 .orc-action--urgent    .orc-action__contexte { color: hsl(4, 50%, 48%); }
-.orc-action--important .orc-action__contexte { color: hsl(38, 65%, 42%); }
+.orc-action--important .orc-action__contexte { color: var(--fx-t-b17e25, hsl(38, 65%, 42%)); }
 
 .orc-action__badge {
   font-family: var(--font-body, -apple-system, sans-serif);
@@ -345,9 +345,9 @@
   letter-spacing: 0.02em;
 }
 
-.orc-action__badge--urgent    { background: hsl(4, 65%, 92%);  color: hsl(4, 60%, 36%); }
-.orc-action__badge--important { background: hsl(38, 85%, 90%); color: hsl(38, 80%, 36%); }
-.orc-action__badge--utile     { background: hsl(262, 45%, 92%); color: hsl(262, 43%, 40%); }
+.orc-action__badge--urgent    { background: var(--fx-b-f8dfdd, hsl(4, 65%, 92%));  color: var(--fx-t-932c25, hsl(4, 60%, 36%)); }
+.orc-action__badge--important { background: var(--fx-b-fbebd0, hsl(38, 85%, 90%)); color: var(--fx-t-a56f12, hsl(38, 80%, 36%)); }
+.orc-action__badge--utile     { background: var(--fx-b-e8e1f4, hsl(262, 45%, 92%)); color: var(--fx-t-5a3a92, hsl(262, 43%, 40%)); }
 
 .orc-action-wrap {
   position: relative;

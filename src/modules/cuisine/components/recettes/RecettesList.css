@@ -16,7 +16,7 @@
   border: 1.5px solid rgba(139, 92, 246, 0.3);
   border-radius: 14px;
   font-size: 13px;
-  color: #5B21B6;
+  color: var(--fx-t-5b21b6, #5B21B6);
   font-weight: 500;
 }
 
@@ -78,8 +78,8 @@
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  border: 1.5px solid rgba(210,173,235,.20);
-  background: #F7F6F4;
+  border: 1.5px solid var(--fx-l-d2adeb-20, rgba(210,173,235,.20));
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -90,13 +90,13 @@
 }
 
 .recettes-list__filter-btn:hover:not(.recettes-list__filter-btn--active) {
-  border-color: rgba(210,173,235,.45);
+  border-color: var(--fx-l-d2adeb-45, rgba(210,173,235,.45));
   color: #B98FD4;
 }
 
 .recettes-list__filter-btn--active {
   background: rgba(210,173,235,.20);
-  border-color: rgba(210,173,235,.50);
+  border-color: var(--fx-l-d2adeb-50, rgba(210,173,235,.50));
   color: #8B5BAE;
 }
 
@@ -117,8 +117,8 @@
   flex-shrink: 0;
   padding: 9px 18px;
   border-radius: 999px;
-  border: 1.5px solid rgba(210,173,235,.20);
-  background: #F7F6F4;
+  border: 1.5px solid var(--fx-l-d2adeb-20, rgba(210,173,235,.20));
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
@@ -129,7 +129,7 @@
 }
 
 .recettes-list__chip:hover:not(.recettes-list__chip--active) {
-  border-color: rgba(210,173,235,.45);
+  border-color: var(--fx-l-d2adeb-45, rgba(210,173,235,.45));
   color: #B98FD4;
 }
 
@@ -169,14 +169,14 @@
 }
 
 .recettes-list__tag-chip:hover:not(.recettes-list__tag-chip--active) {
-  border-color: rgba(210,173,235,.45);
+  border-color: var(--fx-l-d2adeb-45, rgba(210,173,235,.45));
   color: #B98FD4;
 }
 
 .recettes-list__tag-chip--active {
   background: rgba(210,173,235,.22);
   border-color: rgba(154, 92, 163, 0.45);
-  color: #7B3FA0;
+  color: var(--fx-t-7b3fa0, #7B3FA0);
   font-weight: 600;
 }
 
@@ -269,7 +269,7 @@
   border-radius: 12px;
   margin: 0 0 8px;
   font-size: 0.82rem;
-  color: #5B21B6;
+  color: var(--fx-t-5b21b6, #5B21B6);
   font-weight: 500;
 }
 
@@ -302,7 +302,7 @@
 .recettes-list__batch-label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #5B21B6;
+  color: var(--fx-t-5b21b6, #5B21B6);
   white-space: nowrap;
 }
 
@@ -349,7 +349,7 @@
 
 .recettes-list__sheet {
   width: 100%;
-  background: var(--color-bg, #FAF8F5);
+  background: var(--color-bg, var(--fx-b-faf8f5, #FAF8F5));
   border-radius: 20px 20px 0 0;
   padding: 0 16px max(20px, env(safe-area-inset-bottom));
   display: flex;
@@ -396,8 +396,8 @@
   width: 100%;
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1.5px solid var(--color-border, #E5E7EB);
-  background: white;
+  border: 1.5px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
+  background: var(--fx-b-ffffff, white);
   font-size: 15px;
   font-weight: 500;
   color: var(--color-text);
@@ -407,7 +407,7 @@
 }
 
 .recettes-list__sheet-cat:active {
-  background: hsl(262, 55%, 96%);
+  background: var(--fx-b-f3effa, hsl(262, 55%, 96%));
   border-color: hsl(262, 43%, 70%);
 }
 
@@ -417,7 +417,7 @@
   background: rgba(74, 222, 128, 0.15);
   border: 1.5px solid rgba(74, 222, 128, 0.4);
   font-size: 0.82rem;
-  color: #166534;
+  color: var(--fx-t-166534, #166534);
   font-weight: 500;
   margin-bottom: 8px;
   animation: batchConfirmIn 0.3s ease both;

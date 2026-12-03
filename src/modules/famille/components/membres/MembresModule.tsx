@@ -64,7 +64,7 @@ function MembreAvatar({ membre, size = 64 }: { membre: Membre; size?: number }) 
       borderRadius: '50%',
       background: membre.couleur ?? '#C9B8E8',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.3, fontWeight: 700, color: '#3D3357',
+      fontSize: size * 0.3, fontWeight: 700, color: 'var(--fx-t-3d3357, #3D3357)',
       flexShrink: 0,
     }}>
       {getInitiales(membre.prenom)}
@@ -121,7 +121,7 @@ function MembreForm({ membre, onSave, onCancel }: MembreFormProps) {
         {previewUrl ? (
           <img src={previewUrl} alt="Aperçu" style={{ width: 88, height: 88, borderRadius: '50%', objectFit: 'cover', border: `2px solid ${couleur}` }} />
         ) : (
-          <div style={{ width: 88, height: 88, borderRadius: '50%', background: couleur, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700, color: '#3D3357' }}>
+          <div style={{ width: 88, height: 88, borderRadius: '50%', background: couleur, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700, color: 'var(--fx-t-3d3357, #3D3357)' }}>
             {prenom ? getInitiales(prenom) : '?'}
           </div>
         )}
@@ -134,19 +134,19 @@ function MembreForm({ membre, onSave, onCancel }: MembreFormProps) {
 
       {/* Prénom */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <label style={{ fontSize: 13, color: '#6B5B8A', fontWeight: 500 }}>Prénom</label>
+        <label style={{ fontSize: 13, color: 'var(--fx-t-6b5b8a, #6B5B8A)', fontWeight: 500 }}>Prénom</label>
         <input
           value={prenom}
           onChange={e => setPrenom(e.target.value)}
           placeholder="Prénom du membre"
-          style={{ padding: '10px 12px', borderRadius: 10, border: '1.5px solid #E8E0F0', fontSize: 15, outline: 'none' }}
+          style={{ padding: '10px 12px', borderRadius: 10, border: '1.5px solid var(--fx-l-e8e0f0, #E8E0F0)', fontSize: 15, outline: 'none' }}
           required
         />
       </div>
 
       {/* Rôle */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <label style={{ fontSize: 13, color: '#6B5B8A', fontWeight: 500 }}>Rôle</label>
+        <label style={{ fontSize: 13, color: 'var(--fx-t-6b5b8a, #6B5B8A)', fontWeight: 500 }}>Rôle</label>
         <div style={{ display: 'flex', gap: 8 }}>
           {(['parent', 'enfant'] as const).map(r => (
             <button key={r} type="button"
@@ -166,7 +166,7 @@ function MembreForm({ membre, onSave, onCancel }: MembreFormProps) {
 
       {/* Couleur */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <label style={{ fontSize: 13, color: '#6B5B8A', fontWeight: 500 }}>Couleur</label>
+        <label style={{ fontSize: 13, color: 'var(--fx-t-6b5b8a, #6B5B8A)', fontWeight: 500 }}>Couleur</label>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {COULEURS.map(c => (
             <div key={c} onClick={() => setCouleur(c)}
@@ -183,7 +183,7 @@ function MembreForm({ membre, onSave, onCancel }: MembreFormProps) {
       {/* Actions */}
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
         <button type="button" onClick={onCancel}
-          style={{ flex: 1, padding: '11px 0', borderRadius: 12, border: '1.5px solid #E8E0F0', background: 'white', color: '#6B5B8A', fontSize: 15, cursor: 'pointer' }}>
+          style={{ flex: 1, padding: '11px 0', borderRadius: 12, border: '1.5px solid var(--fx-l-e8e0f0, #E8E0F0)', background: 'var(--fx-b-ffffff, white)', color: 'var(--fx-t-6b5b8a, #6B5B8A)', fontSize: 15, cursor: 'pointer' }}>
           Annuler
         </button>
         <button type="submit" disabled={saving || !prenom.trim()}
@@ -208,16 +208,16 @@ function MembreCard({ membre, onEdit }: MembreCardProps) {
       onClick={() => onEdit(membre)}
       style={{
         display: 'flex', alignItems: 'center', gap: 14,
-        background: 'rgba(255,255,255,0.7)', borderRadius: 16,
+        background: 'var(--fx-b-ffffff-70, rgba(255,255,255,0.7))', borderRadius: 16,
         padding: '14px 16px', cursor: 'pointer',
-        border: '1px solid rgba(201,184,232,0.25)',
+        border: '1px solid var(--fx-l-c9b8e8-25, rgba(201,184,232,0.25))',
         backdropFilter: 'blur(8px)',
         transition: 'all 0.15s',
       }}
     >
       <MembreAvatar membre={membre} size={54} />
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 16, fontWeight: 600, color: '#3D3357' }}>{membre.prenom}</div>
+        <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fx-t-3d3357, #3D3357)' }}>{membre.prenom}</div>
         <div style={{ fontSize: 13, color: '#9B8DB5', marginTop: 2 }}>
           {membre.role === 'parent' ? 'Parent' : 'Enfant'}
         </div>
@@ -252,7 +252,7 @@ export default function MembresModule() {
             style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#7C5CBF', padding: '4px 8px', borderRadius: 8 }}>
             ←
           </button>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: '#3D3357' }}>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: 'var(--fx-t-3d3357, #3D3357)' }}>
             {editMembre ? 'Modifier le membre' : 'Nouveau membre'}
           </h2>
         </div>
@@ -265,7 +265,7 @@ export default function MembresModule() {
     <div style={{ paddingBottom: 32 }}>
       {/* En-tête */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#3D3357' }}>Membres</h2>
+        <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: 'var(--fx-t-3d3357, #3D3357)' }}>Membres</h2>
         <button onClick={openCreate}
           style={{ background: 'linear-gradient(135deg, #9A5CA3 0%, #C9B8E8 100%)', color: 'white', border: 'none', borderRadius: 999, padding: '8px 18px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
           + Ajouter

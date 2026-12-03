@@ -69,7 +69,7 @@
   cursor: pointer;
   transition: all 0.15s;
   -webkit-tap-highlight-color: transparent;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   margin-bottom: 5px;
 }
 
@@ -93,7 +93,7 @@
 .materiel-item__nom {
   font-size: 14px;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
 }
 
 .materiel-item__opt {
@@ -154,7 +154,7 @@
   margin: 0 0 4px;
   font-size: 13px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
 }
 
 .materiel-bonus .materiel-hint {

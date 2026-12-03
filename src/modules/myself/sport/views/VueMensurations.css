@@ -76,7 +76,7 @@
 
 .mens-compare-table tr:last-child td { border-bottom: none; }
 
-.mens-delta--pos { color: #16A34A; font-weight: 700; }
+.mens-delta--pos { color: var(--fx-t-16a34a, #16A34A); font-weight: 700; }
 .mens-delta--neg { color: #DC2626; font-weight: 700; }
 .mens-delta--neu { color: var(--bp-muted); }
 

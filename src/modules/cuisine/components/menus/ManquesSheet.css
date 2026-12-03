@@ -14,7 +14,7 @@
   width: 100%;
   max-width: 480px;
   max-height: 90dvh;
-  background: #fff;
+  background: var(--fx-b-ffffff, #fff);
   border-radius: 24px 24px 0 0;
   padding: 12px 20px 0;
   display: flex;
@@ -64,7 +64,7 @@
 .mq__title {
   font-size: 17px;
   font-weight: 700;
-  color: #1E1C2E;
+  color: var(--fx-t-1e1c2e, #1E1C2E);
 }
 
 .mq__close {
@@ -73,7 +73,7 @@
   border-radius: 50%;
   border: none;
   background: rgba(0,0,0,0.07);
-  color: #555;
+  color: var(--fx-t-555555, #555);
   font-size: 13px;
   cursor: pointer;
   display: flex;
@@ -93,9 +93,9 @@
   padding: 12px 14px;
   border-radius: 14px;
   border: 1.5px solid rgba(75,70,96,0.2);
-  background: rgba(245,243,250,0.8);
+  background: var(--fx-b-f5f3fa-80, rgba(245,243,250,0.8));
   font-size: 14px;
-  color: #1E1C2E;
+  color: var(--fx-t-1e1c2e, #1E1C2E);
   resize: none;
   outline: none;
   font-family: inherit;
@@ -104,7 +104,7 @@
 }
 
 .mq__input:focus {
-  border-color: rgba(210,173,235,0.7);
+  border-color: var(--fx-l-d2adeb-70, rgba(210,173,235,0.7));
 }
 
 .mq__erreur {
@@ -119,7 +119,7 @@
   border-radius: 999px;
   border: none;
   background: #D2ADEB;
-  color: #4B4660;
+  color: var(--fx-t-4b4660, #4B4660);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -142,7 +142,7 @@
 .mq__btn--ghost {
   background: transparent;
   border: 1.5px solid rgba(75,70,96,0.2);
-  color: #4B4660;
+  color: var(--fx-t-4b4660, #4B4660);
   margin-top: 4px;
 }
 
@@ -183,7 +183,7 @@
 .mq__recette-nom {
   font-size: 14px;
   font-weight: 600;
-  color: #1E1C2E;
+  color: var(--fx-t-1e1c2e, #1E1C2E);
   flex: 1;
 }
 
@@ -199,7 +199,7 @@
 
 .mq__conseil {
   font-size: 13px;
-  color: #4B4660;
+  color: var(--fx-t-4b4660, #4B4660);
   margin: 6px 0 0;
   line-height: 1.5;
 }
@@ -208,7 +208,7 @@
 .mq__joker {
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(210,173,235,0.2), rgba(189,195,234,0.2));
-  border: 1.5px solid rgba(210,173,235,0.4);
+  border: 1.5px solid var(--fx-l-d2adeb-40, rgba(210,173,235,0.4));
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -226,7 +226,7 @@
 .mq__joker-nom {
   font-size: 16px;
   font-weight: 700;
-  color: #1E1C2E;
+  color: var(--fx-t-1e1c2e, #1E1C2E);
 }
 
 .mq__joker-temps {
@@ -237,7 +237,7 @@
 
 .mq__joker-desc {
   font-size: 13px;
-  color: #4B4660;
+  color: var(--fx-t-4b4660, #4B4660);
   margin: 4px 0 0;
   line-height: 1.55;
 }

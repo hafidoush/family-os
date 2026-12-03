@@ -15,7 +15,7 @@
 .ingr-sheet {
   width: 100%;
   max-height: calc(88vh - var(--bottom-bar-h, 80px));
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   border-radius: 24px 24px 0 0;
   display: flex;
   flex-direction: column;
@@ -41,7 +41,7 @@
 .ingr-sheet__title {
   font-size: 17px;
   font-weight: 600;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
   margin: 0;
 }
 
@@ -155,7 +155,7 @@
 
 .ingr-sheet__item-nom {
   font-size: 15px;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
   font-weight: 450;
 }
 
@@ -174,7 +174,7 @@
 
 .ingr-sheet__skel {
   height: 18px;
-  background: linear-gradient(90deg, #F0EDF8 25%, #E8E4F4 50%, #F0EDF8 75%);
+  background: linear-gradient(90deg, var(--fx-b-f0edf8, #F0EDF8) 25%, var(--fx-b-e8e4f4, #E8E4F4) 50%, var(--fx-b-f0edf8, #F0EDF8) 75%);
   background-size: 200% 100%;
   animation: ingr-shimmer 1.4s infinite;
   border-radius: 8px;
@@ -254,8 +254,8 @@
 .ingr-sheet__spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: white;
+  border: 2px solid var(--fx-l-ffffff-30, rgba(255,255,255,0.3));
+  border-top-color: var(--fx-l-ffffff, white);
   border-radius: 50%;
   animation: ingr-spin 0.7s linear infinite;
 }

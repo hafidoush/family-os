@@ -1,13 +1,13 @@
 /* ── Religion - détails prophètes & duaas ── */
 
 .religion-detail {
-  background: rgba(255,255,255,0.6);
+  background: var(--fx-b-ffffff-60, rgba(255,255,255,0.6));
   backdrop-filter: blur(8px);
   border-radius: 0 0 var(--enfants-card-radius) var(--enfants-card-radius);
   padding: 14px 16px;
   margin-top: -8px;
   margin-bottom: 8px;
-  border: 1px solid rgba(255,255,255,0.8);
+  border: 1px solid var(--fx-l-ffffff-80, rgba(255,255,255,0.8));
   border-top: none;
   animation: sectionIn 0.2s ease;
 }
@@ -48,7 +48,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 500;
-  color: #065F46;
+  color: var(--fx-t-065f46, #065F46);
 }
 
 .religion-detail__idea {
@@ -75,7 +75,7 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 600;
-  color: #065F46;
+  color: var(--fx-t-065f46, #065F46);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -83,7 +83,7 @@
 .religion-quiz-btn--senior {
   background: rgba(96,165,250,0.08);
   border-color: rgba(96,165,250,0.3);
-  color: #1E40AF;
+  color: var(--fx-t-1e40af, #1E40AF);
 }
 
 .religion-quiz-btn:active { transform: scale(0.97); }
@@ -93,7 +93,7 @@
   font-family: 'Amiri', 'Traditional Arabic', serif;
   font-size: 20px;
   text-align: right;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   margin-bottom: 8px;
   line-height: 1.8;
   direction: rtl;
@@ -110,7 +110,7 @@
 .religion-detail__traduction {
   font-family: var(--font-body);
   font-size: 13px;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   background: rgba(52,211,153,0.06);
   padding: 8px 12px;
   border-radius: 8px;

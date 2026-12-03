@@ -10,7 +10,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(111,126,214,0.18);
-  color: #3949AB;
+  color: var(--fx-t-3949ab, #3949AB);
   margin-bottom: 8px;
 }
 
@@ -28,7 +28,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(0,0,0,0.06);
-  color: rgba(0,0,0,0.45);
+  color: var(--fx-t-000000-45, rgba(0,0,0,0.45));
 }
 
 .wa-count-tag {
@@ -37,11 +37,11 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: rgba(111,126,214,0.12);
-  color: #3949AB;
+  color: var(--fx-t-3949ab, #3949AB);
 }
 .wa-count-tag.done {
   background: rgba(46,125,50,0.12);
-  color: #2E7D32;
+  color: var(--fx-t-2e7d32, #2E7D32);
 }
 
 .wa-pret-badge {
@@ -50,13 +50,13 @@
   padding: 2px 9px;
   border-radius: 999px;
   background: rgba(46,125,50,0.15);
-  color: #2E7D32;
+  color: var(--fx-t-2e7d32, #2E7D32);
 }
 
 .wa-card__title {
   font-size: 15px;
   font-weight: 700;
-  color: #2D1A5E;
+  color: var(--fx-t-2d1a5e, #2D1A5E);
   margin: 0 0 8px;
 }
 
@@ -82,7 +82,7 @@
 /* État "Prêt" sur la card */
 .wa-card--pret {
   border-color: rgba(46,125,50,0.3) !important;
-  background: linear-gradient(135deg, rgba(232,245,233,0.8), transparent) !important;
+  background: linear-gradient(135deg, var(--fx-b-e8f5e9-80, rgba(232,245,233,0.8)), transparent) !important;
 }
 
 /* ── Modal overlay ────────────────────────────────────────────────────────── */
@@ -107,10 +107,10 @@
   width: 100%;
   max-width: 420px;
   max-height: 84dvh;
-  background: #E8EAF6;
+  background: var(--fx-b-e8eaf6, #E8EAF6);
   backdrop-filter: blur(28px) saturate(1.8) brightness(1.05);
   -webkit-backdrop-filter: blur(28px) saturate(1.8) brightness(1.05);
-  border: 1px solid rgba(255,255,255,0.55);
+  border: 1px solid var(--fx-l-ffffff-55, rgba(255,255,255,0.55));
   border-radius: 24px;
   display: flex;
   flex-direction: column;
@@ -141,8 +141,8 @@
   width: 30px; height: 30px;
   border-radius: 50%;
   border: none;
-  background: rgba(255,255,255,0.6);
-  color: #5B3F8C;
+  background: var(--fx-b-ffffff-60, rgba(255,255,255,0.6));
+  color: var(--fx-t-5b3f8c, #5B3F8C);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -164,7 +164,7 @@
 .wa-modal__title {
   font-size: 18px;
   font-weight: 700;
-  color: #2D1A5E;
+  color: var(--fx-t-2d1a5e, #2D1A5E);
   letter-spacing: -0.01em;
 }
 .wa-modal__meta {
@@ -175,7 +175,7 @@
 .wa-modal__prog-bar {
   height: 5px;
   border-radius: 3px;
-  background: rgba(255,255,255,0.45);
+  background: var(--fx-b-ffffff-45, rgba(255,255,255,0.45));
   overflow: hidden;
 }
 .wa-modal__prog-fill {
@@ -254,7 +254,7 @@
   gap: 10px;
   cursor: pointer;
   font-size: 13px;
-  color: #2D1A5E;
+  color: var(--fx-t-2d1a5e, #2D1A5E);
 }
 .wa-materiel-item input[type="checkbox"] {
   width: 15px; height: 15px;
@@ -269,7 +269,7 @@
   border-radius: 999px;
   border: 1.5px solid rgba(46,125,50,0.4);
   background: transparent;
-  color: #2E7D32;
+  color: var(--fx-t-2e7d32, #2E7D32);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -297,7 +297,7 @@
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: #5B3F8C;
+  color: var(--fx-t-5b3f8c, #5B3F8C);
   letter-spacing: 0.02em;
   padding: 0 4px;
 }
@@ -305,7 +305,7 @@
 /* ── Pill activité ────────────────────────────────────────────────────────── */
 
 .wa-pill {
-  background: rgba(255,255,255,0.68);
+  background: var(--fx-b-ffffff-68, rgba(255,255,255,0.68));
   border-radius: 18px;
   overflow: hidden;
   transition: opacity 0.2s;
@@ -335,7 +335,7 @@
   flex: 1;
   font-size: 13px;
   font-weight: 500;
-  color: #2D1A5E;
+  color: var(--fx-t-2d1a5e, #2D1A5E);
   cursor: pointer;
   min-width: 0;
   white-space: nowrap;
@@ -356,7 +356,7 @@
 }
 .wa-pill__dur {
   background: rgba(111,126,214,0.12);
-  color: #3949AB;
+  color: var(--fx-t-3949ab, #3949AB);
 }
 
 .wa-pill__expand-btn {
@@ -396,7 +396,7 @@
 
 .wa-pill__section p {
   font-size: 12px;
-  color: #3B2F5E;
+  color: var(--fx-t-3b2f5e, #3B2F5E);
   margin: 0;
   line-height: 1.5;
 }
@@ -410,7 +410,7 @@
 }
 .wa-pill__section ul li {
   font-size: 12px;
-  color: #3B2F5E;
+  color: var(--fx-t-3b2f5e, #3B2F5E);
   line-height: 1.4;
 }
 

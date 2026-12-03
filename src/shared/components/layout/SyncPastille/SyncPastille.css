@@ -28,7 +28,7 @@
   width: 240px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: hsla(0, 0%, 100%, 0.94);
+  background: var(--fx-b-ffffff-94, hsla(0, 0%, 100%, 0.94));
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--color-lavender-100);

@@ -12,7 +12,7 @@
   display: flex;
   gap: 0;
   margin: 12px 16px 0;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: var(--radius-full, 9999px);
   padding: 4px;
   flex-shrink: 0;

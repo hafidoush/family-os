@@ -14,7 +14,7 @@
 .programme-header__title {
   font-size: 15px;
   font-weight: 700;
-  color: hsl(240, 12%, 14%);
+  color: var(--fx-t-1f1f28, hsl(240, 12%, 14%));
   letter-spacing: -0.02em;
 }
 
@@ -54,8 +54,8 @@
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
   isolation: isolate;
-  background: #F7F7F9;
-  border: 0.5px solid rgba(200, 195, 220, 0.3);
+  background: var(--fx-b-f7f7f9, #F7F7F9);
+  border: 0.5px solid var(--fx-l-c8c3dc-30, rgba(200, 195, 220, 0.3));
 }
 .programme-card:active { transform: scale(0.97); }
 
@@ -97,7 +97,7 @@
 /* Ménage — lilas */
 .programme-card__badge--menage {
   background: #DBBFEE;
-  color: #6B3FA0;
+  color: var(--fx-t-6b3fa0, #6B3FA0);
   border: 1px solid #6B3FA0;
 }
 
@@ -117,14 +117,14 @@
 .pm-menage__counter {
   font-size: 11px;
   font-weight: 700;
-  color: #5B3F8C;
+  color: var(--fx-t-5b3f8c, #5B3F8C);
   margin-left: 4px;
 }
 .pm-menage__title {
   margin: 0 0 8px 0;
   font-size: 18px;
   font-weight: 600;
-  color: hsl(240, 20%, 18%);
+  color: var(--fx-t-252537, hsl(240, 20%, 18%));
   line-height: 1.2;
   letter-spacing: -0.4px;
 }
@@ -132,7 +132,7 @@
   margin: 0;
   font-size: 11px;
   font-weight: 500;
-  color: hsl(240, 10%, 42%);
+  color: var(--fx-t-606076, hsl(240, 10%, 42%));
 }
 .pm-menage__bar {
   height: 3px;
@@ -171,7 +171,7 @@
 .programme-card__title {
   font-size: 18px;
   font-weight: 600;
-  color: hsl(240, 20%, 18%);
+  color: var(--fx-t-252537, hsl(240, 20%, 18%));
   line-height: 1.2;
   letter-spacing: -0.4px;
   margin: 0 0 8px 0;
@@ -204,7 +204,7 @@
 .programme-card__progress-label {
   font-size: 11px;
   font-weight: 500;
-  color: hsl(240, 10%, 42%);
+  color: var(--fx-t-606076, hsl(240, 10%, 42%));
   position: relative;
   z-index: 3;
 }
@@ -212,7 +212,7 @@
 /* ─── Card Activités enrichie ─────────────────────────────────────────────── */
 
 .programme-card--enfants {
-  border: 0.5px solid rgba(200, 195, 220, 0.3) !important;
+  border: 0.5px solid var(--fx-l-c8c3dc-30, rgba(200, 195, 220, 0.3)) !important;
 }
 
 .pm-act__tags-row {
@@ -231,7 +231,7 @@
   padding: 2px 6px;
   border-radius: 999px;
   background: rgba(0,0,0,0.06);
-  color: rgba(0,0,0,0.45);
+  color: var(--fx-t-000000-45, rgba(0,0,0,0.45));
   white-space: nowrap;
   max-width: 80px;
   overflow: hidden;
@@ -244,7 +244,7 @@
   padding: 2px 6px;
   border-radius: 999px;
   background: rgba(111,126,214,0.14);
-  color: #3949AB;
+  color: var(--fx-t-3949ab, #3949AB);
   flex-shrink: 0;
 }
 
@@ -254,7 +254,7 @@
   padding: 2px 6px;
   border-radius: 999px;
   background: rgba(46,125,50,0.15);
-  color: #2E7D32;
+  color: var(--fx-t-2e7d32, #2E7D32);
   flex-shrink: 0;
 }
 
@@ -274,7 +274,7 @@
 .programme-card__events-list li {
   font-size: 11px;
   font-weight: 500;
-  color: hsl(240, 12%, 28%);
+  color: var(--fx-t-3f3f50, hsl(240, 12%, 28%));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

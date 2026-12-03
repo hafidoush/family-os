@@ -20,6 +20,8 @@ import { ZoneToast } from './modules/agenda/commun';
 import { ouvrirAjoutRapide } from './shared/components/layout/AjoutRapide/ouvrirAjoutRapide';
 import './styles/shell.css';
 import './styles/agenda-palette.css';
+import './styles/sombre-auto.css';
+import './styles/sombre.css';
 
 // ---------------------------------------------------------------------------
 // Icônes SVG minimalistes

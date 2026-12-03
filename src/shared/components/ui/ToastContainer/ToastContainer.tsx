@@ -84,10 +84,10 @@ const TOAST_STYLES = `
   gap: 10px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.88);
+  background: var(--fx-b-ffffff-88, rgba(255, 255, 255, 0.88));
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--fx-l-ffffff-60, rgba(255, 255, 255, 0.6));
   box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.12),
     0 1px 4px rgba(0, 0, 0, 0.06),
@@ -120,7 +120,7 @@ const TOAST_STYLES = `
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   font-size: 13.5px;
   font-weight: 500;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
   line-height: 1.4;
 }
 
@@ -136,7 +136,7 @@ const TOAST_STYLES = `
   transition: color 0.15s;
 }
 
-.fos-toast__close:hover { color: #4b5563; }
+.fos-toast__close:hover { color: var(--fx-t-4b5563, #4b5563); }
 
 @media (max-width: 480px) {
   .fos-toast-container {

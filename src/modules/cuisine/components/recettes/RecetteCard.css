@@ -41,7 +41,7 @@
   align-items: center;
   justify-content: center;
   font-size: 3rem;
-  background: linear-gradient(145deg, #d8d0e8 0%, #e8d8e0 100%);
+  background: linear-gradient(145deg, var(--fx-b-d8d0e8, #d8d0e8) 0%, var(--fx-b-e8d8e0, #e8d8e0) 100%);
 }
 
 /*
@@ -218,7 +218,7 @@
   background: rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--fx-l-ffffff-28, rgba(255, 255, 255, 0.28));
   border-radius: 20px;
   padding: 2px 8px;
   color: rgba(255, 255, 255, 0.95);
@@ -249,7 +249,7 @@
 
 .recette-card__a-programmer:hover {
   transform: scale(1.15);
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--fx-b-ffffff-35, rgba(255, 255, 255, 0.35));
 }
 
 .recette-card__a-programmer--active {
@@ -295,7 +295,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2.5px solid white;
+  border: 2.5px solid var(--fx-l-ffffff, white);
   background: transparent;
   display: flex;
   align-items: center;
@@ -318,7 +318,7 @@
   gap: 3px;
   padding: 2px 8px;
   background: rgba(251, 191, 36, 0.9);
-  color: #78350f;
+  color: var(--fx-t-78350f, #78350f);
   border-radius: 20px;
   font-size: 0.7rem;
   font-weight: 700;

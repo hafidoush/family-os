@@ -4,10 +4,10 @@ import type { EvenementDetail } from '../../../shared/types'
 
 const C = {
   lavender: '#6F7ED6',
-  text: '#1a1a2e',
+  text: 'var(--fx-t-1a1a2e, #1a1a2e)',
   textLight: '#8b89a0',
-  border: 'rgba(200,192,220,0.20)',
-  card: '#F7F6F4',
+  border: 'var(--fx-l-c8c0dc-20, rgba(200,192,220,0.20))',
+  card: 'var(--fx-b-f7f6f4, #F7F6F4)',
 }
 
 interface Props {
@@ -128,7 +128,7 @@ function Counter({ label, value, onChange }: { label: string; value: number; onC
           onClick={() => onChange(value - 1)}
           style={{
             width: 30, height: 30, borderRadius: '50%', border: `1.5px solid ${C.border}`,
-            background: 'white', cursor: 'pointer', fontSize: 18, color: C.text,
+            background: 'var(--fx-b-ffffff, white)', cursor: 'pointer', fontSize: 18, color: C.text,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}
         >

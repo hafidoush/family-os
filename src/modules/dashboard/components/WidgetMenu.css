@@ -15,7 +15,7 @@
 .wmenu-section__title {
   font-size: 17px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--fx-t-1a1a1a, #1a1a1a);
   letter-spacing: -0.3px;
   margin: 0;
 }
@@ -52,7 +52,7 @@
   position: relative;
   scroll-snap-align: start;
   cursor: pointer;
-  background: #e8e4dc;
+  background: var(--fx-b-e8e4dc, #e8e4dc);
 }
 
 .wmenu-card__img {
@@ -131,7 +131,7 @@
   text-transform: uppercase;
   color: #fff;
   background: rgba(255,255,255,0.2);
-  border: 1px solid rgba(255,255,255,0.3);
+  border: 1px solid var(--fx-l-ffffff-30, rgba(255,255,255,0.3));
   border-radius: 999px;
   padding: 3px 8px;
 }
@@ -168,12 +168,12 @@
 
 /* ── Carte vide (placeholder jour) ── */
 .wmenu-card--empty {
-  background: #f2f0ec;
+  background: var(--fx-b-f2f0ec, #f2f0ec);
   border: 1.5px dashed #ccc8c0;
   cursor: pointer;
 }
 .wmenu-card--empty:hover {
-  background: #ede9e2;
+  background: var(--fx-b-ede9e2, #ede9e2);
 }
 .wmenu-card__empty-plus {
   position: absolute;
@@ -183,7 +183,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #e8e4dc;
+  background: var(--fx-b-e8e4dc, #e8e4dc);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,7 +223,7 @@
   left: 0;
   right: 0;
   z-index: 801;
-  background: rgba(255,255,255,0.97);
+  background: var(--fx-b-ffffff-97, rgba(255,255,255,0.97));
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
   border-radius: 24px 24px 0 0;

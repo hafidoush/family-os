@@ -64,7 +64,7 @@ function PreviewModal({
         <div className="wm-modal__top">
           <button className="wm-modal__close" onClick={onClose} aria-label="Fermer">✕</button>
           <div className="wm-modal__header">
-            <span className="wm-modal__title" style={{ color: '#1E1C2E' }}>{title}</span>
+            <span className="wm-modal__title" style={{ color: 'var(--fx-t-1e1c2e, #1E1C2E)' }}>{title}</span>
             <span className="wm-modal__meta" style={{ color: color }}>{meta}</span>
           </div>
           {progPct > 0 && (

@@ -4,7 +4,7 @@
 
 .pp-page {
   min-height: 100vh;
-  background: #FAFAF8;
+  background: var(--fx-b-fafaf8, #FAFAF8);
   display: flex;
   flex-direction: column;
   font-family: var(--font-body, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
@@ -12,7 +12,7 @@
 
 /* ── Header ── */
 .pp-header {
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   padding: 24px 20px 20px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   position: sticky;
@@ -32,7 +32,7 @@
 .pp-titre {
   font-size: 22px;
   font-weight: 800;
-  color: #1F2937;
+  color: var(--fx-t-1f2937, #1F2937);
   margin: 0 0 16px;
   letter-spacing: -0.02em;
 }
@@ -149,7 +149,7 @@
   align-items: center;
   gap: 14px;
   padding: 16px;
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   border-radius: 16px;
   border: 1.5px solid rgba(0, 0, 0, 0.06);
   cursor: pointer;
@@ -193,7 +193,7 @@
   flex: 1;
   font-size: 15px;
   font-weight: 500;
-  color: #1F2937;
+  color: var(--fx-t-1f2937, #1F2937);
   line-height: 1.4;
 }
 

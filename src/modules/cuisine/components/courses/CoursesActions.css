@@ -5,7 +5,7 @@
   left: 0;
   right: 0;
   padding: 12px 16px 20px;
-  background: linear-gradient(to bottom, transparent, #F7F6F4 30%);
+  background: linear-gradient(to bottom, transparent, var(--fx-b-f7f6f4, #F7F6F4) 30%);
   pointer-events: none;
   z-index: 10;
 }
@@ -48,8 +48,8 @@
   gap: 6px;
   padding: 0 16px;
   height: 44px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #5B5B7B;
+  background: var(--fx-b-ffffff-90, rgba(255, 255, 255, 0.9));
+  color: var(--fx-t-5b5b7b, #5B5B7B);
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 22px;
   font-size: 14px;
@@ -128,7 +128,7 @@
   bottom: calc(100% + 8px);
   left: 0;
   min-width: 220px;
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 14px;
   z-index: 100;
@@ -165,7 +165,7 @@
 .courses-actions__menu-name {
   font-size: 14px;
   font-weight: 500;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
 }
 
 .courses-actions__menu-date {
@@ -178,8 +178,8 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255,255,255,0.4);
-  border-top-color: white;
+  border: 2px solid var(--fx-l-ffffff-40, rgba(255,255,255,0.4));
+  border-top-color: var(--fx-l-ffffff, white);
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
 }

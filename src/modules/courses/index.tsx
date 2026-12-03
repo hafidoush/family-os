@@ -30,7 +30,7 @@ export default function CoursesPage() {
       <nav style={{
         display: 'flex',
         gap: 0,
-        background: '#F7F6F4',
+        background: 'var(--fx-b-f7f6f4, #F7F6F4)',
         borderRadius: 999,
         margin: '12px 16px 0',
         padding: 4,

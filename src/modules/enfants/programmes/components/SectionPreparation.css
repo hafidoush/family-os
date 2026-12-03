@@ -34,7 +34,7 @@
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
 }
 
 .prep-intro__bloc {
@@ -54,7 +54,7 @@
 .prep-intro__text {
   margin: 0;
   font-size: 13px;
-  color: #374151;
+  color: var(--fx-t-374151, #374151);
   line-height: 1.5;
 }
 
@@ -89,7 +89,7 @@
   width: 100%;
   text-align: left;
   cursor: pointer;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   transition: all 0.15s;
 }
 
@@ -129,7 +129,7 @@
 .prep-tache__titre {
   font-size: 14px;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
 }
 
 .prep-tache__meta {
@@ -162,7 +162,7 @@
 .prep-activite__titre {
   font-size: 12.5px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
 }
 
 .prep-activite__items {
@@ -178,7 +178,7 @@
   padding: 9px 11px;
   border-radius: 10px;
   border: 1px solid rgba(0,0,0,0.06);
-  background: rgba(240, 239, 235, 0.7);
+  background: var(--fx-b-f0efeb-70, rgba(240, 239, 235, 0.7));
   cursor: pointer;
   text-align: left;
   transition: all 0.15s;
@@ -213,6 +213,6 @@
 
 .prep-item__text {
   font-size: 13px;
-  color: #374151;
+  color: var(--fx-t-374151, #374151);
   line-height: 1.4;
 }

@@ -77,7 +77,7 @@ export default function ReunionDetail({ reunionId, onClose }: Props) {
             <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#9CA3AF', marginBottom: 4 }}>
               Date
             </p>
-            <p style={{ fontSize: 16, fontWeight: 600, color: '#3D2F5E', textTransform: 'capitalize' }}>
+            <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--fx-t-3d2f5e, #3D2F5E)', textTransform: 'capitalize' }}>
               {formatDateLong(reunion.date)}
             </p>
           </div>
@@ -102,11 +102,11 @@ export default function ReunionDetail({ reunionId, onClose }: Props) {
                 style={{
                   padding: '5px 12px',
                   background: 'rgba(201,184,232,0.2)',
-                  border: '1.5px solid rgba(201,184,232,0.4)',
+                  border: '1.5px solid var(--fx-l-c9b8e8-40, rgba(201,184,232,0.4))',
                   borderRadius: '10px',
                   fontSize: '11px',
                   fontWeight: 700,
-                  color: '#5B4A82',
+                  color: 'var(--fx-t-5b4a82, #5B4A82)',
                   cursor: 'pointer',
                 }}
                 onClick={() => setHumeurSheetOpen(true)}
@@ -150,7 +150,7 @@ export default function ReunionDetail({ reunionId, onClose }: Props) {
                     >
                       <span style={{ fontSize: 22 }}>{HUMEUR_EMOJIS[h.valeur] ?? '😐'}</span>
                       <div style={{ flex: 1 }}>
-                        <p style={{ fontSize: 13, fontWeight: 600, color: '#3D2F5E', margin: 0 }}>
+                        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--fx-t-3d2f5e, #3D2F5E)', margin: 0 }}>
                           {membre?.prenom ?? 'Membre'}
                           <span style={{ fontWeight: 400, color: couleur, marginLeft: 6 }}>
                             — {HUMEUR_LABELS[h.valeur]}
@@ -174,7 +174,7 @@ export default function ReunionDetail({ reunionId, onClose }: Props) {
                   background: 'rgba(201,184,232,0.08)',
                   borderRadius: 12,
                   cursor: 'pointer',
-                  border: '1.5px dashed rgba(201,184,232,0.4)',
+                  border: '1.5px dashed var(--fx-l-c9b8e8-40, rgba(201,184,232,0.4))',
                 }}
                 onClick={() => setHumeurSheetOpen(true)}
               >

@@ -84,7 +84,7 @@
 
 .produit-form__type-btn--active {
   border-color: var(--color-lavande);
-  background: var(--color-lavande-light, #EDE9FE);
+  background: var(--color-lavande-light, var(--fx-b-ede9fe, #EDE9FE));
   color: var(--color-lavande);
   font-weight: 600;
 }
@@ -113,7 +113,7 @@
 
 .produit-form__cat-chip--active {
   border-color: var(--color-lavande);
-  background: var(--color-lavande-light, #EDE9FE);
+  background: var(--color-lavande-light, var(--fx-b-ede9fe, #EDE9FE));
   color: var(--color-lavande);
   font-weight: 600;
 }
@@ -124,7 +124,7 @@
   margin-top: 4px;
   position: sticky;
   bottom: var(--nav-pill-clearance, 0px);
-  background: var(--color-bg, #FAF8F5);
+  background: var(--color-bg, var(--fx-b-faf8f5, #FAF8F5));
   padding: 10px 0;
   z-index: 2;
 }
@@ -174,7 +174,7 @@
 }
 
 .produit-form__photo-zone {
-  border: 1.5px dashed var(--color-border, #e2e8f0);
+  border: 1.5px dashed var(--color-border, var(--fx-l-e2e8f0, #e2e8f0));
   border-radius: 8px;
   padding: 12px;
   cursor: pointer;

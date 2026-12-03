@@ -1,6 +1,6 @@
 .widget-budget {
-  background: rgba(254, 226, 226, 0.6);
-  border-color: rgba(252, 165, 165, 0.5);
+  background: var(--fx-b-fee2e2-60, rgba(254, 226, 226, 0.6));
+  border-color: var(--fx-l-fca5a5-50, rgba(252, 165, 165, 0.5));
 }
 
 .widget-budget__list {
@@ -32,7 +32,7 @@
 
 .widget-budget__restant {
   font-size: var(--text-sm);
-  color: #b91c1c;
+  color: var(--fx-t-b91c1c, #b91c1c);
 }
 
 .widget-budget__bar-wrap {
@@ -58,7 +58,7 @@
 .widget-budget__pct {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--fx-t-b91c1c, #b91c1c);
   width: 36px;
   text-align: right;
   font-variant-numeric: tabular-nums;

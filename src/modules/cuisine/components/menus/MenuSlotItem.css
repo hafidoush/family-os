@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  background: hsl(40, 28%, 96%);
+  background: var(--fx-b-f8f6f2, hsl(40, 28%, 96%));
   border-radius: var(--radius-md);
   min-height: 56px;
   transition: opacity var(--transition-fast);

@@ -3,7 +3,7 @@
 .budget-module {
   padding: 16px;
   font-family: var(--font-body, sans-serif);
-  color: var(--color-text, #1F2937);
+  color: var(--color-text, var(--fx-t-1f2937, #1F2937));
   max-width: 600px;
   margin: 0 auto;
 }
@@ -50,8 +50,8 @@
 }
 
 .budget-card {
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #E5E7EB);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 12px;
   padding: 14px;
   cursor: pointer;
@@ -59,8 +59,8 @@
 }
 
 .budget-card:hover { }
-.budget-card--alert { border-color: #FCD34D; background: #FFFBEB; }
-.budget-card--over  { border-color: #FCA5A5; background: #FEF2F2; }
+.budget-card--alert { border-color: #FCD34D; background: var(--fx-b-fffbeb, #FFFBEB); }
+.budget-card--over  { border-color: var(--fx-l-fca5a5, #FCA5A5); background: var(--fx-b-fef2f2, #FEF2F2); }
 
 .budget-card__top {
   display: flex;
@@ -98,7 +98,7 @@
   flex-shrink: 0;
 }
 
-.budget-card__pct--over { color: #C04F25; }
+.budget-card__pct--over { color: var(--fx-t-c04f25, #C04F25); }
 
 .budget-card__amounts {
   display: flex;
@@ -112,7 +112,7 @@
 
 .budget-bar-wrap {
   height: 6px;
-  background: var(--color-border, #E5E7EB);
+  background: var(--color-border, var(--fx-b-e5e7eb, #E5E7EB));
   border-radius: 3px;
   overflow: hidden;
 }
@@ -168,24 +168,24 @@
 
 .budget-edit-btn {
   background: none;
-  border: 1px solid var(--color-border, #E5E7EB);
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 0.8125rem;
   cursor: pointer;
-  color: var(--color-text, #1F2937);
+  color: var(--color-text, var(--fx-t-1f2937, #1F2937));
 }
 
 .budget-detail__card {
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #E5E7EB);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 20px;
 }
 
-.budget-detail__card--alert { border-color: #FCD34D; background: #FFFBEB; }
-.budget-detail__card--over  { border-color: #FCA5A5; background: #FEF2F2; }
+.budget-detail__card--alert { border-color: #FCD34D; background: var(--fx-b-fffbeb, #FFFBEB); }
+.budget-detail__card--over  { border-color: var(--fx-l-fca5a5, #FCA5A5); background: var(--fx-b-fef2f2, #FEF2F2); }
 
 .budget-detail__amounts {
   display: flex;
@@ -205,8 +205,8 @@
   font-weight: 700;
 }
 
-.budget-amount--over { color: #C04F25; }
-.budget-amount--ok   { color: #16A34A; }
+.budget-amount--over { color: var(--fx-t-c04f25, #C04F25); }
+.budget-amount--ok   { color: var(--fx-t-16a34a, #16A34A); }
 
 /* ─── Transactions ─── */
 
@@ -230,8 +230,8 @@
 }
 
 .budget-tx-item {
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #E5E7EB);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 8px;
   padding: 10px 14px;
   display: flex;
@@ -241,7 +241,7 @@
   transition: background 0.1s;
 }
 
-.budget-tx-item:hover { background: var(--color-bg-hover, #F9FAFB); }
+.budget-tx-item:hover { background: var(--color-bg-hover, var(--fx-b-f9fafb, #F9FAFB)); }
 .budget-tx-item--previsionnel { opacity: 0.7; border-style: dashed; }
 
 .budget-tx-info {
@@ -265,8 +265,8 @@
   font-size: 0.9375rem;
 }
 
-.budget-tx-montant--depense { color: #C04F25; }
-.budget-tx-montant--entree  { color: #16A34A; }
+.budget-tx-montant--depense { color: var(--fx-t-c04f25, #C04F25); }
+.budget-tx-montant--entree  { color: var(--fx-t-16a34a, #16A34A); }
 .budget-tx-montant--previsionnel { color: var(--color-muted, #6B7280); }
 
 /* ─── Empty state ─── */
@@ -299,7 +299,7 @@
 }
 
 .budget-drawer {
-  background: var(--color-bg, #F9FAFB);
+  background: var(--color-bg, var(--fx-b-f9fafb, #F9FAFB));
   border-radius: 20px 20px 0 0;
   padding: 24px 20px 32px;
   width: 100%;
@@ -325,17 +325,17 @@
 .budget-form__field label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--color-text, #1F2937);
+  color: var(--color-text, var(--fx-t-1f2937, #1F2937));
 }
 
 .budget-form__input,
 .budget-form__select {
-  border: 1px solid var(--color-border, #E5E7EB);
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 0.875rem;
-  background: var(--color-surface, #fff);
-  color: var(--color-text, #1F2937);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
+  color: var(--color-text, var(--fx-t-1f2937, #1F2937));
   width: 100%;
   box-sizing: border-box;
 }
@@ -356,11 +356,11 @@
 }
 
 .budget-form__cat-btn {
-  border: 1px solid var(--color-border, #E5E7EB);
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 20px;
   padding: 4px 12px;
   font-size: 0.8125rem;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
   cursor: pointer;
 }
 
@@ -377,11 +377,11 @@
 
 .budget-form__type-btn {
   flex: 1;
-  border: 1px solid var(--color-border, #E5E7EB);
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 8px;
   padding: 8px 4px;
   font-size: 0.75rem;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
   cursor: pointer;
 }
 
@@ -397,17 +397,17 @@
   margin-top: 20px;
   position: sticky;
   bottom: 0;
-  background: var(--color-bg, #FAF8F5);
+  background: var(--color-bg, var(--fx-b-faf8f5, #FAF8F5));
   padding: 10px 0 max(10px, env(safe-area-inset-bottom));
   z-index: 2;
 }
 
 .budget-form__btn-cancel {
   flex: 1;
-  border: 1px solid var(--color-border, #E5E7EB);
+  border: 1px solid var(--color-border, var(--fx-l-e5e7eb, #E5E7EB));
   border-radius: 8px;
   padding: 10px;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface, var(--fx-b-ffffff, #fff));
   font-size: 0.875rem;
   cursor: pointer;
 }
@@ -428,8 +428,8 @@
 
 .budget-form__btn-delete {
   background: none;
-  border: 1px solid #FCA5A5;
-  color: #C04F25;
+  border: 1px solid var(--fx-l-fca5a5, #FCA5A5);
+  color: var(--fx-t-c04f25, #C04F25);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 0.875rem;

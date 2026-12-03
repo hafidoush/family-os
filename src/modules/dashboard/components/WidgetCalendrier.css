@@ -15,12 +15,12 @@
 
 /* ── Carte principale : glass ───────────────── */
 .widget-card--fused-top {
-  background:    rgba(255, 255, 255, 0.92) !important;
+  background:    var(--fx-b-ffffff-92, rgba(255, 255, 255, 0.92)) !important;
   backdrop-filter: blur(20px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
 
   border-radius: var(--radius-2xl) !important;
-  border:        1px solid rgba(255, 255, 255, 0.60) !important;
+  border:        1px solid var(--fx-l-ffffff-60, rgba(255, 255, 255, 0.60)) !important;
 }
 
 /* ── Carte glass : déborde vers le bas, entièrement transparente ── */
@@ -28,7 +28,7 @@
   background:    rgba(255, 255, 255, 0.00);
   backdrop-filter: blur(12px) saturate(130%);
   -webkit-backdrop-filter: blur(12px) saturate(130%);
-  border:        1.5px solid rgba(255, 255, 255, 0.70);
+  border:        1.5px solid var(--fx-l-ffffff-70, rgba(255, 255, 255, 0.70));
   outline:       1px solid rgba(180, 165, 210, 0.25);
 
   border-radius: var(--radius-2xl);
@@ -55,7 +55,7 @@
   font-family: var(--font-body, system-ui);
   font-size: var(--text-sm, 13px);
   font-weight: 600;
-  color: hsla(262, 45%, 18%, 0.80);
+  color: var(--fx-t-281943-80, hsla(262, 45%, 18%, 0.80));
   letter-spacing: 0.01em;
 }
 
@@ -83,9 +83,9 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255,255,255,0.65);
+  border: 1.5px solid var(--fx-l-ffffff-65, rgba(255,255,255,0.65));
   background: rgba(255,255,255,0.22);
-  color: hsla(262, 45%, 22%, 0.80);
+  color: var(--fx-t-311f51-80, hsla(262, 45%, 22%, 0.80));
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -95,14 +95,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 .widget-previsions__check:hover {
-  background: rgba(255,255,255,0.55);
-  border-color: rgba(255,255,255,0.85);
+  background: var(--fx-b-ffffff-55, rgba(255,255,255,0.55));
+  border-color: var(--fx-l-ffffff-85, rgba(255,255,255,0.85));
 }
 
 .widget-previsions__text {
   font-size: var(--text-sm, 13px);
   font-weight: 500;
-  color: hsla(262, 40%, 16%, 0.85);
+  color: var(--fx-t-241839-85, hsla(262, 40%, 16%, 0.85));
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
@@ -116,25 +116,25 @@
   width: 100%;
   height: 34px;
   padding: 0 12px;
-  border: 1.5px solid rgba(255,255,255,0.55);
+  border: 1.5px solid var(--fx-l-ffffff-55, rgba(255,255,255,0.55));
   border-radius: var(--radius-md);
   font-family: var(--font-body, system-ui);
   font-size: var(--text-sm, 13px);
-  color: hsl(262, 40%, 16%);
-  background: rgba(255,255,255,0.42);
+  color: var(--fx-t-241839, hsl(262, 40%, 16%));
+  background: var(--fx-b-ffffff-42, rgba(255,255,255,0.42));
   backdrop-filter: blur(8px);
   outline: none;
   box-sizing: border-box;
 }
-.widget-previsions__input::placeholder { color: hsla(262, 30%, 38%, 0.55); }
+.widget-previsions__input::placeholder { color: var(--fx-t-59447e-55, hsla(262, 30%, 38%, 0.55)); }
 .widget-previsions__input:focus {
-  background: rgba(255,255,255,0.65);
-  border-color: rgba(255,255,255,0.80);
+  background: var(--fx-b-ffffff-65, rgba(255,255,255,0.65));
+  border-color: var(--fx-l-ffffff-80, rgba(255,255,255,0.80));
 }
 
 .widget-previsions__empty {
   font-size: 11px;
-  color: hsla(262, 40%, 26%, 0.55);
+  color: var(--fx-t-3b285d-55, hsla(262, 40%, 26%, 0.55));
   text-align: center;
   padding: 2px 0;
   margin: 0;
@@ -146,7 +146,7 @@
 
 /* Titre widget */
 .widget-card--fused-top .widget-title {
-  color: hsl(262, 45%, 18%);
+  color: var(--fx-t-281943, hsl(262, 45%, 18%));
 }
 
 /* Empty state */
@@ -159,7 +159,7 @@
 }
 /* Texte état vide sur fond coloré */
 .widget-calendrier .widget-empty span:last-child {
-  color: hsl(262, 35%, 28%);
+  color: var(--fx-t-412e60, hsl(262, 35%, 28%));
   opacity: 0.75;
 }
 
@@ -213,7 +213,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: hsl(262, 50%, 40%);
+  color: var(--fx-t-583399, hsl(262, 50%, 40%));
   opacity: 0.70;
 }
 
@@ -226,7 +226,7 @@
 
 .widget-calendrier__titre {
   font-size: var(--text-base, 15px);
-  color: hsl(262, 40%, 16%);
+  color: var(--fx-t-241839, hsl(262, 40%, 16%));
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -235,6 +235,6 @@
 
 .widget-calendrier__heure {
   font-size: var(--text-xs, 11px);
-  color: hsla(262, 35%, 28%, 0.70);
+  color: var(--fx-t-412e60-70, hsla(262, 35%, 28%, 0.70));
   font-variant-numeric: tabular-nums;
 }

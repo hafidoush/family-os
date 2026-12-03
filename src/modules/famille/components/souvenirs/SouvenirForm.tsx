@@ -219,7 +219,7 @@ export default function SouvenirForm({ editId, onSave, onCancel }: Props) {
           />
           <button
             className="btn"
-            style={{ padding: '0 16px', background: 'rgba(201,184,232,0.2)', border: '1.5px solid rgba(201,184,232,0.4)', borderRadius: 10, color: '#5B4A82', fontWeight: 600 }}
+            style={{ padding: '0 16px', background: 'rgba(201,184,232,0.2)', border: '1.5px solid var(--fx-l-c9b8e8-40, rgba(201,184,232,0.4))', borderRadius: 10, color: 'var(--fx-t-5b4a82, #5B4A82)', fontWeight: 600 }}
             onClick={addTag}
           >
             +
@@ -233,10 +233,10 @@ export default function SouvenirForm({ editId, onSave, onCancel }: Props) {
                 style={{
                   padding: '4px 10px',
                   background: 'rgba(201,184,232,0.2)',
-                  border: '1px solid rgba(201,184,232,0.4)',
+                  border: '1px solid var(--fx-l-c9b8e8-40, rgba(201,184,232,0.4))',
                   borderRadius: 20,
                   fontSize: 12,
-                  color: '#5B4A82',
+                  color: 'var(--fx-t-5b4a82, #5B4A82)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,

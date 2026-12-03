@@ -8,7 +8,7 @@
 .aj-sheet {
   position: fixed; bottom: 0; left: 0; right: 0;
   max-height: 90dvh; overflow-y: auto;
-  background: var(--color-cream-100, #FAF8F5);
+  background: var(--color-cream-100, var(--fx-b-faf8f5, #FAF8F5));
   border-radius: 20px 20px 0 0;
   z-index: 201;
   display: flex; flex-direction: column;
@@ -41,11 +41,11 @@
 
 .aj-progress-text {
   position: absolute; font-size: 11px; font-weight: 800;
-  color: #5B4A82;
+  color: var(--fx-t-5b4a82, #5B4A82);
 }
 
 .aj-header-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.aj-title { font-size: 18px; font-weight: 700; color: #3B2F5E; margin: 0; }
+.aj-title { font-size: 18px; font-weight: 700; color: var(--fx-t-3b2f5e, #3B2F5E); margin: 0; }
 .aj-etat { font-size: 13px; font-weight: 500; }
 .aj-prochaine { font-size: 12px; color: #9B8DB5; }
 
@@ -74,8 +74,8 @@
 /* Carte activité */
 .aj-card {
   display: flex; align-items: center; gap: 12px;
-  background: #F0EFEB;
-  border: 1.5px solid rgba(201,184,232,0.35);
+  background: var(--fx-b-f0efeb, #F0EFEB);
+  border: 1.5px solid var(--fx-l-c9b8e8-35, rgba(201,184,232,0.35));
   border-radius: 14px;
   padding: 12px 14px;
   transition: all 0.2s ease;
@@ -87,7 +87,7 @@
 
 .aj-card--done {
   opacity: 0.6;
-  background: rgba(249,247,255,0.7);
+  background: var(--fx-b-f9f7ff-70, rgba(249,247,255,0.7));
   cursor: default;
 }
 
@@ -112,10 +112,10 @@
 
 .aj-card__content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .aj-card__top { display: flex; align-items: center; gap: 8px; }
-.aj-card__nom { font-size: 14px; font-weight: 600; color: #3B2F5E; }
+.aj-card__nom { font-size: 14px; font-weight: 600; color: var(--fx-t-3b2f5e, #3B2F5E); }
 .aj-card__done-badge {
   font-size: 10px; font-weight: 700; padding: 2px 7px;
-  border-radius: 999px; background: rgba(52,211,153,0.15); color: #059669;
+  border-radius: 999px; background: rgba(52,211,153,0.15); color: var(--fx-t-059669, #059669);
 }
 
 .aj-card__meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -138,8 +138,8 @@
 }
 .aj-card__btn:active { transform: scale(0.9); }
 .aj-card__btn--start { background: rgba(96,165,250,0.15); color: #3B82F6; }
-.aj-card__btn--done  { background: rgba(52,211,153,0.15); color: #059669; font-weight: 800; }
-.aj-card__btn--postpone { background: rgba(251,191,36,0.15); color: #D97706; }
+.aj-card__btn--done  { background: rgba(52,211,153,0.15); color: var(--fx-t-059669, #059669); font-weight: 800; }
+.aj-card__btn--postpone { background: rgba(251,191,36,0.15); color: var(--fx-t-d97706, #D97706); }
 
 /* ── Swipe backgrounds ── */
 .aj-swipe-wrap { touch-action: pan-y; }
@@ -155,14 +155,14 @@
 }
 .aj-swipe-bg--right {
   background: rgba(52, 211, 153, 0.2);
-  color: #059669;
+  color: var(--fx-t-059669, #059669);
   justify-content: flex-start;
   gap: 8px;
 }
 .aj-swipe-bg--right span:first-child { font-size: 20px; }
 .aj-swipe-bg--left {
   background: rgba(251, 191, 36, 0.2);
-  color: #D97706;
+  color: var(--fx-t-d97706, #D97706);
   justify-content: flex-end;
   gap: 8px;
 }
@@ -175,7 +175,7 @@
   background: rgba(52,211,153,0.12);
   border: 1.5px solid rgba(52,211,153,0.3);
   border-radius: 12px;
-  font-size: 13px; font-weight: 600; color: #059669;
+  font-size: 13px; font-weight: 600; color: var(--fx-t-059669, #059669);
   text-align: center;
   animation: aj-slide-up 0.4s ease;
 }

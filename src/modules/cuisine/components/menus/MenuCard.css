@@ -1,7 +1,7 @@
 /* ─── MenuCard v2 ─────────────────────────────────────────────────────────── */
 
 .menu-card {
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   border-radius: 20px;
   overflow: hidden;
   border: 1.5px solid rgba(180, 165, 210, 0.18);
@@ -11,7 +11,7 @@
 
 .menu-card--courante {
   border-color: rgba(124, 106, 247, 0.35);
-  background: linear-gradient(135deg, rgba(201, 184, 232, 0.10) 0%, #FAFAF8 100%);
+  background: linear-gradient(135deg, rgba(201, 184, 232, 0.10) 0%, var(--fx-b-fafaf8, #FAFAF8) 100%);
 }
 
 .menu-card--pinned {
@@ -51,7 +51,7 @@
 .menu-card__dates {
   font-size: 16px;
   font-weight: 600;
-  color: #1E1432;
+  color: var(--fx-t-1e1432, #1E1432);
   margin: 0 0 2px;
 }
 
@@ -69,7 +69,7 @@
   background: rgba(180, 165, 210, 0.15);
   border-radius: 999px;
   font-size: 12px;
-  color: #4A3F6B;
+  color: var(--fx-t-4a3f6b, #4A3F6B);
   white-space: nowrap;
   max-width: 160px;
   overflow: hidden;

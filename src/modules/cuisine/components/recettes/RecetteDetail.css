@@ -105,7 +105,7 @@
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--fx-b-ffffff-92, rgba(255, 255, 255, 0.92));
   backdrop-filter: blur(8px);
   cursor: pointer;
   display: flex;
@@ -117,11 +117,11 @@
 
 .recette-detail__action-btn:hover {
   transform: scale(1.1);
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
 }
 
 .recette-detail__action-btn--active {
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
 }
 
 .recette-detail__action-btn--kids {
@@ -130,7 +130,7 @@
 }
 
 .recette-detail__action-btn--danger:hover {
-  background: #FEE2E2;
+  background: var(--fx-b-fee2e2, #FEE2E2);
 }
 
 /* ─── Header ──────────────────────────────────────────────────────────────── */
@@ -162,9 +162,9 @@
 }
 
 .recette-detail__badge--favori {
-  background: #FFF0F3;
-  border-color: #FECDD3;
-  color: #BE123C;
+  background: var(--fx-b-fff0f3, #FFF0F3);
+  border-color: var(--fx-l-fecdd3, #FECDD3);
+  color: var(--fx-t-be123c, #BE123C);
 }
 
 .recette-detail__titre {

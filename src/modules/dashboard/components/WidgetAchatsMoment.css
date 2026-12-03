@@ -73,7 +73,7 @@
   align-items: center;
   gap: 7px;
   padding: 9px 12px;
-  background: #ffffff;
+  background: var(--fx-b-ffffff, #ffffff);
   border-radius: 16px;
   border: none;
 }
@@ -96,7 +96,7 @@
 .wam__item-nom {
   font-size: 0.79rem;
   font-weight: 500;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -139,7 +139,7 @@
   height: 24px;
   border-radius: 6px;
   border: 1.5px solid rgba(254,195,85,0.35);
-  background: rgba(255,255,255,0.6);
+  background: var(--fx-b-ffffff-60, rgba(255,255,255,0.6));
   color: var(--color-muted, #9CA3AF);
   cursor: pointer;
   font-size: 0.7rem;
@@ -152,7 +152,7 @@
 .wam__check:hover {
   background: rgba(167,243,208,0.4);
   border-color: rgba(52,211,153,0.4);
-  color: #065F46;
+  color: var(--fx-t-065f46, #065F46);
 }
 
 .wam__delete {
@@ -227,7 +227,7 @@
   background: rgba(250,226,183,0.2);
   font-size: 0.84rem;
   font-family: inherit;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   outline: none;
 }
 .wam__quick-input:focus { border-color: rgba(254,195,85,0.7); }
@@ -243,10 +243,10 @@
 
 .wam__quick-ok {
   background: rgba(167,243,208,0.5);
-  color: #065F46;
+  color: var(--fx-t-065f46, #065F46);
 }
 .wam__quick-ok:disabled { opacity: 0.4; cursor: not-allowed; }
 .wam__quick-cancel {
-  background: rgba(254,202,202,0.4);
-  color: #991B1B;
+  background: var(--fx-b-fecaca-40, rgba(254,202,202,0.4));
+  color: var(--fx-t-991b1b, #991B1B);
 }

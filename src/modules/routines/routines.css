@@ -16,7 +16,7 @@
 .routines-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--text-primary, #1A1A2E);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1A1A2E));
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -60,24 +60,24 @@
 .routines-filtre--active {
   background: rgba(201,184,232,0.25);
   border-color: rgba(150,120,200,0.5);
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
 }
 
 /* ── Carte routine ── */
 .routines-list { display: flex; flex-direction: column; gap: 14px; }
 
 .routine-card {
-  background: rgba(255,255,255,0.7);
+  background: var(--fx-b-ffffff-70, rgba(255,255,255,0.7));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.6);
+  border: 1px solid var(--fx-l-ffffff-60, rgba(255,255,255,0.6));
   border-radius: 16px;
   padding: 16px;
   transition: box-shadow 0.2s ease;
 }
 
 .routine-card--active {
-  border-color: rgba(201,184,232,0.6);
+  border-color: var(--fx-l-c9b8e8-60, rgba(201,184,232,0.6));
 }
 
 .routine-card--inactive { opacity: 0.55; }
@@ -100,7 +100,7 @@
 .routine-card__name {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   margin: 0;
 }
 
@@ -117,7 +117,7 @@
 
 .routine-card__badge-active {
   background: rgba(134,239,172,0.3);
-  color: #166534;
+  color: var(--fx-t-166534, #166534);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 2px 8px;
@@ -132,7 +132,7 @@
   height: 28px;
   border-radius: 8px;
   border: none;
-  background: rgba(240,236,255,0.5);
+  background: var(--fx-b-f0ecff-50, rgba(240,236,255,0.5));
   cursor: pointer;
   font-size: 0.8rem;
   display: flex;
@@ -152,7 +152,7 @@
   gap: 10px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(250,248,245,0.6);
+  background: var(--fx-b-faf8f5-60, rgba(250,248,245,0.6));
   border: 1px solid rgba(180,160,210,0.15);
   cursor: pointer;
   transition: background 0.15s ease;
@@ -161,7 +161,7 @@
   width: 100%;
 }
 
-.routine-item:hover { background: rgba(240,236,255,0.5); }
+.routine-item:hover { background: var(--fx-b-f0ecff-50, rgba(240,236,255,0.5)); }
 
 .routine-item--add {
   background: transparent;
@@ -175,7 +175,7 @@
 
 .routine-item__libelle {
   font-size: 0.875rem;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
 }
 
 .routine-item--add .routine-item__libelle { color: var(--color-muted, #7A7A9A); }
@@ -196,12 +196,12 @@
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
-  background: rgba(255,255,255,0.92);
+  background: var(--fx-b-ffffff-92, rgba(255,255,255,0.92));
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-radius: 20px 20px 0 0;
   padding: 16px 20px max(env(safe-area-inset-bottom, 0px), 32px);
-  border: 1px solid rgba(255,255,255,0.8);
+  border: 1px solid var(--fx-l-ffffff-80, rgba(255,255,255,0.8));
   max-height: 85dvh;
   overflow-y: auto;
   display: flex;
@@ -221,7 +221,7 @@
 .routines-modal__title {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   margin: 0 0 16px;
 }
 
@@ -239,13 +239,13 @@
 
 .routines-form__input {
   width: 100%;
-  background: rgba(250,248,245,0.8);
+  background: var(--fx-b-faf8f5-80, rgba(250,248,245,0.8));
   border: 1.5px solid rgba(180,160,210,0.3);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.9rem;
   font-family: inherit;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
   box-sizing: border-box;
   outline: none;
   transition: border-color 0.15s ease;
@@ -267,7 +267,7 @@
   font-size: 0.8rem;
   cursor: pointer;
   transition: all 0.15s ease;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
 }
 
 .routines-creneau-btn--active {
@@ -291,7 +291,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
 }
 
 .routines-jour-btn--active {
@@ -321,7 +321,7 @@
   flex-shrink: 0;
   position: sticky;
   bottom: 0;
-  background: rgba(255,255,255,0.92);
+  background: var(--fx-b-ffffff-92, rgba(255,255,255,0.92));
   padding-top: 8px;
 }
 
@@ -337,7 +337,7 @@
 
 .routines-btn--cancel {
   flex: 1;
-  background: rgba(240,236,255,0.6);
+  background: var(--fx-b-f0ecff-60, rgba(240,236,255,0.6));
   color: var(--color-muted, #7A7A9A);
 }
 
@@ -351,7 +351,7 @@
 
 .routines-btn--delete {
   background: rgba(253,119,70,0.10);
-  color: #C04F25;
+  color: var(--fx-t-c04f25, #C04F25);
 }
 
 /* ── Empty / Skeleton ── */
@@ -369,12 +369,12 @@
 .routines-empty__title {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-text, #1A1A2E);
+  color: var(--color-text, var(--fx-t-1a1a2e, #1A1A2E));
 }
 
 .routines-skeleton {
   height: 120px;
-  background: linear-gradient(90deg, rgba(240,236,255,0.5) 25%, rgba(255,255,255,0.6) 50%, rgba(240,236,255,0.5) 75%);
+  background: linear-gradient(90deg, var(--fx-b-f0ecff-50, rgba(240,236,255,0.5)) 25%, var(--fx-b-ffffff-60, rgba(255,255,255,0.6)) 50%, var(--fx-b-f0ecff-50, rgba(240,236,255,0.5)) 75%);
   background-size: 200% 100%;
   border-radius: 16px;
   animation: routines-shimmer 1.5s infinite;

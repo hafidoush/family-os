@@ -22,7 +22,7 @@
 .pd-sheet {
   width: 100%;
   max-height: calc(92vh - var(--bottom-bar-h, 80px));
-  background: var(--color-bg, #FAFAF8);
+  background: var(--color-bg, var(--fx-b-fafaf8, #FAFAF8));
   border-radius: 24px 24px 0 0;
   overflow: hidden;
   display: flex;
@@ -105,7 +105,7 @@
   font-family: var(--font-body);
   font-size: 22px;
   font-weight: 800;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   margin: 0 0 4px;
   letter-spacing: -0.02em;
 }
@@ -136,7 +136,7 @@
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 800;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   letter-spacing: -0.02em;
 }
 
@@ -178,9 +178,9 @@
   height: 36px;
   border-radius: 50%;
   border: 1.5px solid rgba(0, 0, 0, 0.10);
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   font-size: 16px;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -206,7 +206,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
 }
 
 .pd-semaine-nav__num {
@@ -264,7 +264,7 @@
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 700;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
 }
 
 .pd-semaine__count {
@@ -309,7 +309,7 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   border: 1.5px solid rgba(0, 0, 0, 0.06);
   cursor: pointer;
   text-align: left;
@@ -338,7 +338,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -451,7 +451,7 @@
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--fx-t-1a1a2e, #1a1a2e);
   cursor: pointer;
 }
 
@@ -506,7 +506,7 @@
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
-  color: var(--color-text-primary, #1F2937);
+  color: var(--color-text-primary, var(--fx-t-1f2937, #1F2937));
 }
 
 .pd-conclusion__bloc {

@@ -81,7 +81,7 @@ function MembreSaisie({ membre, humeurExistante, onSave }: MembreSaisieProps) {
     <div
       style={{
         padding: '14px',
-        background: 'rgba(255,255,255,0.6)',
+        background: 'var(--fx-b-ffffff-60, rgba(255,255,255,0.6))',
         border: `1.5px solid ${saved ? 'rgba(134,239,172,0.5)' : 'rgba(201,184,232,0.3)'}`,
         borderRadius: '14px',
         backdropFilter: 'blur(8px)',
@@ -107,11 +107,11 @@ function MembreSaisie({ membre, humeurExistante, onSave }: MembreSaisieProps) {
         >
           {membre.prenom.charAt(0)}
         </div>
-        <span style={{ fontWeight: 700, fontSize: 15, color: '#3D2F5E' }}>
+        <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--fx-t-3d2f5e, #3D2F5E)' }}>
           {membre.prenom}
         </span>
         {saved && (
-          <span style={{ marginLeft: 'auto', fontSize: 12, color: '#16A34A', fontWeight: 600 }}>
+          <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--fx-t-16a34a, #16A34A)', fontWeight: 600 }}>
             ✅ Saisie
           </span>
         )}
@@ -225,7 +225,7 @@ export default function HumeurReunionSheet({ reunionId, isOpen, onClose }: Props
               {nbSaisis} / {nbTotal} saisies
             </span>
             {nbSaisis === nbTotal && nbTotal > 0 && (
-              <span style={{ fontSize: 12, color: '#16A34A', fontWeight: 700 }}>
+              <span style={{ fontSize: 12, color: 'var(--fx-t-16a34a, #16A34A)', fontWeight: 700 }}>
                 ✅ Tous les membres ont répondu
               </span>
             )}

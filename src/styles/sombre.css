@@ -1,0 +1,56 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   MODE SOMBRE — retouches écran par écran
+   Chargé en dernier (AppLayout). Ne s'applique que si l'utilisatrice a choisi
+   le mode sombre avec le bouton ☀ / ☽ de l'accueil (plus de mode « auto »).
+   Règle : fonds clairs écrits en dur → surfaces sombres ; textes foncés → clairs.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Accueil ─────────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] .widget-contextuel-topbar__date { color: var(--text-primary); }
+:root[data-theme="dark"] .widget-contextuel-topbar__heure { color: var(--text-secondary); }
+:root[data-theme="dark"] .widget-contextuel-topbar__mode-toggle { background: var(--surface-1); }
+:root[data-theme="dark"] .widget-contextuel-topbar__mode-btn--active { background: var(--color-lavender-300); color: hsl(240, 12%, 11%); }
+
+:root[data-theme="dark"] .widget-hero { background: var(--surface-1); }
+:root[data-theme="dark"] .widget-hero__salam { color: var(--text-secondary); }
+:root[data-theme="dark"] .widget-hero__charge--green { background: hsla(142, 45%, 40%, .18); border-color: hsla(142, 45%, 55%, .35); color: hsl(142, 50%, 72%); }
+:root[data-theme="dark"] .widget-hero__charge--amber { background: hsla(38, 90%, 50%, .16); border-color: hsla(38, 80%, 60%, .35); color: hsl(40, 85%, 72%); }
+:root[data-theme="dark"] .widget-hero__charge--red   { background: hsla(340, 60%, 55%, .16); border-color: hsla(340, 50%, 65%, .35); color: hsl(340, 75%, 80%); }
+:root[data-theme="dark"] .widget-hero-input { border-color: hsla(0, 0%, 100%, .14); outline-color: transparent; }
+:root[data-theme="dark"] .widget-hero__textarea { background: var(--input-bg); border-color: var(--border-default); }
+:root[data-theme="dark"] .widget-hero__textarea:disabled { background: var(--surface-2); }
+
+:root[data-theme="dark"] .wpa__tabs { background: var(--surface-1); }
+:root[data-theme="dark"] .wmenu-section__title { color: var(--text-primary); }
+:root[data-theme="dark"] .wmenu-card--empty { background: var(--surface-1); }
+:root[data-theme="dark"] .wmenu-card--empty:hover { background: var(--surface-3); }
+:root[data-theme="dark"] .wmenu-card__empty-plus { background: var(--surface-3); color: var(--text-secondary); }
+
+/* ── À faire ─────────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] .afaire__vues { background: var(--surface-2); }
+:root[data-theme="dark"] .afaire__vue--active { background: var(--surface-3); }
+
+/* ── Espaces : les teintes pastel deviennent des voiles colorés ─────────── */
+:root[data-theme="dark"] .espace { border-color: var(--border-default); }
+:root[data-theme="dark"] .espace,
+:root[data-theme="dark"] .espace--lavande { --teinte: hsla(262, 45%, 55%, .22); }
+:root[data-theme="dark"] .espace--ambre   { --teinte: hsla(38, 80%, 55%, .20); }
+:root[data-theme="dark"] .espace--ciel    { --teinte: hsla(205, 70%, 55%, .20); }
+:root[data-theme="dark"] .espace--sauge   { --teinte: hsla(140, 35%, 50%, .20); }
+:root[data-theme="dark"] .espace--rose    { --teinte: hsla(340, 60%, 60%, .20); }
+:root[data-theme="dark"] .espace--sable   { --teinte: hsla(40, 30%, 55%, .20); }
+:root[data-theme="dark"] .espace--peche   { --teinte: hsla(20, 80%, 60%, .20); }
+
+/* ── Famille ─────────────────────────────────────────────────────────────── */
+:root[data-theme="dark"] {
+  --famille-card-bg: hsla(240, 10%, 15%, .70);
+  --famille-card-border: var(--border-default);
+  --famille-card-shadow: none;
+  --famille-blanc: var(--surface-1);
+  --famille-tab-text: hsl(262, 30%, 78%);
+}
+
+/* ── Enfants : violets foncés éclaircis ──────────────────────────────────── */
+:root[data-theme="dark"] .section-planning__nav-btn,
+:root[data-theme="dark"] .planning-slot__add-manual,
+:root[data-theme="dark"] .planning-footer__btn-generate { color: hsl(262, 60%, 80%); }

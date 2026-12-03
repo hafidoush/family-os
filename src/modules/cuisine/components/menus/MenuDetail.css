@@ -15,14 +15,14 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border: 1px solid rgba(201,184,232,0.25);
+  border: 1px solid var(--fx-l-c9b8e8-25, rgba(201,184,232,0.25));
 }
 
 .menu-detail__semaine {
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 700;
-  color: #3D2F5E;
+  color: var(--fx-t-3d2f5e, #3D2F5E);
   letter-spacing: -0.01em;
 }
 
@@ -57,8 +57,8 @@
 }
 
 .menu-detail__gen-toggle-btn--active {
-  background: white;
-  color: #5B3D8C;
+  background: var(--fx-b-ffffff, white);
+  color: var(--fx-t-5b3d8c, #5B3D8C);
   box-shadow: 0 1px 3px rgba(90,50,140,0.12);
 }
 
@@ -94,7 +94,7 @@
 
 /* ── Sections ── */
 .menu-detail__section {
-  background: #FDFCFB;
+  background: var(--fx-b-fdfcfb, #FDFCFB);
   border-radius: 18px;
   padding: 16px;
   border: 1px solid rgba(0,0,0,0.06);
@@ -111,7 +111,7 @@
 .menu-detail__section-title {
   font-size: 15px;
   font-weight: 700;
-  color: #2D2040;
+  color: var(--fx-t-2d2040, #2D2040);
   margin: 0;
   letter-spacing: -0.01em;
 }
@@ -182,7 +182,7 @@
   padding: 5px 8px;
   border-radius: 8px;
   border: 1.5px solid rgba(167,139,250,0.35);
-  background: rgba(240,236,255,0.7);
+  background: var(--fx-b-f0ecff-70, rgba(240,236,255,0.7));
   color: #7C3AED;
   cursor: pointer;
   appearance: none;
@@ -193,7 +193,7 @@
 
 .menu-detail__jour-select:focus {
   border-color: #A78BFA;
-  background: rgba(240,236,255,0.95);
+  background: var(--fx-b-f0ecff-95, rgba(240,236,255,0.95));
 }
 
 /* ── Bouton ajouter ── */
@@ -233,7 +233,7 @@
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: var(--bg, #f5f0eb);
+  background: var(--bg, var(--fx-b-f5f0eb, #f5f0eb));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -245,7 +245,7 @@
   gap: 12px;
   padding: 16px 16px 12px;
   border-bottom: 1px solid rgba(0,0,0,0.06);
-  background: var(--bg, #f5f0eb);
+  background: var(--bg, var(--fx-b-f5f0eb, #f5f0eb));
   position: sticky;
   top: 0;
   z-index: 1;
@@ -265,7 +265,7 @@
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
-  color: #3D2F5E;
+  color: var(--fx-t-3d2f5e, #3D2F5E);
   margin: 0;
 }
 
@@ -350,13 +350,13 @@
 .menu-detail__intention-input {
   width: 100%;
   box-sizing: border-box;
-  background: rgba(255,255,255,0.5);
-  border: 1.5px solid rgba(210,173,235,0.25);
+  background: var(--fx-b-ffffff-50, rgba(255,255,255,0.5));
+  border: 1.5px solid var(--fx-l-d2adeb-25, rgba(210,173,235,0.25));
   border-radius: 12px;
   padding: 10px 14px;
   font-family: var(--font-body);
   font-size: 13px;
-  color: var(--color-text-primary, #3D3A52);
+  color: var(--color-text-primary, var(--fx-t-3d3a52, #3D3A52));
   resize: none;
   outline: none;
   transition: border-color 0.15s ease;

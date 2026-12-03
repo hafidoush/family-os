@@ -89,7 +89,7 @@
   height: 28px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.6);
+  border: 2px solid var(--fx-l-ffffff-60, rgba(255, 255, 255, 0.6));
 }
 
 .widget-mood-card__logged-initiale {
@@ -174,7 +174,7 @@
   left: 0;
   right: 0;
   z-index: 801;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--fx-b-ffffff-96, rgba(255, 255, 255, 0.96));
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
   border-radius: var(--radius-2xl, 24px) var(--radius-2xl, 24px) 0 0;

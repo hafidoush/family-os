@@ -14,11 +14,11 @@ const C = {
   lavender: '#6F7ED6',
   lilac: '#DBBFEE',
   amber: '#FEC355',
-  text: '#1a1a2e',
+  text: 'var(--fx-t-1a1a2e, #1a1a2e)',
   textLight: '#8b89a0',
-  border: 'rgba(200,192,220,0.20)',
-  card: '#F7F6F4',
-  bg: '#ffffff',
+  border: 'var(--fx-l-c8c0dc-20, rgba(200,192,220,0.20))',
+  card: 'var(--fx-b-f7f6f4, #F7F6F4)',
+  bg: 'var(--fx-b-ffffff, #ffffff)',
 }
 
 type Onglet = 'invites' | 'menu' | 'courses' | 'preparer' | 'deco' | 'ia'

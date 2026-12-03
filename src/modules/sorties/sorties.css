@@ -2,7 +2,7 @@
 
 .sorties-page {
   min-height: 100vh;
-  background: var(--bg-app, #FAF9F7);
+  background: var(--bg-app, var(--fx-b-faf9f7, #FAF9F7));
   padding-bottom: 60px;
 }
 
@@ -14,7 +14,7 @@
 .sorties-page__title {
   font-size: 22px;
   font-weight: 700;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0 0 2px;
   letter-spacing: -0.03em;
 }
@@ -46,7 +46,7 @@
 }
 
 .sorties-tab--active {
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   color: #7c3aed;
   font-weight: 600;
   box-shadow: 0 -2px 0 #A78BFA inset;
@@ -71,7 +71,7 @@
   padding: 6px 14px;
   border-radius: 999px;
   border: 1.5px solid rgba(0,0,0,0.08);
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary, #6b7280);
@@ -96,7 +96,7 @@
 
 /* ── Sortie card ── */
 .sortie-card {
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: 16px;
   border: 1.5px solid rgba(0,0,0,0.06);
   overflow: hidden;
@@ -135,7 +135,7 @@
 .sortie-card__nom {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0 0 5px;
 }
 
@@ -164,12 +164,12 @@
 
 .sortie-pill--tarif {
   background: rgba(34, 197, 94, 0.12);
-  color: #15803d;
+  color: var(--fx-t-15803d, #15803d);
 }
 
 .sortie-pill--duree {
   background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  color: var(--fx-t-b45309, #b45309);
 }
 
 .sortie-card__chevron {
@@ -217,7 +217,7 @@
 
 .sortie-row__value {
   font-size: 14px;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0;
   line-height: 1.45;
 }
@@ -269,7 +269,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   border-radius: 14px;
   border: 1.5px solid rgba(0,0,0,0.06);
 }
@@ -294,7 +294,7 @@
 .sortie-planif-item__nom {
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0 0 3px;
 }
 
@@ -318,7 +318,7 @@
 .sorties-modal {
   width: 100%;
   max-width: 500px;
-  background: white;
+  background: var(--fx-b-ffffff, white);
   border-radius: 20px 20px 0 0;
   padding: 20px 20px 32px;
   display: flex;
@@ -343,7 +343,7 @@
 .sorties-modal__title {
   font-size: 17px;
   font-weight: 700;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   margin: 0;
   text-align: center;
 }
@@ -374,9 +374,9 @@
   padding: 10px 12px;
   border-radius: 10px;
   border: 1.5px solid rgba(0,0,0,0.1);
-  background: #F7F6F4;
+  background: var(--fx-b-f7f6f4, #F7F6F4);
   font-size: 15px;
-  color: var(--text-primary, #1a1a2e);
+  color: var(--text-primary, var(--fx-t-1a1a2e, #1a1a2e));
   width: 100%;
   box-sizing: border-box;
 }

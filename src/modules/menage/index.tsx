@@ -518,7 +518,7 @@ function SprintExpress({ taches: tachesInitiales, onQuitter }: SprintExpressProp
           <p className="sprint-timer__hint" style={{ color: '#EF4444' }}>Temps écoulé</p>
         )}
         {toutFait && (
-          <p className="sprint-timer__hint" style={{ color: '#059669' }}>Maison nickel</p>
+          <p className="sprint-timer__hint" style={{ color: 'var(--fx-t-059669, #059669)' }}>Maison nickel</p>
         )}
       </div>
 

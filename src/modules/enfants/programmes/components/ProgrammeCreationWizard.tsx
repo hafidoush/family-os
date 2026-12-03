@@ -462,7 +462,7 @@ export function ProgrammeCreationWizard({ onClose, onSuccess, enfantIdPreselecti
             ].map(([k, v]) => (
               <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(0,0,0,0.05)' }}>
                 <span style={{ fontSize: 13, color: '#9CA3AF', fontFamily: 'var(--font-body)' }}>{k}</span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#1F2937', fontFamily: 'var(--font-body)', textTransform: 'capitalize' }}>{v}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fx-t-1f2937, #1F2937)', fontFamily: 'var(--font-body)', textTransform: 'capitalize' }}>{v}</span>
               </div>
             ))}
           </div>

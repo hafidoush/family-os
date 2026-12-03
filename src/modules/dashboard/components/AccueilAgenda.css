@@ -2,13 +2,6 @@
 
 /* Bande de la semaine : le composant de la vue Semaine, posé sans le fond ni les marges de page de .ag */
 .ag.accueil-bande { min-height: 0; padding: 0; background: transparent; }
-/* L'accueil reste clair même quand l'iPhone est en mode sombre : la bande suit
-   l'accueil, sinon les chiffres des jours deviennent blancs sur fond blanc. */
-.ag.accueil-bande {
-  --text: var(--color-neutral-900); --text2: var(--color-neutral-600); --surface: #fff;
-  --border: var(--color-neutral-200); --accent: var(--color-lavender-600);
-  --sh-card: 0 2px 6px rgba(20,25,20,.04), 0 8px 24px rgba(20,25,20,.05);
-}
 .ag.accueil-bande .bs { margin: 0; }
 
 .accueil-carte {
@@ -91,9 +84,9 @@ button.accueil-carte { cursor: pointer; }
 
 /* Navigation entre les semaines, au-dessus de la bande (couleurs claires, comme la bande) */
 .accueil-semnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: -6px; }
-.accueil-semnav__libelle { font-size: var(--text-sm); font-weight: 600; color: var(--color-neutral-900); text-align: center; }
+.accueil-semnav__libelle { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); text-align: center; }
 .accueil-semnav__fleche {
   width: 36px; height: 36px; display: grid; place-items: center; border-radius: 999px; border: 0; background: none;
-  color: var(--color-neutral-600); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .accueil-semnav__fleche:active { background: var(--color-lavender-50); }

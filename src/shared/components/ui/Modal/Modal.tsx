@@ -310,10 +310,10 @@ const MODAL_CSS = `
   overflow: hidden;
 
   /* Glassmorphism fort */
-  background: var(--glass-bg-strong, hsla(0, 0%, 100%, 0.88));
+  background: var(--glass-bg-strong, var(--fx-b-ffffff-88, hsla(0, 0%, 100%, 0.88)));
   backdrop-filter: var(--glass-blur-strong, blur(32px));
   -webkit-backdrop-filter: var(--glass-blur-strong, blur(32px));
-  border: 1px solid var(--glass-border-strong, hsla(0, 0%, 100%, 0.75));
+  border: 1px solid var(--glass-border-strong, var(--fx-l-ffffff-75, hsla(0, 0%, 100%, 0.75)));
   box-shadow: var(--glass-shadow-strong, 0 16px 48px hsla(262, 30%, 20%, 0.16));
 }
 
@@ -452,7 +452,7 @@ const MODAL_CSS = `
   justify-content: space-between;
   gap: var(--space-3, 0.75rem);
   padding: var(--space-5, 1.25rem) var(--space-5, 1.25rem) var(--space-4, 1rem);
-  border-bottom: 1px solid var(--border-subtle, hsla(240, 8%, 90%, 1));
+  border-bottom: 1px solid var(--border-subtle, var(--fx-l-e3e3e8, hsla(240, 8%, 90%, 1)));
   flex-shrink: 0;
   position: relative;
   z-index: 2;
@@ -522,7 +522,7 @@ const MODAL_CSS = `
   display: flex;
   gap: var(--space-3, 0.75rem);
   padding: var(--space-4, 1rem) var(--space-5, 1.25rem) var(--space-5, 1.25rem);
-  border-top: 1px solid var(--border-subtle, hsla(240, 8%, 90%, 1));
+  border-top: 1px solid var(--border-subtle, var(--fx-l-e3e3e8, hsla(240, 8%, 90%, 1)));
   flex-shrink: 0;
   position: relative;
   z-index: 2;
@@ -535,25 +535,23 @@ const MODAL_CSS = `
 
 /* ── Dark mode ──────────────────────────────────────────────────────────── */
 
-@media (prefers-color-scheme: dark) {
-  .fos-modal {
-    border-color: var(--glass-border-strong);
-  }
-  .fos-modal-highlight {
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      hsla(0, 0%, 100%, 0.12) 40%,
-      hsla(0, 0%, 100%, 0.12) 60%,
-      transparent 100%
-    );
-  }
-  .fos-modal-close {
-    background: var(--surface-2);
-  }
-  .fos-modal-close:hover {
-    background: var(--surface-1);
-  }
+[data-theme="dark"] .fos-modal {
+  border-color: var(--glass-border-strong);
+}
+[data-theme="dark"] .fos-modal-highlight {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsla(0, 0%, 100%, 0.12) 40%,
+    hsla(0, 0%, 100%, 0.12) 60%,
+    transparent 100%
+  );
+}
+[data-theme="dark"] .fos-modal-close {
+  background: var(--surface-2);
+}
+[data-theme="dark"] .fos-modal-close:hover {
+  background: var(--surface-1);
 }
 
 /* ── Reduced motion ─────────────────────────────────────────────────────── */

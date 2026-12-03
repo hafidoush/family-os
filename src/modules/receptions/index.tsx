@@ -11,11 +11,11 @@ const C = {
   lilac: '#DBBFEE',
   amber: '#FEC355',
   orange: '#FD7746',
-  text: '#1a1a2e',
+  text: 'var(--fx-t-1a1a2e, #1a1a2e)',
   textLight: '#8b89a0',
-  border: 'rgba(200,192,220,0.20)',
-  card: '#F7F6F4',
-  bg: '#ffffff',
+  border: 'var(--fx-l-c8c0dc-20, rgba(200,192,220,0.20))',
+  card: 'var(--fx-b-f7f6f4, #F7F6F4)',
+  bg: 'var(--fx-b-ffffff, #ffffff)',
 }
 
 const TYPE_COLOR: Record<string, string> = {
@@ -326,8 +326,8 @@ function SectionLabel({ label }: { label: string }) {
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '11px 14px', borderRadius: 12,
-  border: `1.5px solid rgba(200,192,220,0.30)`,
-  background: 'white', fontSize: 15, color: '#1a1a2e',
+  border: `1.5px solid var(--fx-l-c8c0dc-30, rgba(200,192,220,0.30))`,
+  background: 'var(--fx-b-ffffff, white)', fontSize: 15, color: 'var(--fx-t-1a1a2e, #1a1a2e)',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
 }
 

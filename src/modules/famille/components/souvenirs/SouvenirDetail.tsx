@@ -93,7 +93,7 @@ export default function SouvenirDetail({ souvenirId, onClose, onEdit }: Props) {
               </span>
 
               {/* Titre */}
-              <h2 style={{ fontFamily: 'var(--font-display, "Playfair Display", serif)', fontSize: 22, fontWeight: 700, color: '#3D2F5E', margin: '8px 0 4px' }}>
+              <h2 style={{ fontFamily: 'var(--font-display, "Playfair Display", serif)', fontSize: 22, fontWeight: 700, color: 'var(--fx-t-3d2f5e, #3D2F5E)', margin: '8px 0 4px' }}>
                 {souvenir.titre}
               </h2>
 
@@ -104,7 +104,7 @@ export default function SouvenirDetail({ souvenirId, onClose, onEdit }: Props) {
 
               {/* Description */}
               {souvenir.description && (
-                <p style={{ fontSize: 14, color: '#4B5563', lineHeight: 1.7, marginBottom: 16 }}>
+                <p style={{ fontSize: 14, color: 'var(--fx-t-4b5563, #4B5563)', lineHeight: 1.7, marginBottom: 16 }}>
                   {souvenir.description}
                 </p>
               )}
@@ -123,7 +123,7 @@ export default function SouvenirDetail({ souvenirId, onClose, onEdit }: Props) {
                           padding: '5px 12px',
                           borderRadius: 20,
                           background: `${MEMBRE_COLORS[m.id] ?? '#C9B8E8'}33`,
-                          color: '#3D2F5E',
+                          color: 'var(--fx-t-3d2f5e, #3D2F5E)',
                           fontSize: 12,
                           fontWeight: 600,
                         }}
@@ -145,7 +145,7 @@ export default function SouvenirDetail({ souvenirId, onClose, onEdit }: Props) {
                         style={{
                           padding: '3px 10px',
                           background: 'rgba(201,184,232,0.15)',
-                          border: '1px solid rgba(201,184,232,0.3)',
+                          border: '1px solid var(--fx-l-c9b8e8-30, rgba(201,184,232,0.3))',
                           borderRadius: 20,
                           fontSize: 11,
                           color: '#7C6FA0',

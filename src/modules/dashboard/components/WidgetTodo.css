@@ -46,7 +46,7 @@
 }
 
 .missions-header__done {
-  color: hsl(35, 70%, 40%);
+  color: var(--fx-t-ad721f, hsl(35, 70%, 40%));
   font-weight: 700;
 }
 
@@ -73,7 +73,7 @@
   gap: 4px;
   padding: 10px 4px 12px;
   border: none;
-  background: #F0EFEB;
+  background: var(--fx-b-f0efeb, #F0EFEB);
   /* 4 coins arrondis — portrait */
   border-radius: 14px;
   cursor: pointer;
@@ -108,7 +108,7 @@
   font-family: var(--font-display, system-ui);
   font-size: 17px;
   font-weight: 800;
-  color: hsl(240, 12%, 16%);
+  color: var(--fx-t-24242e, hsl(240, 12%, 16%));
   line-height: 1;
 }
 
@@ -129,8 +129,8 @@
   position: relative;
 }
 
-.day-pill--selected .day-pill__label { color: hsl(262, 38%, 42%); opacity: 1; }
-.day-pill--selected .day-pill__num   { color: hsl(262, 45%, 22%); font-weight: 900; }
+.day-pill--selected .day-pill__label { color: var(--fx-t-604294, hsl(262, 38%, 42%)); opacity: 1; }
+.day-pill--selected .day-pill__num   { color: var(--fx-t-311f51, hsl(262, 45%, 22%)); font-weight: 900; }
 
 /* Raccords concaves : éléments transparents avec border-radius + box-shadow.
    Le shadow orange remplit la jonction, le border-radius découpe la courbe concave. */
@@ -214,7 +214,7 @@
 .missions-sep span {
   font-size: 10px;
   font-weight: 600;
-  color: rgba(0,0,0,0.45);
+  color: var(--fx-t-000000-45, rgba(0,0,0,0.45));
   font-family: var(--font-body);
   white-space: nowrap;
   text-transform: uppercase;
@@ -279,7 +279,7 @@
 .mission-row__heure {
   font-size: 11px;
   font-weight: 500;
-  color: rgba(0,0,0,0.4);
+  color: var(--fx-t-000000-40, rgba(0,0,0,0.4));
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   font-family: var(--font-body);
@@ -346,19 +346,19 @@
   width: 100%;
   padding: 9px var(--space-2, 8px);
   border: none;
-  background: hsla(0, 0%, 100%, 0.45);
+  background: var(--fx-b-ffffff-45, hsla(0, 0%, 100%, 0.45));
   border-radius: 999px;
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
-  color: hsl(262, 38%, 42%);
+  color: var(--fx-t-604294, hsl(262, 38%, 42%));
   transition: background 0.14s ease;
   -webkit-tap-highlight-color: transparent;
   margin-top: 2px;
 }
 
-.missions-add-btn:hover { background: hsla(0, 0%, 100%, 0.72); }
+.missions-add-btn:hover { background: var(--fx-b-ffffff-72, hsla(0, 0%, 100%, 0.72)); }
 
 .missions-add-btn__plus {
   width: 22px;
@@ -370,7 +370,7 @@
   justify-content: center;
   font-size: 14px;
   font-weight: 600;
-  color: hsl(262, 48%, 44%);
+  color: var(--fx-t-623aa6, hsl(262, 48%, 44%));
   flex-shrink: 0;
   line-height: 1;
 }
@@ -391,12 +391,12 @@
   padding: 9px 14px;
   font-family: var(--font-body);
   font-size: 14px;
-  background: rgba(255,255,255,0.4);
+  background: var(--fx-b-ffffff-40, rgba(255,255,255,0.4));
   color: var(--mission-text);
   outline: none;
 }
 
-.missions-add-input::placeholder { color: rgba(0,0,0,0.35); }
+.missions-add-input::placeholder { color: var(--fx-t-000000-35, rgba(0,0,0,0.35)); }
 
 .missions-add-confirm {
   width: 38px;
