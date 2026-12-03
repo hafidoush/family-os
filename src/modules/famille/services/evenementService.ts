@@ -33,6 +33,7 @@ export const evenementService = {
       ...(data.heureDebut ? { heureDebut: data.heureDebut } : {}),
       ...(data.heureFin ? { heureFin: data.heureFin } : {}),
       // Refonte Agenda v2 : enregistrés seulement s'ils sont fournis
+      ...(data.photoId ? { photoId: data.photoId } : {}),
       ...(data.theme ? { theme: data.theme } : {}),
       ...(data.photoCadrage ? { photoCadrage: data.photoCadrage } : {}),
       ...(data.parentId ? { parentId: data.parentId } : {}),

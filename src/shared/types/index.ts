@@ -116,6 +116,8 @@ export interface ModeleJournee extends AuditWithDevice {
 /** Catégories de l'Agenda (prototype « Notre vie de famille » + rendez-vous léger de la spec). */
 export type CategorieEvenement =
   | 'voyage' | 'mariage' | 'anniv' | 'ecole' | 'ramadan' | 'maison' | 'famille' | 'rdv'
+  // Refonte v2, étape 3 : 7 catégories ajoutées (les 8 identifiants d'origine sont gardés)
+  | 'enfants' | 'couple' | 'moi' | 'sorties' | 'sante' | 'admin' | 'travail'
 /** Modules d'un événement (prototype). */
 export type ModuleEvenement =
   | 'checklist' | 'valises' | 'prep' | 'courses' | 'invites' | 'idees' | 'programme' | 'budget'

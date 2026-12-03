@@ -5,8 +5,9 @@ import { CATEGORIES_EVENEMENT, styleTeinte } from '../../shared/utils/categories
 import {
   F, HCard, Icone, P0, Page, Thumb, add, cap, dd, evenementsDuJour, iso, monday, occDeItem, tIso, tachesDuJour,
   teinteCat, useAgenda, useProgressions, usePhoto, type Occ,
+  ordreCouverture,
 } from './commun'
-import { CADRAGES } from '../../shared/utils/categoriesEvenement'
+import { positionPhoto } from '../../shared/utils/categoriesEvenement'
 import type { ItemAgenda } from '../../core/agenda/agendaItems'
 import { estSortieDuMois } from '../../core/agenda/calendrierScolaireAgenda'
 import { ouvrirAjoutRapide } from '../../shared/components/layout/AjoutRapide/ouvrirAjoutRapide'
@@ -174,21 +175,22 @@ function Case({ k, items, inMonth, sel, today, ouvrir, appuiLong }: { k: string;
   const tous = evenementsDuJour(items, k)
   const sortie = tous.find(e => estSortieDuMois(e.id))
   const evs = tous.filter(e => !estSortieDuMois(e.id))
-  const main = evs.find(e => !e.discret)
+  const jour = evs.filter(e => !e.discret && e.debut === e.fin)
+  const main = ordreCouverture(jour)[0]
   const disc = evs.find(e => e.discret)
   const periode = items.find(i => (i.source === 'periode' || i.source === 'ferie') && i.date <= k && (i.dateFin ?? i.date) >= k)
-  const extra = evs.filter(e => !e.discret).length - 1
+  const extra = jour.length - 1
   const dot = !main && tachesDuJour(items, k).some(x => !x.fait)
   const url = usePhoto(main?.photoId, 'calendrier')
   const style = main ? styleTeinte(CATEGORIES_EVENEMENT[main.categorie].teinte) : undefined
   return (
     <button type="button" onClick={() => { if (long.declenche.current) { long.declenche.current = false; return } ouvrir() }} style={style} {...long.handlers}
-      className={`day press${inMonth ? '' : ' out'}${sel ? ' sel' : ''}${main ? ' has' : ''}`}
+      className={`day press${inMonth ? '' : ' out'}${sel ? ' sel' : ''}${main ? ' has' : ''}${main && url ? ' ph' : ''}`}
       aria-label={`${F.long(k)}${evs.length ? `, ${evs.map(e => e.titre).join(', ')}` : ''}`}>
       <span className="dn"><span className={`n${today ? ' today' : ''}`}>{P0(k).getDate()}</span>{extra > 0 && <em>+{extra}</em>}</span>
       <span className="pic">
         {main && (url
-          ? <img src={url} alt="" loading="lazy" style={{ objectPosition: CADRAGES[main.photoFocus ?? 'centre'] }} />
+          ? <img src={url} alt="" loading="lazy" style={{ objectPosition: positionPhoto(main) }} />
           : <Icone nom={CATEGORIES_EVENEMENT[main.categorie].icone} taille={20} trait={1.7} />)}
         {disc && <>
           <i className="disc" style={{ background: teinteCat(disc.categorie).color }} />

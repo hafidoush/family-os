@@ -329,3 +329,39 @@
 .ag-sheet .aj-options { margin-top: 4px; }
 
 .ag-sheet .aj-compris, .ag-sheet .pj-vide, .ag-sheet .pj-legende { hyphens: manual; -webkit-hyphens: manual; }
+
+/* ─── Étape 3 : case photographique, choix de la couverture ─────────────── */
+/* Case avec photo : l'image remplit la case, le numéro reste lisible sur une pastille */
+.ag .day.ph { padding: 0; border-color: transparent; }
+.ag .day.ph .pic { position: absolute; inset: 0; border-radius: inherit; }
+.ag .day.ph .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.34) 0, rgba(0,0,0,0) 46%); pointer-events: none; }
+.ag .day.ph .dn { position: absolute; top: 4px; left: 4px; right: 4px; z-index: 2; justify-content: space-between; height: 22px; }
+.ag .day.ph .dn .n { padding: 0 5px; color: #fff; background: rgba(20,18,24,.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 12.5px; font-weight: 800; }
+.ag .day.ph .dn .n.today { background: var(--accent); color: var(--on-accent); }
+.ag .day.ph .dn em { color: #fff; opacity: 1; background: rgba(20,18,24,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-radius: 999px; padding: 1px 6px; font-size: 10.5px; font-weight: 800; }
+.ag .day.ph .dot { background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.25); z-index: 2; }
+.ag .day.ph .disc { z-index: 2; }
+.ag .day.ph.sel { box-shadow: 0 0 0 2px var(--accent); }
+
+/* Vignette de couverture dans l'ajout rapide */
+.ag-sheet .aj-couv { width: 44px; height: 44px; flex: none; border-radius: 12px; overflow: hidden; position: relative; display: grid; place-items: center; border: 1px solid transparent; padding: 0; cursor: pointer; }
+.ag-sheet .aj-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Choix de la couverture */
+.ag-sheet .cv-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ag-sheet .cv-grille button { aspect-ratio: 1; border-radius: 14px; overflow: hidden; position: relative; border: 0; padding: 0; background: var(--surface2); cursor: pointer; }
+.ag-sheet .cv-grille button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ag-sheet .cv-grille button.on { box-shadow: 0 0 0 3px var(--text); }
+.ag-sheet .cv-grille button.on::after { content: ""; position: absolute; right: 6px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/13px no-repeat; }
+.ag-sheet .cv-themes { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 10px -4px 0; padding: 2px 4px; }
+.ag-sheet .cv-themes::-webkit-scrollbar { display: none; }
+.ag-sheet .cv-themes button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-subtle); background: transparent; color: var(--text2); font: 700 13px/1 inherit; cursor: pointer; }
+.ag-sheet .cv-themes button.on { background: var(--text); color: var(--surface); border-color: var(--text); }
+.ag-sheet .cv-actions { display: flex; gap: 8px; margin-top: 10px; }
+.ag-sheet .cv-actions button { flex: 1; min-height: 48px; border-radius: 14px; background: var(--surface2); color: var(--text); border: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 14px/1 inherit; cursor: pointer; }
+.ag-sheet .cv-actions button.on { box-shadow: inset 0 0 0 2px var(--text); }
+.ag-sheet .cv-cadrages { display: grid; grid-template-columns: 1fr 1.25fr 1.6fr; gap: 8px; align-items: end; }
+.ag-sheet .cv-cadrages div { border-radius: 12px; overflow: hidden; cursor: crosshair; }
+.ag-sheet .cv-cadrages img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ag-sheet .cv-cadrages small { display: block; text-align: center; font-size: 11px; font-weight: 700; color: var(--text2); margin-top: 4px; }
+.ag-sheet .aj-apercu { align-items: center; }

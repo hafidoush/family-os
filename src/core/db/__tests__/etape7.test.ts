@@ -36,9 +36,12 @@ describe('Catégories d\'événement', () => {
     expect(estDiscret({ type: 'anniversaire' })).toBe(false)
   })
 
-  it('les 7 catégories du prototype + rendez-vous, avec leurs modules par défaut', () => {
-    expect(Object.keys(CATEGORIES_EVENEMENT)).toEqual(
-      ['voyage', 'mariage', 'anniv', 'ecole', 'ramadan', 'maison', 'famille', 'rdv'])
+  it('les 8 identifiants d’origine sont gardés, 7 catégories ajoutées (refonte v2, étape 3), avec leurs modules par défaut', () => {
+    const cles = Object.keys(CATEGORIES_EVENEMENT)
+    for (const k of ['voyage', 'mariage', 'anniv', 'ecole', 'ramadan', 'maison', 'famille', 'rdv']) expect(cles).toContain(k)
+    expect(cles).toHaveLength(15)
+    expect(CATEGORIES_EVENEMENT.voyage.libelle).toBe('Voyages & déplacements')
+    expect(CATEGORIES_EVENEMENT.ramadan.libelle).toBe('Spiritualité & fêtes religieuses')
     expect(CATEGORIES_EVENEMENT.anniv.modulesParDefaut).toEqual(['checklist', 'invites', 'courses', 'idees', 'programme', 'budget'])
     expect(CATEGORIES_EVENEMENT.rdv.modulesParDefaut).toEqual([])
   })

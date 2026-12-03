@@ -4,6 +4,7 @@
  * Les événements existants n'ont pas de catégorie enregistrée : elle est
  * déduite de leur type à l'affichage. Aucune donnée existante n'est réécrite.
  */
+import { positionCadrage } from '../../core/photos/bibliotheque'
 import type { CategorieEvenement, Evenement, ModuleEvenement, TypeEvenement } from '../types'
 
 export interface InfoCategorie {
@@ -11,20 +12,33 @@ export interface InfoCategorie {
   icone: string
   /** Teinte de la palette (variables --ag-<teinte>-fond / -bord / -encre) */
   teinte: string
+  /** Thème photo par défaut (bibliothèque intégrée) */
+  theme: string
   /** Modules créés avec l'événement */
   modulesParDefaut: ModuleEvenement[]
 }
 
 export const CATEGORIES_EVENEMENT: Record<CategorieEvenement, InfoCategorie> = {
-  voyage:  { libelle: 'Déplacement',    icone: 'car',    teinte: 'ciel',    modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
-  mariage: { libelle: 'Mariage & fête', icone: 'rings',  teinte: 'rose',    modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
-  anniv:   { libelle: 'Anniversaire',   icone: 'cake',   teinte: 'ambre',   modulesParDefaut: ['checklist', 'invites', 'courses', 'idees', 'programme', 'budget'] },
-  ecole:   { libelle: 'École',          icone: 'school', teinte: 'vert',    modulesParDefaut: ['checklist', 'prep'] },
-  ramadan: { libelle: 'Ramadan',        icone: 'moon',   teinte: 'lavande', modulesParDefaut: ['checklist', 'courses', 'programme', 'idees'] },
-  maison:  { libelle: 'Maison & cosy',  icone: 'home',   teinte: 'orange',  modulesParDefaut: ['checklist', 'courses', 'idees', 'programme', 'invites'] },
-  famille: { libelle: 'Famille',        icone: 'heart',  teinte: 'violet',  modulesParDefaut: ['checklist', 'valises', 'prep', 'programme'] },
-  rdv:     { libelle: 'Rendez-vous',    icone: 'clock',  teinte: 'gris',    modulesParDefaut: [] },
+  // Ordre d'affichage du sélecteur (maquette validée le 03/12)
+  famille: { libelle: 'Famille',             icone: 'heart',     teinte: 'violet',  theme: 'famille',      modulesParDefaut: ['checklist', 'valises', 'prep', 'programme'] },
+  enfants: { libelle: 'Enfants',             icone: 'teddy',     teinte: 'ambre',   theme: 'creatif',      modulesParDefaut: ['checklist', 'prep', 'programme'] },
+  couple:  { libelle: 'Couple',              icone: 'star',      teinte: 'rose',    theme: 'couple',       modulesParDefaut: ['checklist', 'idees', 'programme'] },
+  moi:     { libelle: 'Pour moi',            icone: 'sun',       teinte: 'lavande', theme: 'cosy',         modulesParDefaut: ['checklist'] },
+  sorties: { libelle: 'Sorties & loisirs',   icone: 'tree',      teinte: 'vert',    theme: 'nature',       modulesParDefaut: ['checklist', 'prep', 'programme', 'budget'] },
+  maison:  { libelle: 'Maison & cosy',       icone: 'home',      teinte: 'orange',  theme: 'cosy',         modulesParDefaut: ['checklist', 'courses', 'idees', 'programme', 'invites'] },
+  mariage: { libelle: 'Mariage & fête',      icone: 'rings',     teinte: 'rose',    theme: 'mariage',      modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
+  anniv:   { libelle: 'Anniversaire',        icone: 'cake',      teinte: 'ambre',   theme: 'anniversaire', modulesParDefaut: ['checklist', 'invites', 'courses', 'idees', 'programme', 'budget'] },
+  voyage:  { libelle: 'Voyages & déplacements', icone: 'car',    teinte: 'ciel',    theme: 'voyage',       modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
+  ramadan: { libelle: 'Spiritualité & fêtes religieuses', icone: 'moon', teinte: 'lavande', theme: 'ramadan', modulesParDefaut: ['checklist', 'courses', 'programme', 'idees'] },
+  ecole:   { libelle: 'École',               icone: 'school',    teinte: 'vert',    theme: 'spectacle',    modulesParDefaut: ['checklist', 'prep'] },
+  sante:   { libelle: 'Santé',               icone: 'sante',     teinte: 'ciel',    theme: 'sante',        modulesParDefaut: [] },
+  admin:   { libelle: 'Administratif',       icone: 'doc',       teinte: 'gris',    theme: 'rdv',          modulesParDefaut: ['checklist'] },
+  travail: { libelle: 'Travail & projets',   icone: 'briefcase', teinte: 'gris',    theme: 'rdv',          modulesParDefaut: ['checklist', 'programme'] },
+  rdv:     { libelle: 'Rendez-vous',         icone: 'clock',     teinte: 'gris',    theme: 'rdv',          modulesParDefaut: [] },
 }
+
+/** Catégories « légères » : la fiche reste simple tant qu'aucun espace n'est ajouté. */
+export const CATEGORIES_LEGERES: CategorieEvenement[] = ['rdv', 'sante', 'admin']
 
 export const MODULES: Record<ModuleEvenement, { libelle: string; icone: string; teinte: string }> = {
   checklist: { libelle: 'Checklist',    icone: 'todo',    teinte: 'lavande' },
@@ -72,6 +86,6 @@ export function estDiscret(e: Pick<Evenement, 'categorie' | 'type' | 'discret'>)
 
 /** Cadrage de la photo (object-position). */
 export const CADRAGES = { haut: '50% 15%', centre: '50% 50%', bas: '50% 85%' } as const
-export function positionPhoto(e: Pick<Evenement, 'photoFocus'>): string {
-  return CADRAGES[e.photoFocus ?? 'centre'] ?? CADRAGES.centre
+export function positionPhoto(e: Pick<Evenement, 'photoFocus' | 'photoCadrage'>): string {
+  return positionCadrage(e.photoCadrage, CADRAGES[e.photoFocus ?? 'centre'] ?? CADRAGES.centre)
 }

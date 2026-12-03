@@ -36,25 +36,26 @@ export interface AnalyseSaisie {
 
 // ─── Vocabulaire ─────────────────────────────────────────────────────────────
 
-/** Mot-clé → catégorie actuelle (8 catégories) et thème photo. */
+/** Mot-clé → catégorie (15 catégories depuis l'étape 3) et thème photo. */
 const MOTS_CLES: [RegExp, CategorieEvenement, string, string][] = [
-  [/\b(dentiste|orthodont\w*)\b/, 'rdv', 'sante', 'dentiste'],
-  [/\b(medecin|pediatre|docteur|vaccin\w*|orthophon\w*|orthoptiste|kine\w*|pharmacie)\b/, 'rdv', 'sante', 'médecin'],
-  [/\bcinema\b/, 'famille', 'cinema', 'cinéma'],
-  [/\b(biblio\w*|mediatheque)\b/, 'famille', 'bibliotheque', 'bibliothèque'],
-  [/\b(musee|expo\w*)\b/, 'famille', 'musee', 'musée'],
-  [/\b(parc|foret|nature|pique-?nique|balade|zoo|ferme)\b/, 'famille', 'nature', 'sortie nature'],
+  [/\b(dentiste|orthodont\w*)\b/, 'sante', 'sante', 'dentiste'],
+  [/\b(medecin|pediatre|docteur|vaccin\w*|orthophon\w*|orthoptiste|kine\w*|pharmacie)\b/, 'sante', 'sante', 'médecin'],
+  [/\bcinema\b/, 'sorties', 'cinema', 'cinéma'],
+  [/\b(biblio\w*|mediatheque)\b/, 'sorties', 'bibliotheque', 'bibliothèque'],
+  [/\b(musee|expo\w*)\b/, 'sorties', 'musee', 'musée'],
+  [/\b(parc|foret|nature|pique-?nique|balade|zoo|ferme)\b/, 'sorties', 'nature', 'sortie nature'],
   [/\banniv\w*/, 'anniv', 'anniversaire', 'anniversaire'],
   [/\b(mariage|henne|fete|soiree a theme)\b/, 'mariage', 'mariage', 'fête'],
   [/\b(spectacle|kermesse|reunion (des )?parents|ecole|maitresse)\b/, 'ecole', 'spectacle', 'école'],
   [/\b(train|gare|tgv)\b/, 'voyage', 'train', 'train'],
   [/\b(voyage|sejour|valise|depart)\b|\b(vacances|week-?end) a\b/, 'voyage', 'voyage', 'voyage'],
   [/\b(ramadan|aid|mosquee|iftar|tarawih)\b/, 'ramadan', 'ramadan', 'ramadan'],
-  [/\b(atelier|peinture|bricolage|pate a sel|activite manuelle)\b/, 'famille', 'creatif', 'activité créative'],
+  [/\b(atelier|peinture|bricolage|pate a sel|activite manuelle)\b/, 'enfants', 'creatif', 'activité créative'],
   [/\b(cosy|soiree (film|jeux))\b/, 'maison', 'cosy', 'soirée cosy'],
-  [/\b(en couple|a deux|diner a deux|resto a deux)\b/, 'famille', 'couple', 'moment à deux'],
+  [/\b(en couple|a deux|diner a deux|resto a deux)\b/, 'couple', 'couple', 'moment à deux'],
   [/\b(mamie|papi|famille|cousins?|cousines?|tata|tonton|galette)\b/, 'famille', 'famille', 'famille'],
-  [/\b(caf|impots|prefecture|mairie|banque|assurance|papiers|notaire)\b/, 'rdv', 'rdv', 'démarche'],
+  [/\b(caf|impots|prefecture|mairie|banque|assurance|papiers|notaire)\b/, 'admin', 'rdv', 'démarche'],
+  [/\b(travail|bureau|teletravail|client|projet pro)\b/, 'travail', 'rdv', 'travail'],
   [/\b(rdv|rendez-vous)\b/, 'rdv', 'rdv', 'rendez-vous'],
 ]
 

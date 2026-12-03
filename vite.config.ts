@@ -52,6 +52,17 @@ export default defineConfig({
         navigateFallbackDenylist: [/\/api\//],
         runtimeCaching: [
           {
+            // Bibliothèque de photos de l'Agenda : hors précache (.webp n'est pas
+            // dans globPatterns), téléchargée à la demande puis gardée pour le hors ligne
+            urlPattern: ({ url }) => url.pathname.includes('/photos/bib/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'photos-bibliotheque',
+              expiration: { maxEntries: 200 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Météo — network-first avec fallback
             urlPattern: /^https:\/\/api\.openweathermap\.org\/.*/i,
             handler: 'NetworkFirst',

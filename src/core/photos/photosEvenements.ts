@@ -10,6 +10,8 @@
 import { supabase } from '../supabase/client'
 import { db } from '../db/database'
 
+import { adresseBib, estBib } from './bibliotheque'
+
 export const ESPACE_PHOTOS = 'evenements'
 export const TAILLES = { calendrier: 300, couverture: 1400 } as const
 export type TaillePhoto = keyof typeof TAILLES
@@ -89,6 +91,8 @@ export async function envoyerPhotosEnAttente(): Promise<number> {
  * (hors ligne, par exemple) : l'agenda affiche alors la couleur de la catégorie.
  */
 export async function adressePhoto(photoId: string, taille: TaillePhoto): Promise<string | null> {
+  // Photo de la bibliothèque intégrée : un fichier de l'app, jamais le cloud
+  if (estBib(photoId)) return adresseBib(photoId, taille)
   const locale = await db.photosEnAttente.get(photoId)
   if (locale) return URL.createObjectURL(locale[taille])
   const { data: { session } } = await supabase.auth.getSession()

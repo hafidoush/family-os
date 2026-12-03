@@ -1,14 +1,14 @@
 /** Fiche événement (prototype) : couverture photo, préparatifs, modules, notes. */
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { db } from '../../core/db/database'
 import { occurrences } from '../../core/agenda/agendaItems'
 import { finISO, modulesDe, progression, resume } from '../../core/evenements/ficheEvenement'
-import { ajouterPhoto } from '../../core/photos/photosEvenements'
 import { evenementService } from '../famille/services/evenementService'
-import { CATEGORIES_EVENEMENT, MODULES, categorieEvenement, positionPhoto, styleTeinte } from '../../shared/utils/categoriesEvenement'
+import { CATEGORIES_EVENEMENT, CATEGORIES_LEGERES, MODULES, categorieEvenement, positionPhoto, styleTeinte } from '../../shared/utils/categoriesEvenement'
 import { F, Icone, Page, add, cap, dd, iso, plage, tIso, toast, useContenu, usePhoto } from './commun'
+import { FeuilleCouverture } from './Couverture'
 import { FeuilleEdition, FeuilleModules } from './Feuilles'
 
 function Anneau({ p }: { p: number }) {
@@ -30,7 +30,7 @@ export function FicheEvenement() {
   const e = useLiveQuery(() => (id ? db.evenements.get(id) : undefined), [id])
   const contenu = useContenu(id)
   const [feuille, setFeuille] = useState<'edition' | 'modules' | null>(null)
-  const fichier = useRef<HTMLInputElement>(null)
+  const [couverture, setCouverture] = useState(false)
   const url = usePhoto(e?.photoId, 'couverture')
   const [notes, setNotes] = useState<string | null>(null)
 
@@ -48,24 +48,25 @@ export function FicheEvenement() {
   const p = contenu ? progression(contenu, modules) : { faits: 0, total: 0, pourcent: 0 }
   const n = dd(debut, t)
   const heure = e.journeeEntiere ? undefined : (e.heureDebut ?? `${String(new Date(e.dateDebut).getHours()).padStart(2, '0')}:${String(new Date(e.dateDebut).getMinutes()).padStart(2, '0')}`)
-  const leger = cat === 'rdv' && !modules.length && !e.photoId
+  const leger = CATEGORIES_LEGERES.includes(cat) && !modules.length
 
-  async function photo(f: File) {
-    toast('Photo en cours d’ajout…')
-    try { await evenementService.update(e!.id, { photoId: await ajouterPhoto(f) }); toast('Photo ajoutée') }
-    catch { toast('La photo n’a pas pu être ajoutée') }
-  }
 
   return (
     <Page>
       <div className="cover" style={styleTeinte(c.teinte)}>
         {url ? <img src={url} alt="" style={{ objectPosition: positionPhoto(e) }} />
-          : <button type="button" className="addphoto press" onClick={() => fichier.current?.click()}><Icone nom="camera" taille={20} /> Ajouter une photo</button>}
+          : <button type="button" className="addphoto press" onClick={() => setCouverture(true)}><Icone nom="camera" taille={20} /> Ajouter une photo</button>}
         <button type="button" className="gbtn l press" onClick={() => navigate(-1)} aria-label="Retour"><Icone nom="left" taille={22} trait={2.2} /></button>
         <button type="button" className="gbtn r1 press" onClick={() => setFeuille('edition')} aria-label="Modifier"><Icone nom="pencil" taille={20} /></button>
-        {url && <button type="button" className="gbtn r2 press" onClick={() => fichier.current?.click()} aria-label="Changer la photo"><Icone nom="camera" taille={20} /></button>}
+        {url && <button type="button" className="gbtn r2 press" onClick={() => setCouverture(true)} aria-label="Changer la couverture"><Icone nom="camera" taille={20} /></button>}
       </div>
-      <input ref={fichier} type="file" accept="image/*" hidden onChange={x => { const f = x.target.files?.[0]; x.target.value = ''; if (f) photo(f) }} />
+      {couverture && (
+        <FeuilleCouverture theme={e.theme ?? c.theme} photoId={e.photoId} cadrage={e.photoCadrage} fermer={() => setCouverture(false)}
+          valider={async ch => {
+            await evenementService.update(e.id, { photoId: ch.photoId, photoCadrage: ch.cadrage ?? null })
+            toast(ch.photoId ? 'Couverture mise à jour' : 'Couverture retirée')
+          }} />
+      )}
 
       <div style={{ marginTop: 18 }}>
         <span style={{ color: styleTeinte(c.teinte).color, fontWeight: 800, fontSize: 13 }}>{c.libelle}</span>

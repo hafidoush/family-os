@@ -9,6 +9,7 @@
  *   - Valises, À préparer, Invités, Idées, Programme, Budget : table elementsEvenement.
  * Toute suppression est douce (corbeille) et peut être annulée.
  */
+import { THEMES_PHOTO, choisirPhoto } from '../photos/bibliotheque'
 import { db } from '../db/database'
 import { newEntity, softDeleteFields, withUpdate } from '../db/helpers'
 import { memeNom } from '../produits/nomsProduits'
@@ -41,13 +42,30 @@ export function delai(debut: string, fin: string, aujourdhui = jourISO(new Date(
 
 // ─── Création et modules ─────────────────────────────────────────────────────
 
-const TYPE_PAR_CATEGORIE: Partial<Record<CategorieEvenement, Evenement['type']>> = { rdv: 'rendez_vous', anniv: 'anniversaire' }
+const TYPE_PAR_CATEGORIE: Partial<Record<CategorieEvenement, Evenement['type']>> = {
+  rdv: 'rendez_vous', anniv: 'anniversaire',
+  // Une ancienne version de l'app qui ne connaît pas ces catégories les affiche en Rendez-vous
+  sante: 'rendez_vous', admin: 'rendez_vous', travail: 'rendez_vous',
+}
+
+/** Photo de la bibliothèque la moins récemment utilisée du thème (attribution à la création seulement). */
+export async function photoAutomatique(theme: string): Promise<string> {
+  return choisirPhoto(theme, await db.evenements.toArray())
+}
 
 /** Crée un événement avec les modules de sa catégorie (comme le prototype). */
 export async function creerEvenement(d: {
   titre: string; categorie: CategorieEvenement; debut: string; fin?: string; lieu?: string; heure?: string; participants?: string[]
+  /** Thème photo deviné de la saisie ; sinon celui de la catégorie */
+  theme?: string
+  /** Photo choisie ; `null` = sans couverture ; absente = choisie automatiquement dans la bibliothèque */
+  photoId?: string | null
+  photoCadrage?: { x: number; y: number }
 }): Promise<string> {
+  const theme = d.theme && d.theme in THEMES_PHOTO ? d.theme : CATEGORIES_EVENEMENT[d.categorie].theme
+  const photoId = d.photoId === undefined ? await photoAutomatique(theme) : d.photoId
   return evenementService.create({
+    theme, photoId: photoId ?? undefined, photoCadrage: d.photoCadrage,
     titre: d.titre.trim(), type: TYPE_PAR_CATEGORIE[d.categorie] ?? 'evenement', categorie: d.categorie,
     dateDebut: `${d.debut}T${d.heure || '00:00'}`, dateFin: d.fin && d.fin > d.debut ? `${d.fin}T00:00` : undefined,
     journeeEntiere: !d.heure, heureDebut: d.heure || undefined, lieu: d.lieu?.trim() || undefined, recurrence: false,

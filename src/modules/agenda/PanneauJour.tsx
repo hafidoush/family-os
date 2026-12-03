@@ -14,7 +14,7 @@ import { ouvrirAjoutRapide } from '../../shared/components/layout/AjoutRapide/ou
 import { typeDeJour } from '../../shared/utils/calendrierScolaire'
 import { Feuille } from './Feuilles'
 import { TEINTE_FAMILLE, useMaintenant, useModeleDuJour } from './Frise'
-import { Ck, F, Icone, P0, Thumb, cap, evenementsDuJour, tIso, tachesDuJour, useAgenda, type Occ } from './commun'
+import { Ck, F, Icone, P0, Thumb, cap, evenementsDuJour, ordreCouverture, tIso, tachesDuJour, useAgenda, type Occ } from './commun'
 import type { ItemAgenda } from '../../core/agenda/agendaItems'
 
 const ligneEvenement = (o: Occ) =>
@@ -33,7 +33,7 @@ function repere(k: string): string {
 export function PanneauJour({ k, fermer }: { k: string; fermer: () => void }) {
   const navigate = useNavigate()
   const items = useAgenda(k, k)
-  const evs = items ? evenementsDuJour(items, k).filter(e => !e.discret && !estSortieDuMois(e.id)) : []
+  const evs = items ? ordreCouverture(evenementsDuJour(items, k).filter(e => !e.discret && !estSortieDuMois(e.id))) : []
   const taches = items ? tachesDuJour(items, k) : []
   const restantes = taches.filter(t => !t.fait).length
   const titres = useLiveQuery(async () => {
@@ -57,7 +57,7 @@ export function PanneauJour({ k, fermer }: { k: string; fermer: () => void }) {
       <div className="pj-lbl"><span>Événements</span><span>{evs.length || ''}</span></div>
       {evs.length ? evs.map(o => (
         <button key={o.id + o.debut} type="button" className="pj-ev press" onClick={() => navigate(`/agenda/evenement/${o.id}?date=${o.debut}`)}>
-          <Thumb o={o} className="pj-vignette" taille={20} />
+          <Thumb o={o} className="pj-vignette" taille={20} grande />
           <span><b>{o.titre}</b><small>{ligneEvenement(o)}</small></span>
         </button>
       )) : <p className="pj-vide">Aucun événement ce jour-là.</p>}

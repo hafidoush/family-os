@@ -6,10 +6,11 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createPortal } from 'react-dom'
 import { adressePhoto, type TaillePhoto } from '../../core/photos/photosEvenements'
+import { adresseBib, estBib } from '../../core/photos/bibliotheque'
 import { contenuEvenement, delai, progression, type ContenuEvenement } from '../../core/evenements/ficheEvenement'
 import { db } from '../../core/db/database'
 import { Icone } from '../../shared/components/IconeAgenda/IconeAgenda'
-import { CADRAGES, CATEGORIES_EVENEMENT, categorieEvenement, styleTeinte } from '../../shared/utils/categoriesEvenement'
+import { CADRAGES, CATEGORIES_EVENEMENT, categorieEvenement, positionPhoto, styleTeinte } from '../../shared/utils/categoriesEvenement'
 import { getAgendaItems, type ItemAgenda } from '../../core/agenda/agendaItems'
 import type { CadragePhoto, CategorieEvenement, Evenement } from '../../shared/types'
 
@@ -45,7 +46,7 @@ export function plage(debut: string, fin: string): string {
 /** Un événement tel qu'affiché : une occurrence (les anniversaires reviennent chaque année). */
 export interface Occ {
   id: string; titre: string; debut: string; fin: string; categorie: CategorieEvenement; photoId?: string
-  photoFocus?: CadragePhoto; heure?: string; lieu?: string; discret: boolean
+  photoFocus?: CadragePhoto; photoCadrage?: { x: number; y: number }; heure?: string; lieu?: string; discret: boolean
 }
 
 // ─── Teintes ─────────────────────────────────────────────────────────────────
@@ -53,9 +54,12 @@ export const teinteCat = (c: CategorieEvenement) => styleTeinte(CATEGORIES_EVENE
 
 // ─── Photo ───────────────────────────────────────────────────────────────────
 export function usePhoto(photoId: string | undefined, taille: TaillePhoto): string | null {
-  const [url, setUrl] = useState<string | null>(null)
+  // Bibliothèque intégrée : adresse connue tout de suite (pas de clignotement)
+  const immediate = estBib(photoId) ? adresseBib(photoId, taille) : null
+  const [url, setUrl] = useState<string | null>(immediate)
   useEffect(() => {
     let actif = true
+    if (estBib(photoId)) { setUrl(adresseBib(photoId, taille)); return }
     setUrl(null)
     if (photoId) adressePhoto(photoId, taille).then(u => { if (actif) setUrl(u) }).catch(() => {})
     return () => { actif = false }
@@ -63,12 +67,12 @@ export function usePhoto(photoId: string | undefined, taille: TaillePhoto): stri
   return url
 }
 
-export function Thumb({ o, className = '', taille = 26, grande }: { o: Pick<Occ, 'categorie' | 'photoId' | 'photoFocus'>; className?: string; taille?: number; grande?: boolean }) {
+export function Thumb({ o, className = '', taille = 26, grande }: { o: Pick<Occ, 'categorie' | 'photoId' | 'photoFocus'> & { photoCadrage?: Occ['photoCadrage'] }; className?: string; taille?: number; grande?: boolean }) {
   const url = usePhoto(o.photoId, grande ? 'couverture' : 'calendrier')
   const c = CATEGORIES_EVENEMENT[o.categorie]
   return (
     <span className={`thumb ${className}`} style={styleTeinte(c.teinte)}>
-      {url ? <img src={url} alt="" loading="lazy" style={{ objectPosition: CADRAGES[o.photoFocus ?? 'centre'] }} /> : <Icone nom={c.icone} taille={taille} trait={1.6} />}
+      {url ? <img src={url} alt="" loading="lazy" style={{ objectPosition: positionPhoto(o) }} /> : <Icone nom={c.icone} taille={taille} trait={1.6} />}
     </span>
   )
 }
@@ -207,7 +211,7 @@ export function occDeEvenement(e: Evenement, debut?: string): Occ {
   const duree = e.dateFin ? Math.max(0, dd(iso(new Date(e.dateFin)), iso(new Date(e.dateDebut)))) : 0
   return {
     id: e.id, titre: e.titre, debut: d, fin: add(d, duree), categorie: categorieEvenement(e),
-    photoId: e.photoId, photoFocus: e.photoFocus, heure: e.journeeEntiere ? undefined : e.heureDebut, lieu: e.lieu, discret: !!e.discret,
+    photoId: e.photoId, photoFocus: e.photoFocus, photoCadrage: e.photoCadrage, heure: e.journeeEntiere ? undefined : e.heureDebut, lieu: e.lieu, discret: !!e.discret,
   }
 }
 
@@ -215,13 +219,26 @@ export function occDeEvenement(e: Evenement, debut?: string): Occ {
 export function occDeItem(i: ItemAgenda): Occ {
   return {
     id: i.sourceId!, titre: i.titre, debut: i.date, fin: i.dateFin ?? i.date, categorie: i.categorie ?? 'famille',
-    photoId: i.photoId, photoFocus: i.photoFocus, heure: i.heure, lieu: i.lieu, discret: i.discret,
+    photoId: i.photoId, photoFocus: i.photoFocus, photoCadrage: i.photoCadrage, heure: i.heure, lieu: i.lieu, discret: i.discret,
   }
 }
 export function useAgenda(debut: string, fin: string): ItemAgenda[] | undefined {
   return useLiveQuery(() => getAgendaItems(debut, fin), [debut, fin])
 }
 /** Événements (occurrences) qui recouvrent un jour, les discrets à la fin. */
+/**
+ * Règle de couverture d'un jour (cahier, section 4) : ta photo avant une photo
+ * de la bibliothèque, un événement à heure avant « toute la journée », le plus
+ * tôt, puis l'ordre de création. Les périodes de plusieurs jours restent en bande
+ * et ne prennent jamais la case.
+ */
+export function ordreCouverture(evs: Occ[]): Occ[] {
+  const perso = (o: Occ) => (o.photoId && !estBib(o.photoId) ? 0 : 1)
+  return evs.map((o, i) => ({ o, i })).sort((x, y) =>
+    perso(x.o) - perso(y.o) || (x.o.heure ? 0 : 1) - (y.o.heure ? 0 : 1)
+    || (x.o.heure ?? '99').localeCompare(y.o.heure ?? '99') || x.i - y.i).map(x => x.o)
+}
+
 export function evenementsDuJour(items: ItemAgenda[], k: string): Occ[] {
   return items.filter(i => i.source === 'evenement' && i.date <= k && (i.dateFin ?? i.date) >= k)
     .map(occDeItem).sort((a, b) => (a.discret ? 1 : 0) - (b.discret ? 1 : 0) || a.debut.localeCompare(b.debut))

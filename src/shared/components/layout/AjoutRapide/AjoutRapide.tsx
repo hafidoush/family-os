@@ -18,12 +18,14 @@ import { db } from '../../../../core/db/database'
 import { newEntity } from '../../../../core/db/helpers'
 import { jourISO } from '../../../../core/agenda/agendaItems'
 import { analyserSaisie, type TypeSaisie } from '../../../../core/agenda/analyseurSaisie'
-import { ajouterAchat, ajouterElement, ajouterTache, creerEvenement, finISO, supprimer, supprimerEvenement } from '../../../../core/evenements/ficheEvenement'
+import { ajouterAchat, ajouterElement, ajouterTache, creerEvenement, finISO, photoAutomatique, supprimer, supprimerEvenement } from '../../../../core/evenements/ficheEvenement'
 import { evenementService } from '../../../../modules/famille/services/evenementService'
 import { Feuille, PucesCategories } from '../../../../modules/agenda/Feuilles'
-import { F, Icone, cap, toast } from '../../../../modules/agenda/commun'
+import { F, Icone, cap, toast, usePhoto } from '../../../../modules/agenda/commun'
+import { positionCadrage } from '../../../../core/photos/bibliotheque'
 import { CATEGORIES_EVENEMENT, styleTeinte } from '../../../utils/categoriesEvenement'
 import type { CategorieEvenement, ModuleEvenement, Pensee, Tache } from '../../../types'
+import { FeuilleCouverture, type ChoixCouverture } from '../../../../modules/agenda/Couverture'
 import { EVENEMENT_AJOUT_RAPIDE, type DetailAjoutRapide } from './ouvrirAjoutRapide'
 import '../../../../modules/agenda/agenda.css'
 
@@ -41,6 +43,8 @@ interface Etat {
   fin: string
   lieu: string
   evt: string
+  /** Couverture choisie à la main ; absente = proposée automatiquement */
+  couv?: ChoixCouverture
 }
 
 export function AjoutRapide() {
@@ -48,6 +52,7 @@ export function AjoutRapide() {
   const [texte, setTexte] = useState('')
   const [plus, setPlus] = useState(false)
   const [catOuvertes, setCatOuvertes] = useState(false)
+  const [couvOuverte, setCouvOuverte] = useState(false)
   const [e, setE] = useState<Etat>({ ctxDate: '', depuisJour: false, type: null, cat: null, date: null, heure: null, fin: '', lieu: '', evt: '' })
   const champ = useRef<HTMLInputElement>(null)
   const location = useLocation()
@@ -64,7 +69,7 @@ export function AjoutRapide() {
       const d = (x as CustomEvent<DetailAjoutRapide | undefined>).detail
       // Événement prérempli : celui passé, sinon la fiche ouverte (jamais deviné d'après la date)
       const surFiche = location.pathname.match(/\/agenda\/evenement\/([^/?]+)/)?.[1]
-      setTexte(''); setPlus(false); setCatOuvertes(false)
+      setTexte(''); setPlus(false); setCatOuvertes(false); setCouvOuverte(false)
       setE({ ctxDate: d?.date ?? jourISO(new Date()), depuisJour: !!d?.depuisJour, type: d?.onglet ?? null, cat: null, date: null, heure: null, fin: '', lieu: '', evt: d?.evenementId ?? surFiche ?? '' })
       setOuvert(true)
       window.setTimeout(() => champ.current?.focus(), 80)
@@ -74,6 +79,10 @@ export function AjoutRapide() {
   }, [location.pathname])
 
   const a = useMemo(() => analyserSaisie(texte, { date: e.ctxDate || aujourdhui, aujourdhui, depuisJour: e.depuisJour }), [texte, e.ctxDate, e.depuisJour, aujourdhui])
+  // Thème photo : celui deviné de la phrase, sauf si la catégorie a été changée à la main
+  const catAvant: CategorieEvenement = e.cat ?? a.categorie ?? (a.heure ? 'rdv' : 'famille')
+  const themePhoto = e.cat && e.cat !== a.categorie ? CATEGORIES_EVENEMENT[catAvant].theme : (a.theme ?? CATEGORIES_EVENEMENT[catAvant].theme)
+  const proposee = useLiveQuery(() => (ouvert ? photoAutomatique(themePhoto) : undefined), [ouvert, themePhoto])
   if (!ouvert) return null
 
   const fermer = () => setOuvert(false)
@@ -96,7 +105,11 @@ export function AjoutRapide() {
     x.preventDefault()
     if (!titre) return
     if (type === 'evenement') {
-      const id = await creerEvenement({ titre, categorie: cat, debut: date, fin: e.fin && e.fin > date ? e.fin : undefined, lieu: e.lieu, heure: heure || undefined })
+      const couv = e.couv ?? (proposee ? { photoId: proposee } : undefined)
+      const id = await creerEvenement({
+        titre, categorie: cat, debut: date, fin: e.fin && e.fin > date ? e.fin : undefined, lieu: e.lieu, heure: heure || undefined,
+        theme: themePhoto, photoId: couv?.photoId, photoCadrage: couv?.cadrage,
+      })
       fermer(); toast('Événement ajouté', () => supprimerEvenement(id).then(() => undefined))
       return
     }
@@ -153,6 +166,7 @@ export function AjoutRapide() {
 
         {pret && (
           <div className="aj-apercu">
+            {type === 'evenement' && <VignetteCouverture photoId={e.couv ? e.couv.photoId : proposee} cadrage={e.couv?.cadrage} teinte={c.teinte} icone={c.icone} ouvrir={() => setCouvOuverte(true)} />}
             {type !== 'idee' && <span className="aj-puce"><Icone nom="cal" taille={15} />{cap(F.short(date))}</span>}
             {heure && (type === 'evenement' || type === 'tache') && <span className="aj-puce"><Icone nom="clock" taille={15} />{heure.replace(':', ' h ').replace(' h 00', ' h')}</span>}
             {type === 'evenement' && (
@@ -164,6 +178,10 @@ export function AjoutRapide() {
             {type === 'idee' && <span className="aj-puce"><Icone nom="bulb" taille={15} />{evtChoisi ? `Idées · ${evtChoisi.titre}` : 'Dans ma tête'}</span>}
             {type === 'tache' && evtChoisi && <span className="aj-puce"><Icone nom="events" taille={15} />{evtChoisi.titre}</span>}
           </div>
+        )}
+        {couvOuverte && (
+          <FeuilleCouverture theme={themePhoto} photoId={e.couv ? e.couv.photoId : proposee} cadrage={e.couv?.cadrage}
+            fermer={() => setCouvOuverte(false)} valider={ch => maj({ couv: ch })} />
         )}
         {pret && catOuvertes && type === 'evenement' && <PucesCategories valeur={cat} choisir={k => { maj({ cat: k }); setCatOuvertes(false) }} />}
         {pret && a.raisons.length > 0 && !e.type && <p className="aj-compris">Compris ainsi : {a.raisons.join(', ')}. Tout se corrige d’un toucher.</p>}
@@ -202,5 +220,15 @@ export function AjoutRapide() {
         <button className="go press" disabled={!pret}>Ajouter</button>
       </form>
     </Feuille>
+  )
+}
+
+/** Vignette de la couverture proposée : un toucher ouvre le choix (rien n'est obligatoire). */
+function VignetteCouverture({ photoId, cadrage, teinte, icone, ouvrir }: { photoId?: string | null; cadrage?: { x: number; y: number }; teinte: string; icone: string; ouvrir: () => void }) {
+  const url = usePhoto(photoId ?? undefined, 'calendrier')
+  return (
+    <button type="button" className="aj-couv press" style={styleTeinte(teinte)} onClick={ouvrir} aria-label={photoId ? 'Changer la couverture' : 'Ajouter une couverture'}>
+      {url ? <img src={url} alt="" style={{ objectPosition: positionCadrage(cadrage, '50% 50%') }} /> : <Icone nom={photoId === null ? 'image' : icone} taille={18} />}
+    </button>
   )
 }

@@ -76,6 +76,8 @@ export function FeuilleEdition({ e, fermer, apresSuppression }: { e: Evenement; 
       titre: titre.trim(), categorie: cat, dateDebut: `${debut}T${heure || '00:00'}`,
       dateFin: fin && fin >= debut ? `${fin}T00:00` : '', journeeEntiere: !heure, heureDebut: heure,
       lieu: lieu.trim() || undefined, photoFocus: cadrage, discret,
+      // Choisir haut / centre / bas remplace le point d'intérêt placé dans la couverture
+      ...(cadrage !== (e.photoFocus ?? 'centre') ? { photoCadrage: null } : {}),
     })
     fermer()
   }

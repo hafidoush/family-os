@@ -7,11 +7,11 @@ const JOUR = { ...CTX, depuisJour: true }
 const a = (t: string, c = CTX) => analyserSaisie(t, c)
 
 describe('Analyseur de l’ajout rapide : type', () => {
-  it('« Dentiste 14h » : événement, rendez-vous, thème santé, heure lue, titre nettoyé', () => {
-    expect(a('Dentiste 14h')).toMatchObject({ type: 'evenement', titre: 'Dentiste', heure: '14:00', categorie: 'rdv', theme: 'sante', date: '2026-12-03' })
+  it('« Dentiste 14h » : événement, catégorie et thème santé, heure lue, titre nettoyé', () => {
+    expect(a('Dentiste 14h')).toMatchObject({ type: 'evenement', titre: 'Dentiste', heure: '14:00', categorie: 'sante', theme: 'sante', date: '2026-12-03' })
   })
-  it('« Cinéma avec les enfants à 15h » : événement, thème cinéma', () => {
-    expect(a('Cinéma avec les enfants à 15h')).toMatchObject({ type: 'evenement', titre: 'Cinéma avec les enfants', heure: '15:00', theme: 'cinema' })
+  it('« Cinéma avec les enfants à 15h » : événement, Sorties & loisirs, thème cinéma', () => {
+    expect(a('Cinéma avec les enfants à 15h')).toMatchObject({ type: 'evenement', titre: 'Cinéma avec les enfants', heure: '15:00', categorie: 'sorties', theme: 'cinema' })
   })
   it('« Appeler le médecin à 9h » : tâche (le verbe l’emporte), heure gardée', () => {
     expect(a('Appeler le médecin à 9h')).toMatchObject({ type: 'tache', titre: 'Appeler le médecin', heure: '09:00' })
@@ -42,6 +42,21 @@ describe('Analyseur de l’ajout rapide : type', () => {
   })
   it('« Iftar chez tata » : Ramadan avant famille', () => {
     expect(a('Iftar chez tata samedi')).toMatchObject({ type: 'evenement', categorie: 'ramadan', date: '2026-12-05' })
+  })
+})
+
+describe('Analyseur : nouvelles catégories (étape 3)', () => {
+  it('atelier → Enfants, thème créatif', () => {
+    expect(a('Atelier peinture samedi')).toMatchObject({ categorie: 'enfants', theme: 'creatif' })
+  })
+  it('préfecture → Administratif', () => {
+    expect(a('Préfecture 9h30')).toMatchObject({ type: 'evenement', categorie: 'admin', heure: '09:30' })
+  })
+  it('dîner à deux → Couple', () => {
+    expect(a('Dîner à deux vendredi')).toMatchObject({ type: 'evenement', categorie: 'couple', theme: 'couple' })
+  })
+  it('Iftar reste dans Spiritualité (identifiant ramadan inchangé)', () => {
+    expect(a('Iftar chez tata')).toMatchObject({ categorie: 'ramadan' })
   })
 })
 
