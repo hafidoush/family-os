@@ -3,8 +3,13 @@
  * Remplacent la grille « Au programme aujourd'hui ». Règle : un bloc sans
  * information utile aujourd'hui ne s'affiche pas (pas de carte vide, pas de « 0/0 »).
  *   4. La semaine en un coup d'œil  5. Prochain événement
- *   6. À ne pas oublier (3 tâches)  7. Activité du jour (mercredi et vacances)
+ *   6. À ne pas oublier (3 tâches)  6 bis. À anticiper  7. Activité du jour (mercredi et vacances)
+ *
+ * Refonte Agenda v2, étape 9 : la bande de la semaine est celle de la vue
+ * Semaine (photos comprises) et ouvre le panneau du jour commun ; « À anticiper »
+ * montre les préparatifs d'événement des 7 prochains jours.
  */
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router-dom'
 import { db } from '../../../core/db/database'
@@ -12,6 +17,10 @@ import { ajouterJours, getAgendaItems, itemsDuJour, jourISO } from '../../../cor
 import { getInfoJour } from '../../../shared/utils/calendrierScolaire'
 import { TacheService } from '../../maison/services/TacheService'
 import { Thumb } from '../../agenda/commun'
+import { BandeSemaine } from '../../agenda/Semaine'
+import { PanneauJour } from '../../agenda/PanneauJour'
+import { aAnticiper, quandAnticiper } from '../../../core/evenements/anticiper'
+import '../../agenda/agenda.css'
 import { useModeleDuJour, useMaintenant } from '../../agenda/Frise'
 import { blocEnCours, heureAffichee, minutes } from '../../../core/maSemaine/modeles'
 import { ProchainePriereAccueil } from '../../../shared/components/Prieres/Prieres'
@@ -36,8 +45,6 @@ function LigneMaintenant({ aujourdhui }: { aujourdhui: string }) {
   )
 }
 
-const LETTRES = ['D', 'L', 'M', 'M', 'J', 'V', 'S']
-
 function dansNJours(n: number): string {
   return n === 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : `Dans ${n} jours`
 }
@@ -60,7 +67,13 @@ export function AccueilAgenda() {
     .toArray()
     .then(l => l.sort((a, b) => +new Date(a.dateEcheance!) - +new Date(b.dateEcheance!)).slice(0, 3)), [aujourdhui])
 
-  const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(aujourdhui, i))
+  const anticiper = useLiveQuery(async () => {
+    const taches = await db.taches.filter(t => !!t.evenementAssocie && !t.deletedAt && !t.archive && t.statut !== 'fait' && !!t.dateEcheance).toArray()
+    const evenements = await db.evenements.bulkGet([...new Set(taches.map(t => t.evenementAssocie!))])
+    return aAnticiper(taches, evenements.filter(e => !!e) as NonNullable<typeof evenements[number]>[], aujourdhui).slice(0, 3)
+  }, [aujourdhui])
+  const [panneau, setPanneau] = useState<string | null>(null)
+
   const info = getInfoJour(new Date())
   const jourActivite = info.vacances || new Date().getDay() === 3
   const activites = jourActivite && semaine ? itemsDuJour(semaine, aujourdhui).filter(i => i.source === 'activite' && !i.fait) : []
@@ -72,25 +85,13 @@ export function AccueilAgenda() {
       {/* Prochaine prière : toujours visible, même si le bloc suivant est autre chose */}
       <ProchainePriereAccueil ouvrir={() => navigate(`/agenda/jour/${aujourdhui}`)} />
 
-      {/* 4. La semaine en un coup d'œil */}
+      {/* 4. La semaine en un coup d'œil : même bande que la vue Semaine, toucher un jour ouvre son panneau */}
       {semaine && (
-        <section className="accueil-semaine" aria-label="La semaine">
-          {jours.map(j => {
-            const [a, m, d] = j.split('-').map(Number)
-            const evt = itemsDuJour(semaine, j).find(i => i.source === 'evenement' && !i.discret && !(i.sourceId ?? '').startsWith('sortie-mercredi-'))
-            return (
-              <button key={j} type="button" className={`accueil-semaine__jour${j === aujourdhui ? ' accueil-semaine__jour--aujourdhui' : ''}`}
-                onClick={() => navigate(`/agenda/jour/${j}`)} aria-label={`${new Date(a, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${evt ? ` : ${evt.titre}` : ''}`}>
-                <span className="accueil-semaine__lettre">{LETTRES[new Date(a, m - 1, d).getDay()]}</span>
-                <span className="accueil-semaine__numero">{d}</span>
-                <span className="accueil-semaine__cadre">
-                  {evt?.categorie && <Thumb className="accueil-semaine__visuel" o={{ categorie: evt.categorie, photoId: evt.photoId, photoFocus: evt.photoFocus }} taille={14} />}
-                </span>
-              </button>
-            )
-          })}
+        <section className="ag accueil-bande" aria-label="La semaine">
+          <BandeSemaine debut={aujourdhui} items={semaine} choisi={aujourdhui} choisir={setPanneau} />
         </section>
       )}
+      {panneau && <PanneauJour k={panneau} fermer={() => setPanneau(null)} />}
 
       {/* 5. Prochain événement */}
       {prochain && (
@@ -126,6 +127,25 @@ export function AccueilAgenda() {
                 </li>
               )
             })}
+          </ul>
+        </section>
+      )}
+
+      {/* 6 bis. À anticiper : préparatifs d'événement de demain à J+7 */}
+      {!!anticiper?.length && (
+        <section className="accueil-carte">
+          <h2 className="accueil-carte__etiquette">À anticiper</h2>
+          <ul className="accueil-taches">
+            {anticiper.map(({ tache, evenement, echeance, date }) => (
+              <li key={tache.id} className="accueil-tache">
+                <button type="button" className="accueil-tache__case" role="checkbox" aria-checked={false}
+                  aria-label={`Marquer « ${tache.titre} » comme faite`} onClick={() => TacheService.completerTache(tache.id)} />
+                <button type="button" className="accueil-anticiper" onClick={() => navigate(`/agenda/evenement/${evenement.id}?date=${date}`)}>
+                  <span className="accueil-tache__titre">{tache.titre}</span>
+                  <span className="accueil-anticiper__quand">{quandAnticiper(echeance, aujourdhui)} · {evenement.titre}</span>
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
       )}

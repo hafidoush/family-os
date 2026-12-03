@@ -22,12 +22,12 @@ import {
   F, Icone, P0, Thumb, add, cap, evenementsDuJour, occDeItem, ordreCouverture, tIso, tachesDuJour, usePhoto, type Occ,
 } from './commun'
 
-// ─── Bande de 7 jours (composant unique, réutilisable sur l'accueil) ─────────
-export function BandeSemaine({ lundi, items, choisi, choisir }: { lundi: string; items: ItemAgenda[]; choisi: string; choisir: (k: string) => void }) {
+// ─── Bande de 7 jours (composant unique : vue Semaine et accueil) ────────────
+export function BandeSemaine({ debut, items, choisi, choisir }: { debut: string; items: ItemAgenda[]; choisi: string; choisir: (k: string) => void }) {
   const t = tIso()
   return (
     <div className="bs" role="tablist" aria-label="Jours de la semaine">
-      {Array.from({ length: 7 }, (_, i) => add(lundi, i)).map(k => {
+      {Array.from({ length: 7 }, (_, i) => add(debut, i)).map(k => {
         const couv = ordreCouverture(evenementsDuJour(items, k).filter(e => !e.discret && e.debut === e.fin && !estSortieDuMois(e.id)))[0]
         return <JourBande key={k} k={k} o={couv} on={k === choisi} today={k === t} choisir={() => choisir(k)} />
       })}

@@ -96,7 +96,7 @@ export function VueCalendrier() {
 
       {mode === 'week' ? (
         <div className="sem" {...swipe}>
-          <BandeSemaine lundi={semaine} items={items ?? []} choisi={jourSemaine} choisir={k => majParams(p => { p.set('jour', k); p.delete('panneau') })} />
+          <BandeSemaine debut={semaine} items={items ?? []} choisi={jourSemaine} choisir={k => majParams(p => { p.set('jour', k); p.delete('panneau') })} />
           {items && <JourSemaine k={jourSemaine} items={items} />}
         </div>
       ) : (
