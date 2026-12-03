@@ -80,9 +80,10 @@ export function AjoutRapide() {
   }, [location.pathname])
 
   const a = useMemo(() => analyserSaisie(texte, { date: e.ctxDate || aujourdhui, aujourdhui, depuisJour: e.depuisJour }), [texte, e.ctxDate, e.depuisJour, aujourdhui])
-  // Thème photo : celui deviné de la phrase, sauf si la catégorie a été changée à la main
+  // Thème photo : la situation devinée de la phrase (« Marché de Noël »), même si la catégorie change ;
+  // sinon celui de la catégorie (vide pour Administratif, Rendez-vous, Travail, Santé : l'icône suffit)
   const catAvant: CategorieEvenement = e.cat ?? a.categorie ?? (a.heure ? 'rdv' : 'famille')
-  const themePhoto = e.cat && e.cat !== a.categorie ? CATEGORIES_EVENEMENT[catAvant].theme : (a.theme ?? CATEGORIES_EVENEMENT[catAvant].theme)
+  const themePhoto = ['admin', 'sante', 'travail'].includes(catAvant) ? '' : a.theme ?? CATEGORIES_EVENEMENT[catAvant].theme
   const proposee = useLiveQuery(() => (ouvert ? photoAutomatique(themePhoto) : undefined), [ouvert, themePhoto])
   if (!ouvert) return null
 

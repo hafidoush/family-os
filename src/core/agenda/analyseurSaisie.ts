@@ -9,6 +9,7 @@
  * Les dates sont des chaînes AAAA-MM-JJ, l'heure une chaîne HH:mm.
  */
 import type { CategorieEvenement } from '../../shared/types'
+import { themePhotoDuTexte } from '../photos/bibliotheque'
 
 export type TypeSaisie = 'evenement' | 'tache' | 'achat' | 'idee'
 
@@ -49,6 +50,8 @@ const MOTS_CLES: [RegExp, CategorieEvenement, string, string][] = [
   [/\bfete\b.*\b(famille|mamie|papi|cousins?|cousines?|tata|tonton)\b|\b(famille|mamie|papi|cousins?|cousines?)\b.*\bfete\b/, 'famille', 'famille', 'fête de famille'],
   [/\b(mariage|henne|fete|soiree a theme)\b/, 'mariage', 'mariage', 'fête'],
   [/\b(spectacle|kermesse|reunion (des )?parents|ecole|maitresse)\b/, 'ecole', 'spectacle', 'école'],
+  // « Préfecture titre de séjour » : une démarche, pas un voyage
+  [/\b(prefecture|(titre|carte) de sejour)\b/, 'admin', 'rdv', 'démarche'],
   [/\b(train|gare|tgv)\b/, 'voyage', 'train', 'train'],
   [/\b(voyage|sejour|valise|depart)\b|\b(vacances|week-?end) a\b/, 'voyage', 'voyage', 'voyage'],
   [/\b(ramadan|aid|mosquee|iftar|tarawih)\b/, 'ramadan', 'ramadan', 'ramadan'],
@@ -62,9 +65,9 @@ const MOTS_CLES: [RegExp, CategorieEvenement, string, string][] = [
 ]
 
 /** Thème photo deviné d'un titre (« Anniversaire Amel » → anniversaire), sinon undefined. */
+/** Thème photo d'un titre (bibliothèque v2 : une photo par situation, indépendante de la catégorie). */
 export function themeDuTitre(titre: string): string | undefined {
-  const n = normaliser(titre)
-  return MOTS_CLES.find(([re]) => re.test(n))?.[2]
+  return themePhotoDuTexte(normaliser(titre))
 }
 
 const VERBES = /^(appeler|commander|reserver|envoyer|payer|ranger|rendre|verifier|penser a|prendre|faire|nettoyer|rassembler|confirmer|preparer|ecrire|imprimer|telecharger|chercher|laver|trier|repondre|inscrire|relancer|recuperer|deposer|signer|emporter|apporter|offrir|emballer|decorer|planifier|organiser)\b/
@@ -147,7 +150,10 @@ export function analyserSaisie(texte: string, ctx: ContexteSaisie): AnalyseSaisi
   }
 
   const kw = MOTS_CLES.find(([re]) => re.test(n))
-  if (kw) { r.categorie = kw[1]; r.theme = kw[2] }
+  if (kw) r.categorie = kw[1]
+  // Démarches, santé, travail : jamais de photo, l'icône suffit
+  const themePhoto = kw && ['admin', 'sante', 'travail'].includes(kw[1]) ? undefined : themePhotoDuTexte(n)
+  if (themePhoto) r.theme = themePhoto
 
   // Idée (« Idée : … », « Et si… ») : sans date, sauf depuis un jour où elle devient une tâche
   const idee = IDEE.exec(n)
@@ -191,7 +197,7 @@ export function analyserSaisie(texte: string, ctx: ContexteSaisie): AnalyseSaisi
   // Mot-clé ou heure : un événement
   if (kw || r.heure) {
     r.type = 'evenement'
-    if (!kw) { r.categorie = 'rdv'; r.theme = 'rdv' }
+    if (!kw) r.categorie = 'rdv'
     r.raisons.unshift(kw ? `mot-clé « ${kw[3]} »` : 'horaire sans verbe d’action')
     return r
   }

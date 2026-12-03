@@ -58,7 +58,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'photos-bibliotheque',
-              expiration: { maxEntries: 200 },
+              expiration: { maxEntries: 300 }, // v2 : 71 situations + les 48 photos v1, en deux tailles
               cacheableResponse: { statuses: [0, 200] },
             },
           },

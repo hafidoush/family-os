@@ -10,7 +10,7 @@
  * Toute suppression est douce (corbeille) et peut être annulée.
  */
 import { SANS_PHOTO } from '../photos/photoEvenement'
-import { THEMES_PHOTO, choisirPhoto } from '../photos/bibliotheque'
+import { choisirPhoto, themeActuel } from '../photos/bibliotheque'
 import { db } from '../db/database'
 import { newEntity, softDeleteFields, withUpdate } from '../db/helpers'
 import { memeNom } from '../produits/nomsProduits'
@@ -49,8 +49,8 @@ const TYPE_PAR_CATEGORIE: Partial<Record<CategorieEvenement, Evenement['type']>>
   sante: 'rendez_vous', admin: 'rendez_vous', travail: 'rendez_vous',
 }
 
-/** Photo de la bibliothèque la moins récemment utilisée du thème (attribution à la création seulement). */
-export async function photoAutomatique(theme: string): Promise<string> {
+/** Photo de la bibliothèque pour ce thème (attribution à la création seulement) ; aucune pour un thème sans photo. */
+export async function photoAutomatique(theme: string): Promise<string | undefined> {
   return choisirPhoto(theme, await db.evenements.toArray())
 }
 
@@ -63,10 +63,11 @@ export async function creerEvenement(d: {
   photoId?: string | null
   photoCadrage?: { x: number; y: number }
 }): Promise<string> {
-  const theme = d.theme && d.theme in THEMES_PHOTO ? d.theme : CATEGORIES_EVENEMENT[d.categorie].theme
-  const photoId = d.photoId === undefined ? await photoAutomatique(theme) : d.photoId
+  const theme = themeActuel(d.theme) ?? CATEGORIES_EVENEMENT[d.categorie].theme
+  // « Sans couverture » choisi : SANS_PHOTO ; aucune photo pour ce thème : rien (l'icône s'affiche)
+  const photoId = d.photoId === null ? SANS_PHOTO : d.photoId ?? await photoAutomatique(theme)
   return evenementService.create({
-    theme, photoId: photoId ?? SANS_PHOTO, photoCadrage: d.photoCadrage,
+    theme: theme || undefined, photoId, photoCadrage: d.photoCadrage,
     titre: d.titre.trim(), type: TYPE_PAR_CATEGORIE[d.categorie] ?? 'evenement', categorie: d.categorie,
     dateDebut: `${d.debut}T${d.heure || '00:00'}`, dateFin: d.fin && d.fin > d.debut ? `${d.fin}T00:00` : undefined,
     journeeEntiere: !d.heure, heureDebut: d.heure || undefined, lieu: d.lieu?.trim() || undefined, recurrence: false,

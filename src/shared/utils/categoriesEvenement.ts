@@ -13,6 +13,7 @@ export interface InfoCategorie {
   /** Teinte de la palette (variables --ag-<teinte>-fond / -bord / -encre) */
   teinte: string
   /** Thème photo par défaut (bibliothèque intégrée) */
+  /** Thème photo par défaut ; vide = pas de photo, l'icône suffit (Administratif, Rendez-vous, Travail, Santé) */
   theme: string
   /** Modules créés avec l'événement */
   modulesParDefaut: ModuleEvenement[]
@@ -20,21 +21,21 @@ export interface InfoCategorie {
 
 export const CATEGORIES_EVENEMENT: Record<CategorieEvenement, InfoCategorie> = {
   // Ordre d'affichage du sélecteur (maquette validée le 03/12)
-  famille: { libelle: 'Famille',             icone: 'heart',     teinte: 'violet',  theme: 'famille',      modulesParDefaut: ['checklist', 'valises', 'prep', 'programme'] },
-  enfants: { libelle: 'Enfants',             icone: 'teddy',     teinte: 'ambre',   theme: 'creatif',      modulesParDefaut: ['checklist', 'prep', 'programme'] },
-  couple:  { libelle: 'Couple',              icone: 'star',      teinte: 'rose',    theme: 'couple',       modulesParDefaut: ['checklist', 'idees', 'programme'] },
-  moi:     { libelle: 'Pour moi',            icone: 'sun',       teinte: 'lavande', theme: 'cosy',         modulesParDefaut: ['checklist'] },
+  famille: { libelle: 'Famille',             icone: 'heart',     teinte: 'violet',  theme: 'repas-familial',      modulesParDefaut: ['checklist', 'valises', 'prep', 'programme'] },
+  enfants: { libelle: 'Enfants',             icone: 'teddy',     teinte: 'ambre',   theme: 'peinture',      modulesParDefaut: ['checklist', 'prep', 'programme'] },
+  couple:  { libelle: 'Couple',              icone: 'star',      teinte: 'rose',    theme: 'diner-amoureux',       modulesParDefaut: ['checklist', 'idees', 'programme'] },
+  moi:     { libelle: 'Pour moi',            icone: 'sun',       teinte: 'lavande', theme: 'detente',         modulesParDefaut: ['checklist'] },
   sorties: { libelle: 'Sorties & loisirs',   icone: 'tree',      teinte: 'vert',    theme: 'nature',       modulesParDefaut: ['checklist', 'prep', 'programme', 'budget'] },
-  maison:  { libelle: 'Maison & cosy',       icone: 'home',      teinte: 'orange',  theme: 'cosy',         modulesParDefaut: ['checklist', 'courses', 'idees', 'programme', 'invites'] },
-  mariage: { libelle: 'Mariage & fête',      icone: 'rings',     teinte: 'rose',    theme: 'mariage',      modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
-  anniv:   { libelle: 'Anniversaire',        icone: 'cake',      teinte: 'ambre',   theme: 'anniversaire', modulesParDefaut: ['checklist', 'invites', 'courses', 'idees', 'programme', 'budget'] },
-  voyage:  { libelle: 'Voyages & déplacements', icone: 'car',    teinte: 'ciel',    theme: 'voyage',       modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
+  maison:  { libelle: 'Maison & cosy',       icone: 'home',      teinte: 'orange',  theme: 'cocooning',         modulesParDefaut: ['checklist', 'courses', 'idees', 'programme', 'invites'] },
+  mariage: { libelle: 'Mariage & fête',      icone: 'rings',     teinte: 'rose',    theme: 'soiree-festive',      modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
+  anniv:   { libelle: 'Anniversaire',        icone: 'cake',      teinte: 'ambre',   theme: 'gateau-anniversaire', modulesParDefaut: ['checklist', 'invites', 'courses', 'idees', 'programme', 'budget'] },
+  voyage:  { libelle: 'Voyages & déplacements', icone: 'car',    teinte: 'ciel',    theme: 'valises',       modulesParDefaut: ['checklist', 'valises', 'prep', 'programme', 'budget'] },
   ramadan: { libelle: 'Spiritualité & fêtes religieuses', icone: 'moon', teinte: 'lavande', theme: 'ramadan', modulesParDefaut: ['checklist', 'courses', 'programme', 'idees'] },
-  ecole:   { libelle: 'École',               icone: 'school',    teinte: 'vert',    theme: 'spectacle',    modulesParDefaut: ['checklist', 'prep'] },
-  sante:   { libelle: 'Santé',               icone: 'sante',     teinte: 'ciel',    theme: 'sante',        modulesParDefaut: [] },
-  admin:   { libelle: 'Administratif',       icone: 'doc',       teinte: 'gris',    theme: 'rdv',          modulesParDefaut: ['checklist'] },
-  travail: { libelle: 'Travail & projets',   icone: 'briefcase', teinte: 'gris',    theme: 'rdv',          modulesParDefaut: ['checklist', 'programme'] },
-  rdv:     { libelle: 'Rendez-vous',         icone: 'clock',     teinte: 'gris',    theme: 'rdv',          modulesParDefaut: [] },
+  ecole:   { libelle: 'École',               icone: 'school',    teinte: 'vert',    theme: 'rentree',    modulesParDefaut: ['checklist', 'prep'] },
+  sante:   { libelle: 'Santé',               icone: 'sante',     teinte: 'ciel',    theme: '',        modulesParDefaut: [] },
+  admin:   { libelle: 'Administratif',       icone: 'doc',       teinte: 'gris',    theme: '',          modulesParDefaut: ['checklist'] },
+  travail: { libelle: 'Travail & projets',   icone: 'briefcase', teinte: 'gris',    theme: '',          modulesParDefaut: ['checklist', 'programme'] },
+  rdv:     { libelle: 'Rendez-vous',         icone: 'clock',     teinte: 'gris',    theme: '',          modulesParDefaut: [] },
 }
 
 /** Catégories « légères » : la fiche reste simple tant qu'aucun espace n'est ajouté. */

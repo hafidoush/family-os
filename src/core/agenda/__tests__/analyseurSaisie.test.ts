@@ -7,8 +7,9 @@ const JOUR = { ...CTX, depuisJour: true }
 const a = (t: string, c = CTX) => analyserSaisie(t, c)
 
 describe('Analyseur de l’ajout rapide : type', () => {
-  it('« Dentiste 14h » : événement, catégorie et thème santé, heure lue, titre nettoyé', () => {
-    expect(a('Dentiste 14h')).toMatchObject({ type: 'evenement', titre: 'Dentiste', heure: '14:00', categorie: 'sante', theme: 'sante', date: '2026-12-03' })
+  it('« Dentiste 14h » : événement santé, heure lue, titre nettoyé, pas de photo (l’icône suffit)', () => {
+    expect(a('Dentiste 14h')).toMatchObject({ type: 'evenement', titre: 'Dentiste', heure: '14:00', categorie: 'sante', date: '2026-12-03' })
+    expect(a('Dentiste 14h').theme).toBeUndefined()
   })
   it('« Cinéma avec les enfants à 15h » : événement, Sorties & loisirs, thème cinéma', () => {
     expect(a('Cinéma avec les enfants à 15h')).toMatchObject({ type: 'evenement', titre: 'Cinéma avec les enfants', heure: '15:00', categorie: 'sorties', theme: 'cinema' })
@@ -48,7 +49,7 @@ describe('Analyseur de l’ajout rapide : type', () => {
     expect(a('Réunion 18h30')).toMatchObject({ type: 'evenement', heure: '18:30', categorie: 'rdv', titre: 'Réunion' })
   })
   it('« Visite chez mamie » : événement famille', () => {
-    expect(a('Visite chez mamie')).toMatchObject({ type: 'evenement', categorie: 'famille', theme: 'famille' })
+    expect(a('Visite chez mamie')).toMatchObject({ type: 'evenement', categorie: 'famille', theme: 'visite-familiale' })
   })
   it('« Iftar chez tata » : Ramadan avant famille', () => {
     expect(a('Iftar chez tata samedi')).toMatchObject({ type: 'evenement', categorie: 'ramadan', date: '2026-12-05' })
@@ -56,14 +57,16 @@ describe('Analyseur de l’ajout rapide : type', () => {
 })
 
 describe('Analyseur : nouvelles catégories (étape 3)', () => {
-  it('atelier → Enfants, thème créatif', () => {
-    expect(a('Atelier peinture samedi')).toMatchObject({ categorie: 'enfants', theme: 'creatif' })
+  it('atelier → Enfants, photo Peinture', () => {
+    expect(a('Atelier peinture samedi')).toMatchObject({ categorie: 'enfants', theme: 'peinture' })
   })
   it('préfecture → Administratif', () => {
     expect(a('Préfecture 9h30')).toMatchObject({ type: 'evenement', categorie: 'admin', heure: '09:30' })
+    expect(a('Préfecture titre de séjour lundi')).toMatchObject({ categorie: 'admin' })
+    expect(a('Préfecture titre de séjour lundi').theme).toBeUndefined()
   })
   it('dîner à deux → Couple', () => {
-    expect(a('Dîner à deux vendredi')).toMatchObject({ type: 'evenement', categorie: 'couple', theme: 'couple' })
+    expect(a('Dîner à deux vendredi')).toMatchObject({ type: 'evenement', categorie: 'couple', theme: 'diner-amoureux' })
   })
   it('Iftar reste dans Spiritualité (identifiant ramadan inchangé)', () => {
     expect(a('Iftar chez tata')).toMatchObject({ categorie: 'ramadan' })

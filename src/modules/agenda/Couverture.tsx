@@ -1,14 +1,20 @@
 /**
  * Choix de la couverture (refonte Agenda v2, étape 3, maquette « Couverture ») :
- * les 3 photos du thème, ta photothèque, ou aucune couverture. Une seule image
+ * bibliothèque v2 : une photo par situation, rangées en 11 groupes (Famille,
+ * Enfants, Sorties…) ; ta photothèque, ou aucune couverture. Une seule image
  * source : toucher une vignette place le point d'intérêt, les 3 cadrages suivent.
  * Rien n'est enregistré ici : `valider` rend le choix à l'écran qui l'a ouvert.
  */
 import { useRef, useState } from 'react'
 import { ajouterPhoto } from '../../core/photos/photosEvenements'
-import { THEMES_PHOTO, adresseBib, lireRef, photosDuTheme, positionCadrage } from '../../core/photos/bibliotheque'
+import { GROUPE_THEME, THEMES_PHOTO, adresseBib, lireRef, photosDuTheme, positionCadrage, themeActuel } from '../../core/photos/bibliotheque'
+import { CATEGORIES_EVENEMENT } from '../../shared/utils/categoriesEvenement'
+import type { CategorieEvenement } from '../../shared/types'
 import { Feuille } from './Feuilles'
 import { Icone, toast, usePhoto } from './commun'
+
+/** Groupes de la bibliothèque, dans l'ordre des catégories (sans celles qui n'ont pas de photo). */
+const GROUPES = (Object.keys(CATEGORIES_EVENEMENT) as CategorieEvenement[]).filter(c => Object.values(GROUPE_THEME).includes(c as never))
 
 export interface ChoixCouverture { photoId: string | null; cadrage?: { x: number; y: number } }
 
@@ -16,8 +22,10 @@ export function FeuilleCouverture({ theme, photoId, cadrage, valider, fermer }: 
   theme: string; photoId: string | null | undefined; cadrage?: { x: number; y: number }
   valider: (c: ChoixCouverture) => void; fermer: () => void
 }) {
-  const depart = (photoId && lireRef(photoId)?.theme) || (theme in THEMES_PHOTO ? theme : 'rdv')
-  const [th, setTh] = useState(depart)
+  // Groupe ouvert au départ : celui de la photo actuelle, sinon celui du thème proposé
+  const depart = themeActuel(photoId ? lireRef(photoId)?.theme : undefined) ?? themeActuel(theme) ?? 'repas-familial'
+  const [groupe, setGroupe] = useState<CategorieEvenement>(GROUPE_THEME[depart] ?? 'famille')
+  const themesDuGroupe = Object.keys(THEMES_PHOTO).filter(k => GROUPE_THEME[k] === groupe)
   const [sel, setSel] = useState<string | null>(photoId ?? null)
   const [point, setPoint] = useState(cadrage)
   const [envoi, setEnvoi] = useState(false)
@@ -38,22 +46,23 @@ export function FeuilleCouverture({ theme, photoId, cadrage, valider, fermer }: 
   return (
     <Feuille fermer={fermer} label="Choisir la couverture" className="cv">
       <div className="pj-tete">
-        <div><small>Couverture · {THEMES_PHOTO[th]}</small><h2>Choisis une photo</h2></div>
+        <div><small>Couverture · {CATEGORIES_EVENEMENT[groupe].libelle}</small><h2>Choisis une photo</h2></div>
         <button type="button" className="pj-x press" onClick={fermer} aria-label="Fermer"><Icone nom="x" taille={18} trait={2.2} /></button>
       </div>
 
-      <div className="cv-grille">
-        {photosDuTheme(th).map((id, i) => (
-          <button key={id} type="button" className={`press${sel === id ? ' on' : ''}`} onClick={() => choisir(id)} aria-label={`Photo ${i + 1}`} aria-pressed={sel === id}>
-            <img src={adresseBib(id, 'calendrier')!} alt="" />
-          </button>
+      <div className="cv-themes" role="list" aria-label="Groupes de photos">
+        {GROUPES.map(g => (
+          <button key={g} type="button" role="listitem" className={`press${g === groupe ? ' on' : ''}`} onClick={() => setGroupe(g)}>{CATEGORIES_EVENEMENT[g].libelle}</button>
         ))}
       </div>
 
-      <div className="cv-themes" role="list" aria-label="Autres thèmes">
-        {Object.entries(THEMES_PHOTO).map(([k, n]) => (
-          <button key={k} type="button" role="listitem" className={`press${k === th ? ' on' : ''}`} onClick={() => setTh(k)}>{n}</button>
-        ))}
+      <div className="cv-grille" style={{ marginTop: 10 }}>
+        {themesDuGroupe.map(k => photosDuTheme(k).map(id => (
+          <button key={id} type="button" className={`press${sel === id ? ' on' : ''}`} onClick={() => choisir(id)} aria-label={THEMES_PHOTO[k]} aria-pressed={sel === id}>
+            <img src={adresseBib(id, 'calendrier')!} alt="" />
+            <span className="cv-nom">{THEMES_PHOTO[k]}</span>
+          </button>
+        )))}
       </div>
 
       <div className="cv-actions">
