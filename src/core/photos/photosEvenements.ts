@@ -93,6 +93,7 @@ export async function envoyerPhotosEnAttente(): Promise<number> {
 export async function adressePhoto(photoId: string, taille: TaillePhoto): Promise<string | null> {
   // Photo de la bibliothèque intégrée : un fichier de l'app, jamais le cloud
   if (estBib(photoId)) return adresseBib(photoId, taille)
+  if (photoId === 'sans') return null // couverture retirée volontairement (SANS_PHOTO)
   const locale = await db.photosEnAttente.get(photoId)
   if (locale) return URL.createObjectURL(locale[taille])
   const { data: { session } } = await supabase.auth.getSession()

@@ -2,6 +2,7 @@
  * Agenda — briques communes, reprises du prototype « Notre vie de famille ».
  * Couleurs : palette Family OS (fond transparent, contour, texte foncé).
  */
+import { photoAffichee, estSansPhoto } from '../../core/photos/photoEvenement'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createPortal } from 'react-dom'
@@ -55,6 +56,7 @@ export const teinteCat = (c: CategorieEvenement) => styleTeinte(CATEGORIES_EVENE
 // ─── Photo ───────────────────────────────────────────────────────────────────
 export function usePhoto(photoId: string | undefined, taille: TaillePhoto): string | null {
   // Bibliothèque intégrée : adresse connue tout de suite (pas de clignotement)
+  if (estSansPhoto(photoId)) photoId = undefined
   const immediate = estBib(photoId) ? adresseBib(photoId, taille) : null
   const [url, setUrl] = useState<string | null>(immediate)
   useEffect(() => {
@@ -211,7 +213,7 @@ export function occDeEvenement(e: Evenement, debut?: string): Occ {
   const duree = e.dateFin ? Math.max(0, dd(iso(new Date(e.dateFin)), iso(new Date(e.dateDebut)))) : 0
   return {
     id: e.id, titre: e.titre, debut: d, fin: add(d, duree), categorie: categorieEvenement(e),
-    photoId: e.photoId, photoFocus: e.photoFocus, photoCadrage: e.photoCadrage, heure: e.journeeEntiere ? undefined : e.heureDebut, lieu: e.lieu, discret: !!e.discret,
+    photoId: photoAffichee(e), photoFocus: e.photoFocus, photoCadrage: e.photoCadrage, heure: e.journeeEntiere ? undefined : e.heureDebut, lieu: e.lieu, discret: !!e.discret,
   }
 }
 

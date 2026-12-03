@@ -57,7 +57,9 @@ const hh = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${Stri
 /** « 09:30 » → « 9 h 30 », « 15:00 » → « 15 h » */
 const fh = (h: string) => { const [a, b] = h.split(':'); return `${Number(a)} h${b && b !== '00' ? ` ${b}` : ''}` }
 
-export function JourSemaine({ k, items }: { k: string; items: ItemAgenda[] }) {
+/** pleinePage : sur la page « Journée complète », la date est déjà en titre
+ *  et les tâches ont leur propre liste à cocher, on ne les répète pas. */
+export function JourSemaine({ k, items, pleinePage }: { k: string; items: ItemAgenda[]; pleinePage?: boolean }) {
   const navigate = useNavigate()
   const { modele } = useModeleDuJour(k)
   const prieres = useHorairesJour(k)
@@ -76,10 +78,12 @@ export function JourSemaine({ k, items }: { k: string; items: ItemAgenda[] }) {
 
   return (
     <>
-      <div className="sj-tete">
-        <h2>{cap(F.long(k))}</h2>
-        <button type="button" className="link press" onClick={() => navigate(`/agenda/jour/${k}`)}>Journée complète</button>
-      </div>
+      {!pleinePage && (
+        <div className="sj-tete">
+          <h2>{cap(F.long(k))}</h2>
+          <button type="button" className="link press" onClick={() => navigate(`/agenda/jour/${k}`)}>Journée complète</button>
+        </div>
+      )}
       <div className="sj-pills">
         <span className="sj-pill" style={styleTeinte(t.type === 'ecole' ? 'vert' : 'ambre')}>{typeJour}</span>
         {periodes.map(p => (
@@ -96,7 +100,7 @@ export function JourSemaine({ k, items }: { k: string; items: ItemAgenda[] }) {
           ))}
         </div>
       )}
-      {taches.length > 0 && <>
+      {!pleinePage && taches.length > 0 && <>
         <div className="sj-chips">
           {taches.map(x => <span key={x.cle} className="sj-chip"><Icone nom="todo" taille={14} />{x.titre}</span>)}
         </div>

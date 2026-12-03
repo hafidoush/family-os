@@ -1,20 +1,22 @@
 /**
- * Page du jour (prototype) + ce que Family OS sait de la journée :
+ * Page « Journée complète » : même présentation que la vue Semaine
+ * (bande de 7 jours, frise horaire), plus ce que Family OS sait de la journée :
  * repas, activité (mercredi et vacances), vacances et fériés en ligne discrète.
  */
 import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../core/db/database'
 import { modifierElement } from '../../core/evenements/ficheEvenement'
 import { TacheService } from '../maison/services/TacheService'
-import { getInfoJour, typeDeJour } from '../../shared/utils/calendrierScolaire'
+import { getInfoJour } from '../../shared/utils/calendrierScolaire'
 import { estSortieDuMois } from '../../core/agenda/calendrierScolaireAgenda'
 import { PHRASE_FIN } from '../../core/maSemaine/contenus'
-import { Frise, ResumeJournee } from './Frise'
-import { CATEGORIES_EVENEMENT, styleTeinte } from '../../shared/utils/categoriesEvenement'
+import { ResumeJournee } from './Frise'
+import { BandeSemaine, JourSemaine } from './Semaine'
+import { styleTeinte } from '../../shared/utils/categoriesEvenement'
 import { ouvrirAjoutRapide } from '../../shared/components/layout/AjoutRapide/ouvrirAjoutRapide'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  Ck, F, Icone, P0, Page, Thumb, add, cap, evenementsDuJour, monday, tIso, tachesDuJour, useAgenda,
+  Ck, F, Icone, P0, Page, add, cap, evenementsDuJour, monday, tIso, tachesDuJour, useAgenda,
 } from './commun'
 import { Ligne } from './Modules'
 import { LignePrieresJour } from '../../shared/components/Prieres/Prieres'
@@ -31,17 +33,7 @@ export function PageJour() {
   const items = useAgenda(ws, add(ws, 6))
   const evs = items ? evenementsDuJour(items, k).filter(e => !e.discret) : []
   const taches = items ? tachesDuJour(items, k) : []
-  const t = typeDeJour(P0(k))
   const sortie = items?.find(i => i.source === 'evenement' && i.sourceId && estSortieDuMois(i.sourceId) && i.date === k)
-  const bandeaux: { cle: string; icone: string; titre: string; sous?: string; style: React.CSSProperties; ouvrir?: () => void }[] = [
-    ...(t.vacances ? [{ cle: 'vac', icone: 'backpack', titre: t.vacances, sous: 'planning des jours à la maison', style: styleTeinte('ambre') }] : []),
-    ...(t.ferie ? [{ cle: 'ferie', icone: 'cal', titre: `Férié : ${t.ferie}`, sous: 'pas d\u2019école', style: styleTeinte('ambre') }] : []),
-    ...(sortie ? [{ cle: 'sortie', icone: 'party', titre: sortie.titre, sous: 'la sortie du mois', style: styleTeinte('vert'), ouvrir: () => navigate(`/agenda/evenement/${sortie.sourceId}?date=${k}`) }] : []),
-    ...(items ? evenementsDuJour(items, k).filter(e => e.discret && !e.id.startsWith('vacances-') && !e.id.startsWith('ferie-'))
-      .map(e => ({ cle: e.id, icone: CATEGORIES_EVENEMENT[e.categorie].icone, titre: e.titre, sous: 'période', style: styleTeinte(CATEGORIES_EVENEMENT[e.categorie].teinte), ouvrir: () => navigate(`/agenda/evenement/${e.id}?date=${e.debut}`) })) : []),
-  ]
-  // Sans heure ou sur plusieurs jours : en bandeau ; avec heure : dans la frise
-  const joursEntiers = evs.filter(e => !estSortieDuMois(e.id) && (!e.heure || e.debut !== e.fin))
   const programme = items ? items.filter(i => i.source === 'programme' && i.date === k) : []
   const repas = items ? items.filter(i => i.source === 'repas' && i.date === k).sort((a, b) => ORDRE_REPAS.indexOf(a.repas!) - ORDRE_REPAS.indexOf(b.repas!)) : []
   const info = getInfoJour(P0(k))
@@ -78,35 +70,23 @@ export function PageJour() {
       <LignePrieresJour date={k} />
       <div className="mut">{evs.length} événement{evs.length > 1 ? 's' : ''} · {left} tâche{left > 1 ? 's' : ''} à faire</div>
 
-      <div className="strip">
-        {Array.from({ length: 7 }, (_, i) => add(ws, i)).map(d => {
-          const has = items ? evenementsDuJour(items, d).length > 0 || tachesDuJour(items, d).length > 0 : false
-          return (
-            <button key={d} type="button" className={`press${d === k ? ' on' : ''}${has ? ' has' : ''}`} onClick={() => aller(d)}>
-              <small>{F.wd(d).charAt(0).toUpperCase()}</small><b>{P0(d).getDate()}</b>
-              <small className="ms-type">{(() => { const t = typeDeJour(P0(d)); return t.type === 'ecole' ? 'ÉCOLE' : t.vacances ? 'VAC.' : 'MAISON' })()}</small>
-            </button>
-          )
-        })}
+      {/* Même présentation que la vue Semaine : bande de 7 jours, puis la frise horaire */}
+      <div className="sem">
+        <BandeSemaine debut={ws} items={items ?? []} choisi={k} choisir={aller} />
+        {sortie && (
+          <button type="button" className="ms-bandeau press" style={styleTeinte('vert')} onClick={() => navigate(`/agenda/evenement/${sortie.sourceId}?date=${k}`)}>
+            <Icone nom="party" taille={20} /><span><b>{sortie.titre}</b> · la sortie du mois</span>
+          </button>
+        )}
+        {items && <JourSemaine k={k} items={items} pleinePage />}
       </div>
-      {/* Bandeaux : vacances, férié, sortie du mois, puis les événements sans heure ou sur plusieurs jours */}
-      {bandeaux.map(b => (
-        <button key={b.cle} type="button" className="ms-bandeau press" style={b.style} onClick={b.ouvrir} disabled={!b.ouvrir}>
-          <Icone nom={b.icone} taille={20} /><span><b>{b.titre}</b>{b.sous ? ` · ${b.sous}` : ''}</span>
-        </button>
-      ))}
-      {joursEntiers.map(e => (
-        <button key={e.id + e.debut} type="button" className="ms-bandeau press" style={{ background: 'var(--surface)', boxShadow: 'var(--sh-card)' }}
-          onClick={() => navigate(`/agenda/evenement/${e.id}?date=${e.debut}`)}>
-          <Thumb o={e} className="ms-evt__vignette" taille={16} />
-          <span><b>{e.titre}</b> · {e.debut !== e.fin ? `jusqu'au ${F.dm(e.fin)}` : 'toute la journée'}</span>
-        </button>
-      ))}
 
       <ResumeJournee k={k} />
 
-      <div className="sec"><h2>La journée</h2></div>
-      {items && <Frise k={k} items={items} />}
+      {repas.length > 0 && <>
+        <div className="sec"><h2>Au menu</h2></div>
+        <div className="list">{repas.map(r => <Ligne key={r.cle} titre={r.titre} sous={NOMS_REPAS[r.repas!]} style={{ paddingLeft: 14 }} ouvrir={() => navigate('/cuisine')} />)}</div>
+      </>}
 
       <div className="sec" style={{ alignItems: 'center' }}>
         <h2>À faire ce jour</h2>

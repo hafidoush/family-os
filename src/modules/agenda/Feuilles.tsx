@@ -2,6 +2,7 @@
  * Fenêtres du bas (prototype) : fond assombri à 38 %, panneau arrondi de 28 px
  * qui monte en 300 ms, poignée de 36 × 4 px.
  */
+import { SANS_PHOTO, estSansPhoto } from '../../core/photos/photoEvenement'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { evenementService } from '../famille/services/evenementService'
@@ -198,7 +199,7 @@ export function FeuilleEdition({ e, occurrence, ouvrir, fermer, apresSuppression
                 <input className="fld" type="date" value={jusquau} min={debut} onChange={x => setJusquau(x.target.value)} aria-label="Répéter jusqu’au" />
               </>
             )}
-            {e.photoId && p === 'serie' && (
+            {e.photoId && !estSansPhoto(e.photoId) && p === 'serie' && (
               <>
                 <label className="lbl">Cadrage de la photo</label>
                 <div className="seg" style={{ marginBottom: 12 }}>
@@ -215,8 +216,8 @@ export function FeuilleEdition({ e, occurrence, ouvrir, fermer, apresSuppression
               </button>
             )}
             <button className="go press" style={{ marginTop: 16 }}>Enregistrer</button>
-            {e.photoId && p === 'serie' && (
-              <button type="button" className="go soft press" onClick={async () => { await evenementService.update(e.id, { photoId: null }); fermer() }}>Retirer la photo</button>
+            {e.photoId && !estSansPhoto(e.photoId) && p === 'serie' && (
+              <button type="button" className="go soft press" onClick={async () => { await evenementService.update(e.id, { photoId: SANS_PHOTO }); fermer() }}>Retirer la photo</button>
             )}
             {p === 'serie' && (
               <button type="button" className="danger-link" onClick={async () => {

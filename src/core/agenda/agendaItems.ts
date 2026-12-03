@@ -13,6 +13,7 @@
  */
 import { db } from '../db/database'
 import { estBib, photoPourRang } from '../photos/bibliotheque'
+import { photoAffichee } from '../photos/photoEvenement'
 import type { CategorieEvenement, ElementEvenement, Evenement, Menu, MenuSlot, PlanificationActivite, Tache, TypeRepas } from '../../shared/types'
 import { categorieEvenement, estDiscret } from '../../shared/utils/categoriesEvenement'
 import { periodesScolaires } from '../../shared/utils/calendrierScolaire'
@@ -210,7 +211,7 @@ export function projeterAgenda(s: SourcesAgenda, debut: string, fin: string): It
       items.push({
         cle: `evenement:${e.id}:${jour}`, source: 'evenement', sourceId: e.id,
         date: jour, dateFin: duree ? ajouterJours(jour, duree) : undefined,
-        titre, heure, heureFin: e.journeeEntiere ? undefined : e.heureFin, lieu: e.lieu, categorie: categorieEvenement(e), couleur: e.couleur, photoId: estBib(e.photoId) ? photoPourRang(e.photoId, occurrences(e, jourISO(debutEvt), jour).length - 1) : e.photoId, photoFocus: e.photoFocus, photoCadrage: e.photoCadrage,
+        titre, heure, heureFin: e.journeeEntiere ? undefined : e.heureFin, lieu: e.lieu, categorie: categorieEvenement(e), couleur: e.couleur, photoId: (p => (estBib(p) ? photoPourRang(p, occurrences(e, jourISO(debutEvt), jour).length - 1) : p))(photoAffichee(e)), photoFocus: e.photoFocus, photoCadrage: e.photoCadrage,
         discret: estDiscret(e),
       })
     }

@@ -3,6 +3,7 @@
  * (couverture, titre, date, lieu, notes, « Organiser davantage ») ; sinon
  * prochaine action, cartes avec de vrais compteurs, ajout intelligent.
  */
+import { SANS_PHOTO, estSansPhoto, photoAffichee } from '../../core/photos/photoEvenement'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -40,7 +41,7 @@ export function FicheEvenement() {
   const contenu = useContenu(id, occ)
   const [feuille, setFeuille] = useState<'edition' | 'modules' | null>(null)
   const [couverture, setCouverture] = useState(false)
-  const url = usePhoto(e?.photoId, 'couverture')
+  const url = usePhoto(e ? photoAffichee(e) : undefined, 'couverture')
   const [notes, setNotes] = useState<string | null>(null)
   const [orga, setOrga] = useState(false)
   const [saisie, setSaisie] = useState('')
@@ -83,9 +84,9 @@ export function FicheEvenement() {
         {url && <button type="button" className="gbtn r2 press" onClick={() => setCouverture(true)} aria-label="Changer la couverture"><Icone nom="camera" taille={20} /></button>}
       </div>
       {couverture && (
-        <FeuilleCouverture theme={e.theme ?? c.theme} photoId={e.photoId} cadrage={e.photoCadrage} fermer={() => setCouverture(false)}
+        <FeuilleCouverture theme={e.theme ?? c.theme} photoId={estSansPhoto(e.photoId) ? null : photoAffichee(e)} cadrage={e.photoCadrage} fermer={() => setCouverture(false)}
           valider={async ch => {
-            await evenementService.update(e.id, { photoId: ch.photoId, photoCadrage: ch.cadrage ?? null })
+            await evenementService.update(e.id, { photoId: ch.photoId ?? SANS_PHOTO, photoCadrage: ch.cadrage ?? null })
             toast(ch.photoId ? 'Couverture mise à jour' : 'Couverture retirée')
           }} />
       )}

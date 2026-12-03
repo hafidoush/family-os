@@ -61,6 +61,12 @@ const MOTS_CLES: [RegExp, CategorieEvenement, string, string][] = [
   [/\b(rdv|rendez-vous)\b/, 'rdv', 'rdv', 'rendez-vous'],
 ]
 
+/** Thème photo deviné d'un titre (« Anniversaire Amel » → anniversaire), sinon undefined. */
+export function themeDuTitre(titre: string): string | undefined {
+  const n = normaliser(titre)
+  return MOTS_CLES.find(([re]) => re.test(n))?.[2]
+}
+
 const VERBES = /^(appeler|commander|reserver|envoyer|payer|ranger|rendre|verifier|penser a|prendre|faire|nettoyer|rassembler|confirmer|preparer|ecrire|imprimer|telecharger|chercher|laver|trier|repondre|inscrire|relancer|recuperer|deposer|signer|emporter|apporter|offrir|emballer|decorer|planifier|organiser)\b/
 const ACHAT = /^(acheter|racheter)\b/
 /** « Acheter cadeau Sarah », « Acheter des fleurs pour Maman » : une démarche, pas un article de courses (scénario B). */

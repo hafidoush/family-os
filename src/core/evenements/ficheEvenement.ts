@@ -9,6 +9,7 @@
  *   - Valises, À préparer, Invités, Idées, Programme, Budget : table elementsEvenement.
  * Toute suppression est douce (corbeille) et peut être annulée.
  */
+import { SANS_PHOTO } from '../photos/photoEvenement'
 import { THEMES_PHOTO, choisirPhoto } from '../photos/bibliotheque'
 import { db } from '../db/database'
 import { newEntity, softDeleteFields, withUpdate } from '../db/helpers'
@@ -65,7 +66,7 @@ export async function creerEvenement(d: {
   const theme = d.theme && d.theme in THEMES_PHOTO ? d.theme : CATEGORIES_EVENEMENT[d.categorie].theme
   const photoId = d.photoId === undefined ? await photoAutomatique(theme) : d.photoId
   return evenementService.create({
-    theme, photoId: photoId ?? undefined, photoCadrage: d.photoCadrage,
+    theme, photoId: photoId ?? SANS_PHOTO, photoCadrage: d.photoCadrage,
     titre: d.titre.trim(), type: TYPE_PAR_CATEGORIE[d.categorie] ?? 'evenement', categorie: d.categorie,
     dateDebut: `${d.debut}T${d.heure || '00:00'}`, dateFin: d.fin && d.fin > d.debut ? `${d.fin}T00:00` : undefined,
     journeeEntiere: !d.heure, heureDebut: d.heure || undefined, lieu: d.lieu?.trim() || undefined, recurrence: false,
