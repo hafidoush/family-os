@@ -162,7 +162,7 @@ export function RecetteForm({ recetteId, onSave, onCancel }: Props) {
     if (recetteExistante.imageData) {
       setImageData(recetteExistante.imageData)
       setImagePreview(recetteExistante.imageData)
-    } else if (recetteExistante.image) {
+    } else if (recetteExistante.image instanceof Blob) {
       // Recette ancienne format : convertir en base64 pour mise à jour propre
       compressImageToBase64(
         new File([recetteExistante.image], 'legacy.jpg', { type: recetteExistante.image.type })

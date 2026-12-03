@@ -45,7 +45,7 @@ function RecetteThumb({ recette, selected, onToggle }: {
 
   useEffect(() => {
     if (recette.imageData) { setImageUrl(recette.imageData); return }
-    if (!recette.image) { setImageUrl(null); return }
+    if (!(recette.image instanceof Blob)) { setImageUrl(null); return }
     const url = URL.createObjectURL(recette.image)
     setImageUrl(url)
     return () => URL.revokeObjectURL(url)

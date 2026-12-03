@@ -365,7 +365,7 @@ function SwipeGoutersGame({ categorie, targetCount, onSessionCreated }: {
     const urls: Record<string, string> = {}
     allRecettes.forEach(r => {
       if (r.imageData) urls[r.id] = r.imageData
-      else if (r.image) urls[r.id] = URL.createObjectURL(r.image)
+      else if (r.image instanceof Blob) urls[r.id] = URL.createObjectURL(r.image)
     })
     setImageUrls(urls)
   // eslint-disable-next-line react-hooks/exhaustive-deps

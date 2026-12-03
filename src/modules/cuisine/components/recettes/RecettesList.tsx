@@ -121,7 +121,7 @@ export function RecettesList({ onSelectRecette, onCreateRecette }: Props) {
       const ingredients = tousIngredients.filter((i: import('../../../../shared/types').RecetteIngredient) => i.recette === r.id)
       // Convertit le Blob legacy en base64 si imageData absent
       let imageData = r.imageData
-      if (!imageData && r.image) {
+      if (!imageData && r.image instanceof Blob) {
         try { imageData = await blobToBase64(r.image) } catch { /* ignore */ }
       }
       return { ...r, image: undefined, imageData, ingredients }

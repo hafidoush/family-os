@@ -85,7 +85,7 @@ export function MenuSlotItem({
       </div>
 
       {/* Miniature recette */}
-      {slot.recetteResolue?.image && (
+      {slot.recetteResolue?.image instanceof Blob && (
         <div className="menu-slot-item__thumb">
           <img
             src={URL.createObjectURL(slot.recetteResolue.image)}

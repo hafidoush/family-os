@@ -83,7 +83,7 @@ function useWeekSlots(): SlotRecette[] | null | undefined {
 function RecetteImage({ image, imageData, nom }: { image?: Blob; imageData?: string; nom: string }) {
   const [blobSrc, setBlobSrc] = useState<string | null>(null);
   useEffect(() => {
-    if (!image) return;
+    if (!(image instanceof Blob)) return;
     const url = URL.createObjectURL(image);
     setBlobSrc(url);
     return () => URL.revokeObjectURL(url);

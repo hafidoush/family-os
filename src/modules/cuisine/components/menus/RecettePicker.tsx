@@ -69,7 +69,7 @@ export function RecettePicker({ onSelect, onClose, recettesDejaUtilisees }: Rece
                     disabled={dejaUtilisee}
                     title={dejaUtilisee ? 'Déjà utilisée cette semaine' : undefined}
                   >
-                    {r.image && (
+                    {r.image instanceof Blob && (
                       <div className="recette-picker__thumb">
                         <img
                           src={URL.createObjectURL(r.image)}
