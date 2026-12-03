@@ -316,8 +316,8 @@ function FeuilleTache({ e, tache, fermer }: { e: Evenement; tache?: Tache; ferme
   const [texte, setTexte] = useState(tache?.titre ?? '')
   const [date, setDate] = useState(tache?.dateEcheance ? iso(new Date(tache.dateEcheance)) : '')
   return (
-    <Feuille fermer={fermer} label="Checklist">
-      <h2>{tache ? 'Modifier' : 'Ajouter'} · Checklist</h2>
+    <Feuille fermer={fermer} label="Préparatifs">
+      <h2>{tache ? 'Modifier' : 'Ajouter'} · Préparatifs</h2>
       <form onSubmit={async x => {
         x.preventDefault(); if (!texte.trim()) return
         if (tache) await db.taches.update(tache.id, withUpdate<Tache>({ titre: texte.trim(), dateEcheance: date ? new Date(`${date}T00:00:00`) : undefined }))

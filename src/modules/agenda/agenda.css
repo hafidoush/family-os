@@ -403,3 +403,36 @@
 .ag .sj-frise .evc small { font-size: 12px; color: var(--text2); font-weight: 600; }
 .ag .sj-frise .now { position: absolute; left: -5px; right: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none; }
 .ag .sj-frise .now::before { content: ""; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+
+/* ─── Étape 5 : fiche événement (simple ou tableau de bord) ─────────────── */
+.ag .mi { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; border: 1px solid transparent; }
+.ag .fe-orga { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; margin-top: 14px; text-align: left; border: 0; color: var(--text); }
+.ag .fe-orga b { display: block; font-size: 15px; }
+.ag .fe-orga small { color: var(--text2); font-size: 13px; }
+.ag .fe-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ag .fe-sug button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13.5px; }
+.ag .fe-why { font-size: 13px; color: var(--text2); margin: 8px 4px 0; }
+.ag .fe-next { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; margin-top: 14px; text-align: left; border: 0; color: var(--text); }
+.ag .fe-next small { display: block; color: var(--text2); font-weight: 700; font-size: 12.5px; }
+.ag .fe-next b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag .fe-ck { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-default, var(--border)); flex: none; }
+.ag .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ag .bx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; min-height: 128px; text-align: left; border: 0; color: var(--text); min-width: 0; }
+.ag .bx .bh { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; line-height: 1.2; }
+.ag .bx .bh .mi { width: 30px; height: 30px; border-radius: 9px; }
+.ag .bx .big2 { font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-top: 2px; }
+.ag .bx .big2 span { font-size: 15px; color: var(--text2); font-weight: 700; letter-spacing: 0; }
+.ag .bx .bar { width: 100%; height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; }
+.ag .bx .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.ag .bx small { color: var(--text2); font-size: 12.5px; font-weight: 600; line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag .bx .bprog { display: grid; gap: 2px; font-size: 13px; font-weight: 600; width: 100%; }
+.ag .bx .bprog span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag .bx .bprog b { font-weight: 800; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.ag .bx-plus { justify-content: center; align-items: center; background: transparent; border: 1.5px dashed var(--border); border-radius: 18px; color: var(--text2); font-weight: 700; font-size: 13.5px; }
+.ag .fe-ajout { display: flex; gap: 8px; }
+.ag .fe-ajout input { flex: 1; min-width: 0; min-height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 0 14px; font: inherit; font-size: 15px; }
+.ag .fe-ajout button { min-height: 48px; padding: 0 16px; border-radius: 14px; border: 0; background: var(--text); color: var(--surface); font-weight: 800; font-size: 14.5px; }
+.ag .fe-ajout button:disabled { opacity: .4; }
+.ag .fe-dest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 2px 0; font-size: 13px; color: var(--text2); font-weight: 600; }
+.ag .fe-dest button { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text2); font-weight: 700; font-size: 12.5px; }
+.ag .fe-dest button.on { background: var(--text); border-color: var(--text); color: var(--surface); }

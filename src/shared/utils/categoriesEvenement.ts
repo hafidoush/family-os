@@ -41,9 +41,10 @@ export const CATEGORIES_EVENEMENT: Record<CategorieEvenement, InfoCategorie> = {
 export const CATEGORIES_LEGERES: CategorieEvenement[] = ['rdv', 'sante', 'admin']
 
 export const MODULES: Record<ModuleEvenement, { libelle: string; icone: string; teinte: string }> = {
-  checklist: { libelle: 'Checklist',    icone: 'todo',    teinte: 'lavande' },
+  // Refonte v2 (arbitrage 5) : deux mots distincts, aucune donnée ne bouge
+  checklist: { libelle: 'Préparatifs',  icone: 'todo',    teinte: 'lavande' },
   valises:   { libelle: 'Valises',      icone: 'luggage', teinte: 'ciel' },
-  prep:      { libelle: 'À préparer',   icone: 'box',     teinte: 'orange' },
+  prep:      { libelle: 'À préparer & emporter', icone: 'box', teinte: 'orange' },
   courses:   { libelle: 'Courses',      icone: 'basket',  teinte: 'vert' },
   invites:   { libelle: 'Invités',      icone: 'users',   teinte: 'violet' },
   idees:     { libelle: 'Idées & déco', icone: 'sparkle', teinte: 'rose' },
