@@ -149,6 +149,24 @@ export function separerQuantite(saisie: string): { nom: string; qty?: string } {
 }
 
 export async function ajouterCourse(evenementId: string, saisie: string): Promise<string> {
+  return (await ajouterAchat(saisie, { evenementId })).id
+}
+
+/**
+ * Ajout rapide (refonte Agenda v2) : un achat dans la liste générale, ou dans
+ * celle d'un événement. `activerLe` (AAAA-MM-JJ) marque un achat prévu pour plus
+ * tard. `nouveau` est faux si l'article était déjà dans la liste (rien n'est
+ * alors créé, et rien ne doit être annulé).
+ */
+export async function ajouterAchat(saisie: string, o: { evenementId?: string; activerLe?: string } = {}): Promise<{ id: string; nouveau: boolean }> {
+  const deja = new Set((await db.coursesItems.filter(i => !i.archive && !i.deletedAt && i.evenementId === o.evenementId).toArray()).map(i => i.id))
+  const id = await ajouterCourseBrute(o.evenementId, saisie)
+  const nouveau = !deja.has(id)
+  if (nouveau && o.activerLe) await db.coursesItems.update(id, withUpdate({ activerLe: o.activerLe }) as Partial<CoursesItem>)
+  return { id, nouveau }
+}
+
+async function ajouterCourseBrute(evenementId: string | undefined, saisie: string): Promise<string> {
   const { nom, qty } = separerQuantite(saisie)
   const q = qty?.match(/^(\d+(?:[.,]\d+)?)\s?(.*)$/)
   const quantite = q ? parseFloat(q[1].replace(',', '.')) : undefined

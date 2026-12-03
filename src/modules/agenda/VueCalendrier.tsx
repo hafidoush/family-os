@@ -9,6 +9,8 @@ import {
 import { CADRAGES } from '../../shared/utils/categoriesEvenement'
 import type { ItemAgenda } from '../../core/agenda/agendaItems'
 import { estSortieDuMois } from '../../core/agenda/calendrierScolaireAgenda'
+import { ouvrirAjoutRapide } from '../../shared/components/layout/AjoutRapide/ouvrirAjoutRapide'
+import { PanneauJour } from './PanneauJour'
 
 export function VueCalendrier() {
   const navigate = useNavigate()
@@ -35,7 +37,11 @@ export function VueCalendrier() {
     if (mode === 'week') majParams(p => p.set('semaine', add(semaine, 7 * n)))
     else { const d = new Date(m.getFullYear(), m.getMonth() + n, 1); majParams(p => p.set('mois', iso(d).slice(0, 7))); setSlide(n > 0 ? 'l' : 'r') }
   }
-  const ouvrirJour = (k: string) => { majParams(p => p.set('jour', k)); navigate(`/agenda/jour/${k}`) }
+  // Toucher une date : panneau du jour (le mois reste derrière). Appui long : ajout direct sur ce jour.
+  const panneau = params.get('panneau') === '1' && sel ? sel : null
+  const ouvrirJour = (k: string) => majParams(p => { p.set('jour', k); p.set('panneau', '1') })
+  const fermerPanneau = () => majParams(p => p.delete('panneau'))
+  const ajoutDirect = (k: string) => { majParams(p => { p.set('jour', k); p.delete('panneau') }); ouvrirAjoutRapide({ date: k, depuisJour: true }) }
 
   let big: string, yr: number
   if (mode === 'week') {
@@ -110,7 +116,7 @@ export function VueCalendrier() {
             {Array.from({ length: rows }, (_, r) => add(start, r * 7)).map(rs => (
               <div key={rs} className="grid">
                 {Array.from({ length: 7 }, (_, i) => add(rs, i)).map(k => (
-                  <Case key={k} k={k} items={items ?? []} inMonth={P0(k).getMonth() === m.getMonth()} sel={sel === k} today={k === t} ouvrir={() => ouvrirJour(k)} />
+                  <Case key={k} k={k} items={items ?? []} inMonth={P0(k).getMonth() === m.getMonth()} sel={sel === k} today={k === t} ouvrir={() => ouvrirJour(k)} appuiLong={() => ajoutDirect(k)} />
                 ))}
                 {items && <Bandes rs={rs} items={items} ouvrir={(o: Occ) => navigate(`/agenda/evenement/${o.id}?date=${o.debut}`)} />}
               </div>
@@ -126,6 +132,7 @@ export function VueCalendrier() {
       {prochains.length
         ? prochains.map(o => <HCard key={o.id} o={o} p={progs?.[o.id]} ouvrir={() => navigate(`/agenda/evenement/${o.id}?date=${o.debut}`)} />)
         : <div className="card empty">Aucun événement à venir. Touche + pour en créer un.</div>}
+      {panneau && <PanneauJour k={panneau} fermer={fermerPanneau} />}
     </Page>
   )
 }
@@ -140,7 +147,30 @@ function LigneSemaine({ o, items, ouvrir }: { o: Occ; items: ItemAgenda[]; ouvri
   )
 }
 
-function Case({ k, items, inMonth, sel, today, ouvrir }: { k: string; items: ItemAgenda[]; inMonth: boolean; sel: boolean; today: boolean; ouvrir: () => void }) {
+/** Appui long (480 ms, tolérance 8 px) ; le toucher qui suit est ignoré. */
+function useAppuiLong(action: () => void) {
+  const minut = useRef<number>()
+  const depart = useRef<[number, number] | null>(null)
+  const declenche = useRef(false)
+  const stop = () => { window.clearTimeout(minut.current); depart.current = null }
+  return {
+    declenche,
+    handlers: {
+      onPointerDown: (e: React.PointerEvent) => {
+        declenche.current = false; depart.current = [e.clientX, e.clientY]
+        minut.current = window.setTimeout(() => { declenche.current = true; depart.current = null; navigator.vibrate?.(10); action() }, 480)
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        const d = depart.current; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 8) stop()
+      },
+      onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop,
+      onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    },
+  }
+}
+
+function Case({ k, items, inMonth, sel, today, ouvrir, appuiLong }: { k: string; items: ItemAgenda[]; inMonth: boolean; sel: boolean; today: boolean; ouvrir: () => void; appuiLong: () => void }) {
+  const long = useAppuiLong(appuiLong)
   const tous = evenementsDuJour(items, k)
   const sortie = tous.find(e => estSortieDuMois(e.id))
   const evs = tous.filter(e => !estSortieDuMois(e.id))
@@ -152,7 +182,7 @@ function Case({ k, items, inMonth, sel, today, ouvrir }: { k: string; items: Ite
   const url = usePhoto(main?.photoId, 'calendrier')
   const style = main ? styleTeinte(CATEGORIES_EVENEMENT[main.categorie].teinte) : undefined
   return (
-    <button type="button" onClick={ouvrir} style={style}
+    <button type="button" onClick={() => { if (long.declenche.current) { long.declenche.current = false; return } ouvrir() }} style={style} {...long.handlers}
       className={`day press${inMonth ? '' : ' out'}${sel ? ' sel' : ''}${main ? ' has' : ''}`}
       aria-label={`${F.long(k)}${evs.length ? `, ${evs.map(e => e.titre).join(', ')}` : ''}`}>
       <span className="dn"><span className={`n${today ? ' today' : ''}`}>{P0(k).getDate()}</span>{extra > 0 && <em>+{extra}</em>}</span>

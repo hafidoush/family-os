@@ -110,14 +110,14 @@ export function PageJour() {
 
       <div className="sec" style={{ alignItems: 'center' }}>
         <h2>À faire ce jour</h2>
-        <button type="button" className="round press" onClick={() => ouvrirAjoutRapide({ date: k })} aria-label="Ajouter une tâche" style={{ boxShadow: 'none', background: 'transparent' }}><Icone nom="plus" taille={22} trait={2} /></button>
+        <button type="button" className="round press" onClick={() => ouvrirAjoutRapide({ date: k, depuisJour: true })} aria-label="Ajouter une tâche" style={{ boxShadow: 'none', background: 'transparent' }}><Icone nom="plus" taille={22} trait={2} /></button>
       </div>
       {taches.length ? <div className="list">{taches.map(ligneTache)}</div> : <div className="card empty">Rien à faire ce jour-là.</div>}
       {activites.length > 0 && <>
         <div className="sec"><h2>Activité</h2></div>
         <div className="list">{activites.map(a => <Ligne key={a.cle} titre={a.titre} sous={a.heure} style={{ paddingLeft: 14 }} ouvrir={() => navigate('/activites-du-jour')} />)}</div>
       </>}
-      <button type="button" className="addbtn press" onClick={() => ouvrirAjoutRapide({ date: k, onglet: 'evenement' })}><Icone nom="plus" taille={20} trait={2.2} /> Ajouter un événement</button>
+      <button type="button" className="addbtn press" onClick={() => ouvrirAjoutRapide({ date: k, onglet: 'evenement', depuisJour: true })}><Icone nom="plus" taille={20} trait={2.2} /> Ajouter un événement</button>
       <p className="mut" style={{ fontSize: 12.5, marginTop: 16 }}>{PHRASE_FIN}</p>
     </Page>
   )

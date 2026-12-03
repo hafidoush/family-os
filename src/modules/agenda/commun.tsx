@@ -4,6 +4,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { createPortal } from 'react-dom'
 import { adressePhoto, type TaillePhoto } from '../../core/photos/photosEvenements'
 import { contenuEvenement, delai, progression, type ContenuEvenement } from '../../core/evenements/ficheEvenement'
 import { db } from '../../core/db/database'
@@ -187,11 +188,13 @@ export function ZoneToast() {
     return () => { poser = null; window.clearTimeout(minut) }
   }, [])
   if (!t) return null
-  return (
+  // Au niveau de <body>, comme les feuilles : sinon le panneau du jour le recouvre
+  return createPortal(
     <div className="ag-toast" role="status">
       <span>{t.texte}</span>
       {t.annuler && <button type="button" onClick={() => { const a = t.annuler!; setT(null); a() }}>Annuler</button>}
-    </div>
+    </div>,
+    document.body,
   )
 }
 

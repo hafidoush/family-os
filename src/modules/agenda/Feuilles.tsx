@@ -2,7 +2,7 @@
  * Fenêtres du bas (prototype) : fond assombri à 38 %, panneau arrondi de 28 px
  * qui monte en 300 ms, poignée de 36 × 4 px.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { evenementService } from '../famille/services/evenementService'
 import { basculerModule, debutISO, finISO, modulesDe, supprimerEvenement } from '../../core/evenements/ficheEvenement'
@@ -11,17 +11,31 @@ import type { CadragePhoto, CategorieEvenement, Evenement } from '../../shared/t
 import { Icone, cap, toast, type Occ } from './commun'
 import type { ContenuEvenement } from '../../core/evenements/ficheEvenement'
 
-export function Feuille({ fermer, children, label }: { fermer: () => void; children: ReactNode; label: string }) {
+export function Feuille({ fermer, children, label, className }: { fermer: () => void; children: ReactNode; label: string; className?: string }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') fermer() }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [fermer])
+  // Glisser la poignée vers le bas ferme la fenêtre (au-delà de 90 px)
+  const panneau = useRef<HTMLDivElement>(null)
+  const glisse = useRef<{ y0: number; dy: number } | null>(null)
+  const poser = (dy: number, anime: boolean) => {
+    const p = panneau.current; if (!p) return
+    p.style.transition = anime ? 'transform 220ms cubic-bezier(.2,.8,.2,1)' : 'none'
+    p.style.transform = dy ? `translateY(${dy}px)` : ''
+  }
+  const poignee = {
+    onPointerDown: (e: React.PointerEvent) => { glisse.current = { y0: e.clientY, dy: 0 }; e.currentTarget.setPointerCapture(e.pointerId) },
+    onPointerMove: (e: React.PointerEvent) => { const g = glisse.current; if (!g) return; g.dy = Math.max(0, e.clientY - g.y0); poser(g.dy, false) },
+    onPointerUp: () => { const g = glisse.current; glisse.current = null; if (!g) return; if (g.dy > 90) fermer(); else poser(0, true) },
+    onPointerCancel: () => { glisse.current = null; poser(0, true) },
+  }
   return createPortal(
-    <div className="ag-sheet">
+    <div className={`ag-sheet${className ? ` ${className}` : ''}`}>
       <div className="shade" onClick={fermer} />
-      <div className="panel" role="dialog" aria-modal="true" aria-label={label}>
-        <div className="handle" />
+      <div className="panel" role="dialog" aria-modal="true" aria-label={label} ref={panneau}>
+        <div className="grip" {...poignee}><div className="handle" /></div>
         {children}
       </div>
     </div>, document.body)

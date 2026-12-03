@@ -202,7 +202,8 @@
 @keyframes ag-fade { from { opacity: 0; } }
 .ag-sheet .panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 560px; margin: 0 auto; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); animation: ag-up 300ms var(--ease-in); box-shadow: var(--sh-float); }
 @keyframes ag-up { from { transform: translateY(100%); } }
-.ag-sheet .handle { width: 36px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 14px; }
+.ag-sheet .handle { width: 36px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto; }
+.ag-sheet .grip { margin: -10px -20px 8px; padding: 10px 0 10px; touch-action: none; cursor: grab; }
 .ag-sheet h2 { font-size: 24px; font-weight: 800; margin-bottom: 14px; }
 .ag-sheet .tabs3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
 .ag-sheet .tabs3 button { min-height: 76px; border-radius: 16px; background: var(--bg); display: grid; place-items: center; gap: 4px; font-weight: 700; font-size: 14px; padding: 10px 4px; border: 1.5px solid transparent; }
@@ -274,3 +275,57 @@
 .ag .ms-etape small { color: var(--text2); }
 .ag .strip button small.ms-type { font-size: 8.5px; letter-spacing: .02em; }
 .ag .day .sortie { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ag-vert-encre); opacity: .9; }
+
+/* ══ Refonte Agenda v2, étape 2 : panneau du jour et ajout rapide ══ */
+.ag .day { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* Éléments partagés avec la page, aussi dans les fenêtres du bas */
+.ag-sheet .thumb { position: relative; border-radius: 14px; overflow: hidden; display: grid; place-items: center; border: 1px solid transparent; flex: none; }
+.ag-sheet .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ag-sheet .ck { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.ag-sheet .ck span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-default, var(--border)); display: grid; place-items: center; }
+.ag-sheet .ck.on span { background: var(--text); border-color: var(--text); color: var(--surface); }
+.ag-sheet .state { flex: none; min-height: 32px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ag-sheet .st0 { background: var(--surface2); color: var(--text2); }
+
+/* En-tête commun (date + fermer) */
+.ag-sheet .pj-tete, .ag-sheet .aj-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ag-sheet .pj-tete small, .ag-sheet .aj-tete small { display: block; font-size: 13px; font-weight: 700; color: var(--text2); }
+.ag-sheet .pj-tete h2, .ag-sheet .aj-tete h2 { margin: 2px 0 0; font-size: 24px; }
+.ag-sheet .pj-x { width: 40px; height: 40px; border-radius: 50%; background: var(--surface2); display: grid; place-items: center; flex: none; color: var(--text2); }
+
+/* Panneau du jour */
+.ag-sheet .pj-ajout { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; background: var(--surface2); color: var(--text2); font-weight: 600; text-align: left; }
+.ag-sheet .pj-plus { width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--surface); display: grid; place-items: center; flex: none; }
+.ag-sheet .pj-lbl { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--text2); margin: 18px 2px 8px; }
+.ag-sheet .pj-vide { color: var(--text2); font-size: 14px; margin: 2px 2px 4px; }
+.ag-sheet .pj-ev { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; margin-bottom: 8px; border-radius: 16px; background: var(--bg); text-align: left; }
+.ag-sheet .pj-vignette { width: 52px; height: 52px; border-radius: 12px; }
+.ag-sheet .pj-ev b { display: block; font-size: 16px; font-weight: 800; }
+.ag-sheet .pj-ev small { display: block; color: var(--text2); font-size: 13px; margin-top: 2px; }
+.ag-sheet .pj-tk { display: flex; align-items: center; gap: 4px; min-height: 48px; border-bottom: 1px solid var(--border); }
+.ag-sheet .pj-tk .pj-tt { flex: 1; font-weight: 600; }
+.ag-sheet .pj-tk.fait .pj-tt { color: var(--text2); text-decoration: line-through; }
+.ag-sheet .pj-tk small { color: var(--text2); font-size: 12px; text-align: right; max-width: 45%; }
+.ag-sheet .pj-frise { position: relative; height: 22px; border-radius: 8px; background: var(--surface2); overflow: hidden; }
+.ag-sheet .pj-frise span { position: absolute; top: 0; bottom: 0; }
+.ag-sheet .pj-frise i { position: absolute; top: 3px; bottom: 3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text); }
+.ag-sheet .pj-frise em { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); }
+.ag-sheet .pj-heures { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text2); margin-top: 4px; }
+.ag-sheet .pj-legende { font-size: 12px; color: var(--text2); margin: 4px 0 0; }
+.ag-sheet .pj-complete { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; }
+
+/* Ajout rapide */
+.ag-sheet .aj-champ { font-size: 17px; font-weight: 600; background: var(--surface2); border-color: transparent; }
+.ag-sheet .aj-champ:focus { border-color: var(--text); outline: none; }
+.ag-sheet .aj-types { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 4px 0 12px; }
+.ag-sheet .aj-types button { position: relative; min-height: 60px; border-radius: 14px; background: var(--surface2); display: grid; place-items: center; align-content: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--text2); border: 1.5px solid transparent; padding: 8px 4px 6px; }
+.ag-sheet .aj-types button.on { background: var(--surface); color: var(--text); border-color: var(--text); }
+.ag-sheet .aj-sug { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--text2); border: 1px solid var(--border); white-space: nowrap; }
+.ag-sheet .aj-apercu { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 8px; }
+.ag-sheet .aj-puce { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--surface2); font-size: 13px; font-weight: 700; border: 1px solid transparent; }
+.ag-sheet .aj-cat { border-color: currentColor; }
+.ag-sheet .aj-compris { font-size: 12.5px; color: var(--text2); margin: 2px 2px 6px; }
+.ag-sheet .aj-plus { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--text2); }
+.ag-sheet .aj-options { margin-top: 4px; }
+
+.ag-sheet .aj-compris, .ag-sheet .pj-vide, .ag-sheet .pj-legende { hyphens: manual; -webkit-hyphens: manual; }
