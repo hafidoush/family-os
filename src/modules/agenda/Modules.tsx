@@ -2,7 +2,7 @@
 import { RELATIFS, dateRelative, libelleRelatif } from '../../core/evenements/echeances'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { db } from '../../core/db/database'
 import { withUpdate } from '../../core/db/helpers'
 import {
@@ -11,6 +11,8 @@ import {
 } from '../../core/evenements/ficheEvenement'
 import { deplacer, enregistrerOrdre, trierProgramme } from '../../core/evenements/programme'
 import { FILTRES_SUGGERES, FILTRE_MENU, filtrerIdees, filtresDes } from '../../core/evenements/inspirations'
+import { estSerie, origineOccurrence, preparatifsPrecedents, reprendrePreparatifs } from '../../core/agenda/series'
+import { occurrenceAffichee } from './FicheEvenement'
 import { ajouterPhoto } from '../../core/photos/photosEvenements'
 import { TacheService } from '../maison/services/TacheService'
 import { CoursesService } from '../cuisine/services/CoursesService'
@@ -62,7 +64,12 @@ type Edition =
 export function VueModule() {
   const { id, module } = useParams<{ id: string; module: string }>()
   const e = useLiveQuery(() => (id ? db.evenements.get(id) : undefined), [id])
-  const c = useContenu(id)
+  const [params] = useSearchParams()
+  // Série (étape 7) : préparatifs de l'occurrence ouverte seulement
+  const affichee = e ? occurrenceAffichee(e, params.get('date')) : undefined
+  const occ = e && affichee && estSerie(e) ? origineOccurrence(e, affichee) : undefined
+  const c = useContenu(id, occ)
+  const precedents = useLiveQuery(() => (e && occ && module === 'checklist' ? preparatifsPrecedents(e.id, occ) : null), [e?.id, occ, module])
   const [edition, setEdition] = useState<Edition | null>(null)
   const [ordre, setOrdre] = useState(false)
   const [filtre, setFiltre] = useState('')
@@ -88,7 +95,14 @@ export function VueModule() {
       {late.length > 0 && <><div className="grp red">En retard</div><div className="list">{late.map(row)}</div></>}
       {soon.length > 0 && <><div className="grp">À venir</div><div className="list">{soon.map(row)}</div></>}
       <div className="grp">{nod.length ? 'Sans date' : 'Ajouter'}</div>
-      <div className="list">{nod.map(row)}<Inline placeholder="Ajouter une tâche" ajouter={x => ajouterTache(e.id, x)} /></div>
+      <div className="list">{nod.map(row)}<Inline placeholder="Ajouter une tâche" ajouter={x => ajouterTache(e.id, x, undefined, undefined, occ)} /></div>
+      {occ && precedents && !c.taches.some(x => x.occurrence === occ) && (
+        <button type="button" className="addbtn soft press" onClick={async () => {
+          const ids = await reprendrePreparatifs(e.id, precedents.taches, precedents.occurrence, occ, affichee!)
+          toast(`${ids.length} préparatif${ids.length > 1 ? 's' : ''} repris`, async () => { for (const i of ids) await supprimer('taches', i) })
+        }}><Icone nom="todo" taille={20} /> Reprendre ceux du {F.dm(precedents.occurrence)} ({precedents.taches.length})</button>
+      )}
+      {occ && <p className="mut" style={{ fontSize: 12, margin: '12px 4px 0' }}>Événement répété : ces préparatifs valent pour le {F.dm(affichee!)} seulement.</p>}
       {done.length > 0 && <details className="done-sec"><summary>Terminées ({done.length}) ›</summary><div className="list">{done.map(row)}</div></details>}
     </>
   } else if (m === 'valises') {
@@ -246,7 +260,7 @@ export function VueModule() {
   return (
     <Page>
       {corps}
-      {edition && <FeuilleEdite e={e} c={c} edition={edition} fermer={fermer} />}
+      {edition && <FeuilleEdite e={e} c={c} edition={edition} debut={affichee!} occ={occ} fermer={fermer} />}
     </Page>
   )
 }
@@ -386,13 +400,13 @@ function FeuilleListe({ e, pour, fermer }: { e: Evenement; pour?: string; fermer
 }
 
 // ─── Ajouter / modifier un élément ───────────────────────────────────────────
-function FeuilleEdite({ e, c, edition, fermer }: { e: Evenement; c: ContenuEvenement; edition: Edition; fermer: () => void }) {
+function FeuilleEdite({ e, c, edition, debut, occ, fermer }: { e: Evenement; c: ContenuEvenement; edition: Edition; debut: string; occ?: string; fermer: () => void }) {
   if (edition.genre === 'liste') return <FeuilleListe e={e} pour={edition.pour} fermer={fermer} />
   if (edition.genre === 'budget') return <FeuilleBudget e={e} fermer={fermer} />
-  if (edition.genre === 'tache') return <FeuilleTache e={e} tache={edition.tache} fermer={fermer} />
+  if (edition.genre === 'tache') return <FeuilleTache e={e} tache={edition.tache} debut={debut} occ={occ} fermer={fermer} />
   if (edition.genre === 'recettes') return <FeuilleRecettes e={e} c={c} fermer={fermer} />
   if (edition.genre === 'course') return <FeuilleCourse c={c} id={edition.id!} fermer={fermer} />
-  return <FeuilleElement e={e} type={edition.type} x={edition.x} fermer={fermer} />
+  return <FeuilleElement e={e} type={edition.type} x={edition.x} occ={occ} fermer={fermer} />
 }
 
 function FeuilleBudget({ e, fermer }: { e: Evenement; fermer: () => void }) {
@@ -408,11 +422,12 @@ function FeuilleBudget({ e, fermer }: { e: Evenement; fermer: () => void }) {
   )
 }
 
-function FeuilleTache({ e, tache, fermer }: { e: Evenement; tache?: Tache; fermer: () => void }) {
+function FeuilleTache({ e, tache, debut, occ, fermer }: { e: Evenement; tache?: Tache; debut: string; occ?: string; fermer: () => void }) {
   const [texte, setTexte] = useState(tache?.titre ?? '')
   const [date, setDate] = useState(tache?.dateEcheance ? iso(new Date(tache.dateEcheance)) : '')
   const [relatif, setRelatif] = useState<number | undefined>(tache?.echeanceRelative)
-  const debutEvt = iso(new Date(e.dateDebut))
+  // Série : les « J-n » se comptent depuis l'occurrence ouverte
+  const debutEvt = debut
   const choisirRelatif = (n: number | undefined) => { setRelatif(n); if (n !== undefined) setDate(dateRelative(debutEvt, n)) }
   return (
     <Feuille fermer={fermer} label="Préparatifs">
@@ -421,7 +436,7 @@ function FeuilleTache({ e, tache, fermer }: { e: Evenement; tache?: Tache; ferme
         x.preventDefault(); if (!texte.trim()) return
         // Une date choisie à la main retire le « J-n » : la tâche ne suit plus l'événement
         if (tache) await db.taches.update(tache.id, withUpdate<Tache>({ titre: texte.trim(), dateEcheance: date ? new Date(`${date}T00:00:00`) : undefined, echeanceRelative: relatif }))
-        else await ajouterTache(e.id, texte, date || undefined, relatif)
+        else await ajouterTache(e.id, texte, date || undefined, relatif, occ)
         fermer()
       }}>
         <input className="fld" required value={texte} onChange={x => setTexte(x.target.value)} placeholder="Intitulé" autoComplete="off" autoFocus />
@@ -469,7 +484,7 @@ function FeuilleCourse({ c, id, fermer }: { c: ContenuEvenement; id: string; fer
   )
 }
 
-function FeuilleElement({ e, type, x, fermer }: { e: Evenement; type: TypeElementEvenement; x?: ElementEvenement; fermer: () => void }) {
+function FeuilleElement({ e, type, x, occ, fermer }: { e: Evenement; type: TypeElementEvenement; x?: ElementEvenement; occ?: string; fermer: () => void }) {
   const [d, setD] = useState<Partial<ElementEvenement>>(x ? { ...x } : type === 'programme' ? { date: iso(new Date(e.dateDebut)) } : {})
   const [photoEnCours, setPhotoEnCours] = useState(false)
   const navigate = useNavigate()
@@ -528,7 +543,7 @@ function FeuilleElement({ e, type, x, fermer }: { e: Evenement; type: TypeElemen
         {type === 'idees' && d.link && /^https:\/\//.test(d.link) && <a href={d.link} target="_blank" rel="noopener noreferrer" className="link" style={{ marginBottom: 6, color: 'var(--accent)', fontWeight: 700 }}>Ouvrir le lien ›</a>}
         <button className="go press">Enregistrer</button>
         {d.recetteId && <button type="button" className="go soft press" onClick={() => { fermer(); navigate('/cuisine', { state: { openRecette: d.recetteId } }) }}>Voir la recette dans Cuisine</button>}
-        {x?.id && type === 'idees' && !d.recetteId && <button type="button" className="go soft press" onClick={async () => { await ideeEnTache(e, x); fermer(); toast('Ajouté aux préparatifs') }}>Transformer en tâche</button>}
+        {x?.id && type === 'idees' && !d.recetteId && <button type="button" className="go soft press" onClick={async () => { await ideeEnTache(e, x, occ); fermer(); toast('Ajouté aux préparatifs') }}>Transformer en tâche</button>}
         {x?.id && <button type="button" className="danger-link" onClick={async () => { const a = await supprimer('elementsEvenement', x.id); fermer(); toast(d.recetteId ? 'Retirée du menu' : 'Supprimé', a) }}>{d.recetteId ? 'Retirer du menu' : 'Supprimer'}</button>}
       </form>
     </Feuille>

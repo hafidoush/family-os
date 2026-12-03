@@ -90,8 +90,8 @@ export function TagCat({ c }: { c: CategorieEvenement }) {
 }
 
 // ─── Progression des événements ──────────────────────────────────────────────
-export function useContenu(id: string | undefined): ContenuEvenement | undefined {
-  return useLiveQuery(() => (id ? contenuEvenement(id) : undefined), [id])
+export function useContenu(id: string | undefined, occurrence?: string): ContenuEvenement | undefined {
+  return useLiveQuery(() => (id ? contenuEvenement(id, occurrence) : undefined), [id, occurrence])
 }
 /** Progression de plusieurs événements (cartes de liste). */
 export function useProgressions(ids: string[]): Record<string, { faits: number; total: number; pourcent: number }> | undefined {

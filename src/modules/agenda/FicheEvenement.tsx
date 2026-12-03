@@ -17,13 +17,25 @@ import { F, Icone, Page, add, cap, dd, iso, plage, tIso, toast, useContenu, useP
 import { FeuilleCouverture } from './Couverture'
 import { FeuilleEdition, FeuilleModules } from './Feuilles'
 import { FeuilleJourJ } from './JourJ'
+import { FeuilleCopie, type ModeCopie } from './Copies'
+import { REPETITIONS, estSerie, origineOccurrence, repetitionDe } from '../../core/agenda/series'
+import type { Evenement } from '../../shared/types'
+
+/** Occurrence affichée : celle demandée (?date=), sinon la prochaine (les anniversaires reviennent chaque année). */
+export function occurrenceAffichee(e: Evenement, demande: string | null): string {
+  const t = tIso()
+  return demande && /^\d{4}-\d{2}-\d{2}$/.test(demande) ? demande : (occurrences(e, t, add(t, 400))[0] ?? iso(new Date(e.dateDebut)))
+}
 
 export function FicheEvenement() {
   const { id } = useParams<{ id: string }>()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const e = useLiveQuery(() => (id ? db.evenements.get(id) : undefined), [id])
-  const contenu = useContenu(id)
+  // Série (étape 7) : l'occurrence affichée garde ses propres préparatifs
+  const affichee = e ? occurrenceAffichee(e, params.get('date')) : undefined
+  const occ = e && affichee && estSerie(e) ? origineOccurrence(e, affichee) : undefined
+  const contenu = useContenu(id, occ)
   const [feuille, setFeuille] = useState<'edition' | 'modules' | null>(null)
   const [couverture, setCouverture] = useState(false)
   const url = usePhoto(e?.photoId, 'couverture')
@@ -32,6 +44,7 @@ export function FicheEvenement() {
   const [saisie, setSaisie] = useState('')
   const [dest, setDest] = useState<Destination | null>(null)
   const [jourJ, setJourJ] = useState(false)
+  const [copie, setCopie] = useState<ModeCopie | null>(null)
 
   if (e === undefined) return null
   if (!e || e.deletedAt) return <Page><div className="card empty" style={{ marginTop: 24 }}>Cet événement est dans la corbeille (Paramètres › Données).</div></Page>
@@ -40,8 +53,8 @@ export function FicheEvenement() {
   const cat = categorieEvenement(e), c = CATEGORIES_EVENEMENT[cat]
   // Occurrence affichée : celle demandée, sinon la prochaine (les anniversaires reviennent chaque année)
   const duree = dd(finISO(e), iso(new Date(e.dateDebut)))
-  const demande = params.get('date')
-  const debut = demande && /^\d{4}-\d{2}-\d{2}$/.test(demande) ? demande : (occurrences(e, t, add(t, 400))[0] ?? iso(new Date(e.dateDebut)))
+  const debut = affichee!
+  const rep = estSerie(e) ? repetitionDe(e) : 'non'
   const fin = add(debut, duree)
   const modules = modulesDe(e)
   const n = dd(debut, t)
@@ -79,6 +92,10 @@ export function FicheEvenement() {
         <h1 className="etitle">{e.titre}</h1>
         <div className="meta"><Icone nom="cal" taille={18} /> {debut === fin ? cap(F.full(debut)) : plage(debut, fin)}{heure ? ` · ${heure}` : ''}{e.heureFin && heure ? ` – ${e.heureFin}` : ''}{quand ? ` · ${quand}` : ''}</div>
         {e.lieu && <div className="meta"><Icone nom="pin" taille={18} /> {e.lieu}</div>}
+        {rep !== 'non' && (
+          <div className="meta"><Icone nom="clock" taille={18} /> {rep === 'perso' ? 'Se répète' : REPETITIONS.find(x => x.k === rep)!.libelle}
+            {occ && occ !== debut ? ` · déplacé (prévu le ${F.dm(occ)})` : ''}</div>
+        )}
       </div>
 
       {leger ? (
@@ -150,7 +167,7 @@ export function FicheEvenement() {
             const r = { ...route, destination: dest ?? route.destination }
             // Le champ se vide tout de suite : on peut taper la suite pendant l'enregistrement
             setSaisie(''); setDest(null)
-            const res = await ajouterDansEvenement(e, r, debut)
+            const res = await ajouterDansEvenement(e, r, debut, occ)
             toast(res.nouveau ? `Ajouté dans « ${MODULES[r.destination].libelle} »` : 'Déjà dans la liste de courses', res.annuler)
           }}>
             <input value={saisie} onChange={x => { setSaisie(x.target.value); setDest(null) }} placeholder="Ex : Acheter des bougies" autoComplete="off" enterKeyHint="done" aria-label="Ajouter à cet événement" />
@@ -172,8 +189,16 @@ export function FicheEvenement() {
         </>
       )}
 
+
+      <div className="fe-copies">
+        <button type="button" className="press" onClick={() => setCopie('copie')}><Icone nom="plus" taille={16} />Dupliquer</button>
+        <button type="button" className="press" onClick={() => setCopie('modele')}><Icone nom="star" taille={16} />Enregistrer comme modèle</button>
+      </div>
+      {copie && <FeuilleCopie e={e} mode={copie} occurrence={occ} affichee={debut} fermer={() => setCopie(null)}
+        ouvrir={(nid, d) => navigate(`/agenda/evenement/${nid}?date=${d}`)} />}
       {jourJ && contenu && <FeuilleJourJ c={contenu} jour={t} fermer={() => setJourJ(false)} />}
-      {feuille === 'edition' && <FeuilleEdition e={e} fermer={() => setFeuille(null)} apresSuppression={() => navigate('/agenda', { replace: true })} />}
+      {feuille === 'edition' && <FeuilleEdition e={e} occurrence={occ ? { affichee: debut, prevue: occ } : undefined}
+        ouvrir={(nid, d) => navigate(`/agenda/evenement/${nid}?date=${d}`, { replace: true })} fermer={() => setFeuille(null)} apresSuppression={() => navigate('/agenda', { replace: true })} />}
       {feuille === 'modules' && <FeuilleModules e={e} contenu={contenu} fermer={() => setFeuille(null)} />}
     </Page>
   )

@@ -470,3 +470,8 @@
 .ag .bx .bph { display: flex; gap: 4px; width: 100%; }
 .ag .bx .bph img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; flex: none; }
 .ag-sheet .aide { color: var(--text2); font-size: 12.5px; margin: -4px 4px 12px; }
+
+/* Étape 7 : séries, rituels, modèles */
+.ag .fe-copies { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 6px; }
+.ag .fe-copies button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--surface2); color: var(--text); font-weight: 700; font-size: 13.5px; }
+.ag .hcard.m3 { grid-template-columns: 84px minmax(0,1fr) auto; color: var(--text); }

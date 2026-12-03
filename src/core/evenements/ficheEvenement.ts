@@ -92,9 +92,14 @@ export interface ContenuEvenement {
   elements: ElementEvenement[]
 }
 
-export async function contenuEvenement(evenementId: string): Promise<ContenuEvenement> {
+/**
+ * `occurrence` (série, étape 7) : seulement les préparatifs de cette occurrence,
+ * plus les anciens préparatifs sans occurrence (communs à toute la série).
+ */
+export async function contenuEvenement(evenementId: string, occurrence?: string): Promise<ContenuEvenement> {
   const [taches, items, elements] = await Promise.all([
-    db.taches.filter(t => t.evenementAssocie === evenementId && !t.archive && !t.deletedAt).toArray(),
+    db.taches.filter(t => t.evenementAssocie === evenementId && !t.archive && !t.deletedAt
+      && (!occurrence || !t.occurrence || t.occurrence === occurrence)).toArray(),
     db.coursesItems.where('evenementId').equals(evenementId).filter(i => !i.deletedAt && !i.archive).toArray(),
     db.elementsEvenement.where('evenementId').equals(evenementId).filter(x => !x.deletedAt && !x.archive).toArray(),
   ])
@@ -148,13 +153,15 @@ export function resume(module: ModuleEvenement, c: ContenuEvenement, e: Pick<Eve
 
 // ─── Checklist (liste centrale des tâches) ───────────────────────────────────
 
-export async function ajouterTache(evenementId: string, titre: string, date?: string, relatif?: number): Promise<string> {
+export async function ajouterTache(evenementId: string, titre: string, date?: string, relatif?: number, occurrence?: string): Promise<string> {
   const tache = newEntity<Tache>({
     titre: titre.trim(), statut: 'a_faire', moduleOrigine: 'famille', recurrence: false, archive: false,
     evenementAssocie: evenementId, origineType: 'evenement',
     ...(date ? { dateEcheance: new Date(`${date}T00:00:00`) } : {}),
     // Étape 6 : « J-n » avant l'événement (la date ci-dessus est déjà calculée)
     ...(typeof relatif === 'number' ? { echeanceRelative: relatif } : {}),
+    // Étape 7 : préparatif d'une seule occurrence d'une série (date prévue)
+    ...(occurrence ? { occurrence } : {}),
   })
   await db.taches.add(tache)
   return tache.id
@@ -271,9 +278,9 @@ export async function copierValise(evenementId: string, de: string, vers: string
 
 // ─── Idée → tâche ────────────────────────────────────────────────────────────
 
-export async function ideeEnTache(e: Evenement, idee: ElementEvenement): Promise<void> {
+export async function ideeEnTache(e: Evenement, idee: ElementEvenement, occurrence?: string): Promise<void> {
   if (!modulesDe(e).includes('checklist')) await evenementService.update(e.id, { modulesActifs: [...modulesDe(e), 'checklist'] })
-  await ajouterTache(e.id, idee.texte)
+  await ajouterTache(e.id, idee.texte, undefined, undefined, occurrence)
 }
 
 // ─── Suppression d'un événement (corbeille, annulable) ───────────────────────

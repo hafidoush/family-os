@@ -42,8 +42,8 @@ export interface EvenementFormData {
   journeeEntiere: boolean;
   lieu?: string;
   recurrence: boolean;
-  frequence?: Evenement['frequence'];
-  regleRecurrence?: Evenement['regleRecurrence'];
+  frequence?: Evenement['frequence'] | null;
+  regleRecurrence?: Evenement['regleRecurrence'] | null;
   alerteMinutes?: number;  // -1 = aucune, 0 = à l'heure, 15/30/60/1440 = avant
   personnesAssociees: string[];
   notes?: string;

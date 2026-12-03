@@ -91,6 +91,18 @@ const NB_MAX_OCCURRENCES = 1000
  * date enregistrée ; les autres répétitions commencent à leur date de début.
  */
 export function occurrences(e: Evenement, debut: string, fin: string): string[] {
+  // Refonte v2 (étape 7) : une occurrence déplacée apparaît à sa nouvelle date
+  const dep = e.regleRecurrence?.deplacements
+  if (!dep || !Object.keys(dep).length) return naturelles(e, debut, fin)
+  const r = naturelles(e, debut, fin).filter(d => !(d in dep))
+  for (const [prevue, nouvelle] of Object.entries(dep)) {
+    if (nouvelle >= debut && nouvelle <= fin && naturelles(e, prevue, prevue).length) r.push(nouvelle)
+  }
+  return [...new Set(r)].sort()
+}
+
+/** Occurrences prévues par la règle, sans les déplacements. */
+function naturelles(e: Evenement, debut: string, fin: string): string[] {
   const depart = jourISO(new Date(e.dateDebut))
   const regle = e.regleRecurrence
   if (!e.recurrence && !regle) return depart >= debut && depart <= fin ? [depart] : []

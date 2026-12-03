@@ -21,14 +21,15 @@ export const evenementService = {
       journeeEntiere: data.journeeEntiere,
       lieu: data.lieu,
       recurrence: data.recurrence,
-      frequence: data.recurrence ? data.frequence : undefined,
-      regleRecurrence: data.recurrence ? data.regleRecurrence : undefined,
+      frequence: data.recurrence ? data.frequence ?? undefined : undefined,
+      regleRecurrence: data.recurrence ? data.regleRecurrence ?? undefined : undefined,
       alerteMinutes: data.alerteMinutes,
       personnesAssociees: data.personnesAssociees,
       notes: data.notes,
       moduleOrigine: 'famille',
       contexteMedical: data.contexteMedical,
-      archive: false,
+      // Un modèle reste rangé : invisible partout ailleurs, y compris dans les anciennes versions
+      archive: !!data.estModele,
       ...(data.categorie ? { categorie: data.categorie } : {}),
       ...(data.modulesActifs ? { modulesActifs: data.modulesActifs } : {}),
       ...(data.heureDebut ? { heureDebut: data.heureDebut } : {}),
@@ -78,8 +79,9 @@ export const evenementService = {
     if (data.journeeEntiere !== undefined) patch.journeeEntiere = data.journeeEntiere;
     if (data.lieu !== undefined) patch.lieu = data.lieu;
     if (data.recurrence !== undefined) patch.recurrence = data.recurrence;
-    if (data.frequence !== undefined) patch.frequence = data.frequence;
-    if (data.regleRecurrence !== undefined) patch.regleRecurrence = data.regleRecurrence;
+    if (data.frequence !== undefined) patch.frequence = data.frequence ?? undefined;
+    // null = plus de répétition (Dexie retire le champ)
+    if (data.regleRecurrence !== undefined) patch.regleRecurrence = data.regleRecurrence ?? undefined;
     if (data.alerteMinutes !== undefined) patch.alerteMinutes = data.alerteMinutes;
     if (data.personnesAssociees !== undefined) patch.personnesAssociees = data.personnesAssociees;
     if (data.notes !== undefined) patch.notes = data.notes;

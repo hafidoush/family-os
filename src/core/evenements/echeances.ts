@@ -31,9 +31,12 @@ const jour = (d?: Date) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).p
 export async function reporterEcheances(evenementId: string, debut: string): Promise<number> {
   const liees = await db.taches.filter(t => t.evenementAssocie === evenementId && !t.deletedAt && !t.archive
     && t.statut !== 'fait' && typeof t.echeanceRelative === 'number').toArray()
+  // Série (étape 7) : un préparatif d'une occurrence se compte depuis cette occurrence
+  const dep = (await db.evenements.get(evenementId))?.regleRecurrence?.deplacements
   let n = 0
   for (const t of liees) {
-    const cible = dateRelative(debut, t.echeanceRelative!)
+    const base = t.occurrence ? (dep?.[t.occurrence] ?? t.occurrence) : debut
+    const cible = dateRelative(base, t.echeanceRelative!)
     if (jour(t.dateEcheance ? new Date(t.dateEcheance) : undefined) === cible) continue
     await db.taches.update(t.id, withUpdate<Tache>({ dateEcheance: new Date(`${cible}T00:00:00`) }))
     n++

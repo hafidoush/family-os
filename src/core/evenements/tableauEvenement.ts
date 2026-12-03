@@ -113,11 +113,11 @@ export function prochaineAction(taches: Tache[]): { tache: Tache; echeance?: str
  * Range la saisie dans l'espace choisi (activé s'il ne l'était pas) et renvoie
  * de quoi annuler. `nouveau` est faux si l'article était déjà dans les courses.
  */
-export async function ajouterDansEvenement(e: Evenement, r: Routage, date: string): Promise<{ annuler?: () => Promise<unknown>; nouveau: boolean }> {
+export async function ajouterDansEvenement(e: Evenement, r: Routage, date: string, occurrence?: string): Promise<{ annuler?: () => Promise<unknown>; nouveau: boolean }> {
   const actifs = modulesDe(e)
   if (!actifs.includes(r.destination)) await evenementService.update(e.id, { modulesActifs: [...actifs, r.destination] })
   switch (r.destination) {
-    case 'checklist': { const id = await ajouterTache(e.id, r.texte); return { nouveau: true, annuler: () => supprimer('taches', id) } }
+    case 'checklist': { const id = await ajouterTache(e.id, r.texte, undefined, undefined, occurrence); return { nouveau: true, annuler: () => supprimer('taches', id) } }
     case 'courses': {
       const { id, nouveau } = await ajouterAchat(r.texte, { evenementId: e.id })
       return { nouveau, annuler: nouveau ? () => supprimer('coursesItems', id) : undefined }
