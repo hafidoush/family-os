@@ -3,6 +3,7 @@
  * Toutes les écritures Dexie passent par ce service (règle invariante)
  */
 
+import { reporterEcheances } from '../../../core/evenements/echeances';
 import { db } from '@core/db/database';
 import { newEntity, withUpdate, softDeleteFields } from '@core/db/helpers';
 import type { Evenement, Tache } from '@shared/types/entities';
@@ -85,6 +86,11 @@ export const evenementService = {
     if (data.contexteMedical !== undefined) patch.contexteMedical = data.contexteMedical;
 
     await db.evenements.update(id, withUpdate(patch));
+
+    // Refonte Agenda v2 (étape 6) : les préparatifs en « J-n » suivent l'événement
+    if (data.dateDebut !== undefined && /^\d{4}-\d{2}-\d{2}/.test(data.dateDebut)) {
+      await reporterEcheances(id, data.dateDebut.slice(0, 10));
+    }
 
     if (data.sousTaches !== undefined) {
       await evenementService._syncSousTaches(id, data.sousTaches);

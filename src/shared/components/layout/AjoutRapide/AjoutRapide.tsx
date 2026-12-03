@@ -7,7 +7,8 @@
  * pas proposée : une idée n'a pas de date, elle s'ajoute avec le bouton +.
  *   - Événement : créé avec les modules de sa catégorie.
  *   - Tâche : liste centrale (ou checklist d'un événement, si on le choisit).
- *   - Achat : liste de courses ; daté dans le futur, il est marqué « prévu ».
+ *   - Achat : liste de courses tout de suite ; daté dans le futur, la date est
+ *     gardée comme repère (« à acheter à partir du … »).
  *   - Idée : « Dans ma tête », ou les Idées d'un événement.
  * « Annuler » reste proposé 4 secondes (l'élément va alors à la corbeille).
  */
@@ -174,7 +175,7 @@ export function AjoutRapide() {
                 <Icone nom={c.icone} taille={15} trait={2} />{c.libelle}<Icone nom="right" taille={13} trait={2.4} />
               </button>
             )}
-            {type === 'achat' && <span className="aj-puce"><Icone nom="basket" taille={15} />{evtChoisi ? `Courses · ${evtChoisi.titre}` : date > aujourdhui ? 'Courses · prévu' : 'Liste de courses'}</span>}
+            {type === 'achat' && <span className="aj-puce"><Icone nom="basket" taille={15} />{evtChoisi ? `Courses · ${evtChoisi.titre}` : date > aujourdhui ? `Liste de courses · à partir du ${F.dm(date)}` : 'Liste de courses'}</span>}
             {type === 'idee' && <span className="aj-puce"><Icone nom="bulb" taille={15} />{evtChoisi ? `Idées · ${evtChoisi.titre}` : 'Dans ma tête'}</span>}
             {type === 'tache' && evtChoisi && <span className="aj-puce"><Icone nom="events" taille={15} />{evtChoisi.titre}</span>}
           </div>

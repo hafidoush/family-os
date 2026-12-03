@@ -148,11 +148,13 @@ export function resume(module: ModuleEvenement, c: ContenuEvenement, e: Pick<Eve
 
 // ─── Checklist (liste centrale des tâches) ───────────────────────────────────
 
-export async function ajouterTache(evenementId: string, titre: string, date?: string): Promise<string> {
+export async function ajouterTache(evenementId: string, titre: string, date?: string, relatif?: number): Promise<string> {
   const tache = newEntity<Tache>({
     titre: titre.trim(), statut: 'a_faire', moduleOrigine: 'famille', recurrence: false, archive: false,
     evenementAssocie: evenementId, origineType: 'evenement',
     ...(date ? { dateEcheance: new Date(`${date}T00:00:00`) } : {}),
+    // Étape 6 : « J-n » avant l'événement (la date ci-dessus est déjà calculée)
+    ...(typeof relatif === 'number' ? { echeanceRelative: relatif } : {}),
   })
   await db.taches.add(tache)
   return tache.id

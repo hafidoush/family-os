@@ -1,5 +1,6 @@
 /** Écrans des modules d'un événement (prototype), et la valise d'une personne. */
-import { useState, type ReactNode } from 'react'
+import { RELATIFS, dateRelative, libelleRelatif } from '../../core/evenements/echeances'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '../../core/db/database'
@@ -8,12 +9,14 @@ import {
   LISTES_DE_BASE, ajouterCourse, ajouterElement, ajouterTache, copierValise, elementsDuType, etapeSuivante, euros,
   ideeEnTache, importerListe, modifierElement, personnes, resume, separerQuantite, supprimer, type ContenuEvenement,
 } from '../../core/evenements/ficheEvenement'
+import { deplacer, enregistrerOrdre, trierProgramme } from '../../core/evenements/programme'
+import { FILTRES_SUGGERES, FILTRE_MENU, filtrerIdees, filtresDes } from '../../core/evenements/inspirations'
 import { ajouterPhoto } from '../../core/photos/photosEvenements'
 import { TacheService } from '../maison/services/TacheService'
 import { CoursesService } from '../cuisine/services/CoursesService'
 import { evenementService } from '../famille/services/evenementService'
 import { MODULES, TEINTES_AVATARS, styleTeinte } from '../../shared/utils/categoriesEvenement'
-import type { ElementEvenement, Evenement, ModuleEvenement, Tache, TypeElementEvenement } from '../../shared/types'
+import type { CoursesItem, ElementEvenement, Evenement, ModuleEvenement, Tache, TypeElementEvenement } from '../../shared/types'
 import { Ck, F, Icone, Inline, Page, cap, iso, tIso, toast, useContenu, usePhoto } from './commun'
 import { Feuille } from './Feuilles'
 
@@ -54,13 +57,15 @@ type Edition =
   | { genre: 'tache'; tache?: Tache }
   | { genre: 'course'; id?: string }
   | { genre: 'element'; type: TypeElementEvenement; x?: ElementEvenement; who?: string }
-  | { genre: 'budget' } | { genre: 'liste'; pour?: string }
+  | { genre: 'budget' } | { genre: 'liste'; pour?: string } | { genre: 'recettes' }
 
 export function VueModule() {
   const { id, module } = useParams<{ id: string; module: string }>()
   const e = useLiveQuery(() => (id ? db.evenements.get(id) : undefined), [id])
   const c = useContenu(id)
   const [edition, setEdition] = useState<Edition | null>(null)
+  const [ordre, setOrdre] = useState(false)
+  const [filtre, setFiltre] = useState('')
   const gens = useLiveQuery(() => personnes(), [])
   if (!e || !c || !module) return null
   const m = module as ModuleEvenement
@@ -74,7 +79,7 @@ export function VueModule() {
     const late = open.filter(x => j(x) && j(x) < t), soon = open.filter(x => j(x) && j(x) >= t).sort((a, b) => j(a).localeCompare(j(b))), nod = open.filter(x => !j(x))
     const row = (x: Tache) => {
       const d = j(x), fait = x.statut === 'fait', retard = !!d && !fait && d < t
-      return <Ligne key={x.id} fait={fait} titre={x.titre} retard={retard} sous={d ? `${retard ? 'En retard · ' : ''}${F.short(d)}` : undefined}
+      return <Ligne key={x.id} fait={fait} titre={x.titre} retard={retard} sous={d ? `${retard ? 'En retard · ' : ''}${typeof x.echeanceRelative === 'number' ? `${libelleRelatif(x.echeanceRelative)} · ` : ''}${F.short(d)}` : undefined}
         gauche={<Ck on={fait} onClick={() => (fait ? TacheService.rouvrir(x.id) : TacheService.completerTache(x.id))} />}
         ouvrir={() => setEdition({ genre: 'tache', tache: x })} />
     }
@@ -117,7 +122,10 @@ export function VueModule() {
     </>
   } else if (m === 'courses') {
     const open = c.courses.filter(x => !x.coche), done = c.courses.filter(x => x.coche), pp = c.courses.length ? Math.round((done.length / c.courses.length) * 100) : 0
-    const qte = (x: ContenuEvenement['courses'][number]) => (x.quantite ? `${x.quantite}${x.unite ? ` ${x.unite}` : ''}` : undefined)
+    const qte = (x: ContenuEvenement['courses'][number]) => [
+      x.quantite ? `${x.quantite}${x.unite ? ` ${x.unite}` : ''}` : '',
+      !x.coche && x.activerLe && x.activerLe > t ? `à acheter à partir du ${F.dm(x.activerLe)}` : '',
+    ].filter(Boolean).join(' · ') || undefined
     const row = (x: ContenuEvenement['courses'][number]) => <Ligne key={x.id} fait={x.coche} titre={x.libelle} sous={qte(x)}
       gauche={<Ck on={x.coche} onClick={() => CoursesService.toggleCoche(x.id)} />} ouvrir={() => setEdition({ genre: 'course', id: x.id })} />
     corps = <>
@@ -145,32 +153,65 @@ export function VueModule() {
       </div>
     </>
   } else if (m === 'idees') {
+    const toutes = elementsDuType(c, 'idees'), filtres = filtresDes(toutes), menu = filtre === FILTRE_MENU
+    const vues = filtrerIdees(toutes, filtre)
     corps = <>
-      <Entete e={e} m={m} sous="Ton mini-Pinterest pour cet événement" />
-      <div className="gal" style={{ marginTop: 18 }}>
-        {elementsDuType(c, 'idees').map(x => <CarteIdee key={x.id} x={x} ouvrir={() => setEdition({ genre: 'element', type: 'idees', x })} />)}
-        <button type="button" className="gcard press" onClick={() => setEdition({ genre: 'element', type: 'idees' })}>
+      <Entete e={e} m={m} sous={menu ? 'Les recettes de Cuisine prévues pour ce jour-là' : 'Ton mini-Pinterest pour cet événement'} />
+      <div className="fe-dest" role="radiogroup" aria-label="Filtrer les idées" style={{ marginTop: 14 }}>
+        {['', FILTRE_MENU, ...filtres].map(f => (
+          <button key={f || 'tout'} type="button" role="radio" aria-checked={filtre === f} className={`press${filtre === f ? ' on' : ''}`} onClick={() => setFiltre(f)}>
+            {f === '' ? 'Tout' : f === FILTRE_MENU ? 'Menu' : f}
+          </button>
+        ))}
+      </div>
+      <div className="gal" style={{ marginTop: 14 }}>
+        {vues.map(x => x.recetteId
+          ? <CarteRecette key={x.id} x={x} ouvrir={() => setEdition({ genre: 'element', type: 'idees', x })} />
+          : <CarteIdee key={x.id} x={x} ouvrir={() => setEdition({ genre: 'element', type: 'idees', x })} />)}
+        <button type="button" className="gcard press" onClick={() => setEdition(menu ? { genre: 'recettes' } : { genre: 'element', type: 'idees', x: filtre ? { filtre } as ElementEvenement : undefined })}>
           <span className="gi" style={{ border: '1.5px dashed var(--border-default)', background: 'transparent' }}>
-            <p className="mut" style={{ display: 'grid', justifyItems: 'center', gap: 4 }}><Icone nom="plus" taille={26} />Ajouter une idée</p>
+            <p className="mut" style={{ display: 'grid', justifyItems: 'center', gap: 4 }}><Icone nom={menu ? 'utensils' : 'plus'} taille={26} />{menu ? 'Ajouter une recette' : 'Ajouter une idée'}</p>
           </span>
         </button>
       </div>
+      {menu && <p className="mut" style={{ fontSize: 12, margin: '12px 4px 0' }}>Les recettes restent dans Cuisine : touche-en une pour la retrouver.</p>}
     </>
   } else if (m === 'programme') {
     const it = elementsDuType(c, 'programme'), jours = [...new Set(it.map(x => x.date || ''))].sort()
     corps = <>
-      <Entete e={e} m={m} sous="Une frise simple, heure par heure" />
-      {jours.length ? jours.map(d => (
-        <div key={d || 'x'}>
-          <div className="grp">{d ? cap(F.long(d)) : 'Sans date'}</div>
-          <div>{it.filter(x => (x.date || '') === d).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(x => (
-            <div key={x.id} className="tli"><span className="t">{x.time || '—'}</span><span className="ln" />
-              <button type="button" className="c press" onClick={() => setEdition({ genre: 'element', type: 'programme', x })}><b>{x.texte}</b>{x.note && <small>{x.note}</small>}</button>
-            </div>
-          ))}</div>
+      <Entete e={e} m={m} sous={ordre ? 'Monte ou descends chaque étape' : 'Une frise simple, heure par heure'} />
+      {it.length > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+          <button type="button" className="link press" onClick={() => setOrdre(!ordre)}>{ordre ? 'Terminé' : 'Réordonner'}</button>
         </div>
-      )) : <div className="card empty" style={{ marginTop: 18 }}>Ajoute les grands moments : départ, arrivée, repas, cérémonie…</div>}
-      <button type="button" className="addbtn press" onClick={() => setEdition({ genre: 'element', type: 'programme' })}><Icone nom="plus" taille={20} trait={2.2} /> Ajouter une étape</button>
+      )}
+      {jours.length ? jours.map(d => {
+        const duJour = trierProgramme(it.filter(x => (x.date || '') === d))
+        return (
+          <div key={d || 'x'}>
+            <div className="grp">{d ? cap(F.long(d)) : 'Sans date'}</div>
+            <div>{duJour.map((x, ix) => (
+              <div key={x.id} className={`tli${ordre ? ' re' : ''}`}><span className="t">{x.time || '—'}{x.heureFin && <small>{x.heureFin}</small>}</span><span className="ln" />
+                {ordre ? (
+                  <div className="c re">
+                    <b>{x.texte}</b>
+                    <span className="fl">
+                      <button type="button" className="press" disabled={ix === 0} aria-label={`Monter « ${x.texte} »`} onClick={() => enregistrerOrdre(deplacer(duJour, x.id, -1))}><Fleche haut /></button>
+                      <button type="button" className="press" disabled={ix === duJour.length - 1} aria-label={`Descendre « ${x.texte} »`} onClick={() => enregistrerOrdre(deplacer(duJour, x.id, 1))}><Fleche /></button>
+                    </span>
+                  </div>
+                ) : (
+                  <button type="button" className="c press" onClick={() => setEdition({ genre: 'element', type: 'programme', x })}>
+                    <b>{x.texte}</b>
+                    {(x.note || x.responsable) && <small>{[x.responsable && `Avec ${x.responsable}`, x.note].filter(Boolean).join(' · ')}</small>}
+                  </button>
+                )}
+              </div>
+            ))}</div>
+          </div>
+        )
+      }) : <div className="card empty" style={{ marginTop: 18 }}>Ajoute les grands moments : départ, arrivée, repas, cérémonie…</div>}
+      {!ordre && <button type="button" className="addbtn press" onClick={() => setEdition({ genre: 'element', type: 'programme' })}><Icone nom="plus" taille={20} trait={2.2} /> Ajouter une étape</button>}
     </>
   } else if (m === 'budget') {
     const it = elementsDuType(c, 'budget'), tot = it.reduce((s, x) => s + (x.price || 0), 0), paye = it.filter(x => x.done).reduce((s, x) => s + (x.price || 0), 0)
@@ -210,6 +251,11 @@ export function VueModule() {
   )
 }
 
+/** Petite flèche (vers le haut ou le bas) pour réordonner. */
+function Fleche({ haut }: { haut?: boolean }) {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={haut ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
+}
+
 function CartePersonne({ nom, teinte, fait, total, lien }: { nom: string; teinte: string; fait: number; total: number; lien: string }) {
   const navigate = useNavigate()
   return (
@@ -230,6 +276,55 @@ function CarteIdee({ x, ouvrir }: { x: ElementEvenement; ouvrir: () => void }) {
       </span>
       <b>{x.texte}</b>{x.note && <small>{x.note}</small>}
     </button>
+  )
+}
+
+/** Image d'une recette de Cuisine, en lecture seule (data URL, ou ancien Blob). */
+function useImageRecette(recetteId?: string): string | undefined {
+  const r = useLiveQuery(() => (recetteId ? db.recettes.get(recetteId) : undefined), [recetteId])
+  const url = useMemo(() => (r?.imageData ? undefined : r?.image instanceof Blob ? URL.createObjectURL(r.image) : undefined), [r])
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
+  return r?.imageData || url
+}
+
+function CarteRecette({ x, ouvrir }: { x: ElementEvenement; ouvrir: () => void }) {
+  const url = useImageRecette(x.recetteId)
+  return (
+    <button type="button" className="gcard press" onClick={ouvrir}>
+      <span className="gi" style={url ? undefined : styleTeinte('ambre')}>
+        {url ? <img src={url} alt="" loading="lazy" /> : <p><Icone nom="utensils" taille={22} /></p>}
+      </span>
+      <b>{x.texte}</b><small>Recette · Cuisine{x.note ? ` · ${x.note}` : ''}</small>
+    </button>
+  )
+}
+
+/** Choisir des recettes de Cuisine pour le menu (lecture seule de Cuisine). */
+function FeuilleRecettes({ e, c, fermer }: { e: Evenement; c: ContenuEvenement; fermer: () => void }) {
+  const [q, setQ] = useState('')
+  const recettes = useLiveQuery(() => db.recettes.orderBy('nom').filter(r => !r.archive && !r.deletedAt).toArray(), [])
+  const deja = new Set(elementsDuType(c, 'idees').map(x => x.recetteId).filter(Boolean))
+  const n = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  const liste = (recettes ?? []).filter(r => n(r.nom).includes(n(q.trim())))
+  return (
+    <Feuille fermer={fermer} label="Ajouter une recette au menu">
+      <h2>Ajouter au menu</h2>
+      <input className="fld" value={q} onChange={y => setQ(y.target.value)} placeholder="Chercher une recette" autoComplete="off" />
+      <div className="rec-l">
+        {recettes && !liste.length && <div className="empty">{recettes.length ? 'Aucune recette ne correspond.' : 'Aucune recette dans Cuisine pour l’instant.'}</div>}
+        {liste.slice(0, 60).map(r => {
+          const pris = deja.has(r.id)
+          return (
+            <button key={r.id} type="button" className="press" disabled={pris} onClick={async () => {
+              // Pas de message : il couvrirait la liste ; la ligne passe à « Au menu »
+              await ajouterElement(e.id, 'idees', { texte: r.nom, recetteId: r.id, filtre: FILTRE_MENU })
+            }}>
+              <span>{r.nom}</span>{pris ? <small>Au menu</small> : <Icone nom="plus" taille={18} />}
+            </button>
+          )
+        })}
+      </div>
+    </Feuille>
   )
 }
 
@@ -295,6 +390,7 @@ function FeuilleEdite({ e, c, edition, fermer }: { e: Evenement; c: ContenuEvene
   if (edition.genre === 'liste') return <FeuilleListe e={e} pour={edition.pour} fermer={fermer} />
   if (edition.genre === 'budget') return <FeuilleBudget e={e} fermer={fermer} />
   if (edition.genre === 'tache') return <FeuilleTache e={e} tache={edition.tache} fermer={fermer} />
+  if (edition.genre === 'recettes') return <FeuilleRecettes e={e} c={c} fermer={fermer} />
   if (edition.genre === 'course') return <FeuilleCourse c={c} id={edition.id!} fermer={fermer} />
   return <FeuilleElement e={e} type={edition.type} x={edition.x} fermer={fermer} />
 }
@@ -315,18 +411,28 @@ function FeuilleBudget({ e, fermer }: { e: Evenement; fermer: () => void }) {
 function FeuilleTache({ e, tache, fermer }: { e: Evenement; tache?: Tache; fermer: () => void }) {
   const [texte, setTexte] = useState(tache?.titre ?? '')
   const [date, setDate] = useState(tache?.dateEcheance ? iso(new Date(tache.dateEcheance)) : '')
+  const [relatif, setRelatif] = useState<number | undefined>(tache?.echeanceRelative)
+  const debutEvt = iso(new Date(e.dateDebut))
+  const choisirRelatif = (n: number | undefined) => { setRelatif(n); if (n !== undefined) setDate(dateRelative(debutEvt, n)) }
   return (
     <Feuille fermer={fermer} label="Préparatifs">
       <h2>{tache ? 'Modifier' : 'Ajouter'} · Préparatifs</h2>
       <form onSubmit={async x => {
         x.preventDefault(); if (!texte.trim()) return
-        if (tache) await db.taches.update(tache.id, withUpdate<Tache>({ titre: texte.trim(), dateEcheance: date ? new Date(`${date}T00:00:00`) : undefined }))
-        else await ajouterTache(e.id, texte, date || undefined)
+        // Une date choisie à la main retire le « J-n » : la tâche ne suit plus l'événement
+        if (tache) await db.taches.update(tache.id, withUpdate<Tache>({ titre: texte.trim(), dateEcheance: date ? new Date(`${date}T00:00:00`) : undefined, echeanceRelative: relatif }))
+        else await ajouterTache(e.id, texte, date || undefined, relatif)
         fermer()
       }}>
         <input className="fld" required value={texte} onChange={x => setTexte(x.target.value)} placeholder="Intitulé" autoComplete="off" autoFocus />
-        <label className="lbl"><Icone nom="cal" taille={18} />À faire avant le</label>
-        <input className="fld" type="date" value={date} onChange={x => setDate(x.target.value)} />
+        <label className="lbl"><Icone nom="cal" taille={18} />À faire avant l’événement</label>
+        <div className="rel" role="radiogroup" aria-label="Échéance avant l’événement">
+          {RELATIFS.map(n => (
+            <button key={n} type="button" role="radio" aria-checked={relatif === n} className={`press${relatif === n ? ' on' : ''}`} onClick={() => choisirRelatif(relatif === n ? undefined : n)}>{libelleRelatif(n)}</button>
+          ))}
+        </div>
+        <label className="lbl"><Icone nom="cal" taille={18} />{relatif !== undefined ? `Soit le (suit l’événement s’il change de date)` : 'Ou à une date précise'}</label>
+        <input className="fld" type="date" value={date} onChange={x => { setDate(x.target.value); setRelatif(undefined) }} />
         <button className="go press">Enregistrer</button>
         {tache && <button type="button" className="danger-link" onClick={async () => { const a = await supprimer('taches', tache.id); fermer(); toast('Supprimé', a) }}>Supprimer</button>}
       </form>
@@ -338,6 +444,7 @@ function FeuilleCourse({ c, id, fermer }: { c: ContenuEvenement; id: string; fer
   const it = c.courses.find(x => x.id === id)
   const [texte, setTexte] = useState(it?.libelle ?? '')
   const [qty, setQty] = useState(it?.quantite ? `${it.quantite}${it.unite ? ` ${it.unite}` : ''}` : '')
+  const [apartir, setApartir] = useState(it?.activerLe ?? '')
   if (!it) return null
   return (
     <Feuille fermer={fermer} label="Courses">
@@ -346,10 +453,15 @@ function FeuilleCourse({ c, id, fermer }: { c: ContenuEvenement; id: string; fer
         x.preventDefault()
         const q = separerQuantite(`x ${qty}`).qty?.match(/^(\d+(?:[.,]\d+)?)\s?(.*)$/)
         await CoursesService.updateItem(it.id, { ...(it.produit ? {} : { nom: texte.trim() }), quantite: q ? parseFloat(q[1].replace(',', '.')) : undefined, unite: q?.[2] || undefined })
+        // Date d'achat prévue : enregistrée sur l'article seulement, la liste de Cuisine ne change pas
+        if ((apartir || undefined) !== it.activerLe) await db.coursesItems.update(it.id, withUpdate<CoursesItem>({ activerLe: apartir || undefined }))
         fermer()
       }}>
         <input className="fld" required value={texte} onChange={x => setTexte(x.target.value)} placeholder="Intitulé" disabled={!!it.produit} />
         <input className="fld" value={qty} onChange={x => setQty(x.target.value)} placeholder="Quantité (ex : 2 L, 500 g)" />
+        <label className="lbl"><Icone nom="cal" taille={18} />À acheter à partir du (facultatif)</label>
+        <input className="fld" type="date" value={apartir} onChange={x => setApartir(x.target.value)} aria-label="À acheter à partir du" />
+        <p className="aide">Un repère pour toi : l’article reste dès maintenant dans ta liste de courses.</p>
         <button className="go press">Enregistrer</button>
         <button type="button" className="danger-link" onClick={async () => { const a = await supprimer('coursesItems', it.id); fermer(); toast('Supprimé', a) }}>Supprimer</button>
       </form>
@@ -360,6 +472,7 @@ function FeuilleCourse({ c, id, fermer }: { c: ContenuEvenement; id: string; fer
 function FeuilleElement({ e, type, x, fermer }: { e: Evenement; type: TypeElementEvenement; x?: ElementEvenement; fermer: () => void }) {
   const [d, setD] = useState<Partial<ElementEvenement>>(x ? { ...x } : type === 'programme' ? { date: iso(new Date(e.dateDebut)) } : {})
   const [photoEnCours, setPhotoEnCours] = useState(false)
+  const navigate = useNavigate()
   const url = usePhoto(d.photoId, 'couverture')
   const v = (k: keyof ElementEvenement) => (d[k] ?? '') as string
   const set = (k: keyof ElementEvenement, val: unknown) => setD(p => ({ ...p, [k]: val }))
@@ -367,10 +480,21 @@ function FeuilleElement({ e, type, x, fermer }: { e: Evenement; type: TypeElemen
     switch (k) {
       case 'texte': return <input key={k} className="fld" required value={v('texte')} onChange={y => set('texte', y.target.value)} placeholder="Intitulé" autoComplete="off" autoFocus />
       case 'date': return <div key={k}><label className="lbl"><Icone nom="cal" taille={18} />{type === 'prep' ? 'Préparer le' : 'Jour'}</label><input className="fld" type="date" value={v('date')} onChange={y => set('date', y.target.value)} /></div>
-      case 'time': return <div key={k}><label className="lbl"><Icone nom="clock" taille={18} />Heure</label><input className="fld" type="time" value={v('time')} onChange={y => set('time', y.target.value)} /></div>
+      case 'time': return (
+        <div key={k}><label className="lbl"><Icone nom="clock" taille={18} />Heure{type === 'programme' ? ' (début, fin facultative)' : ''}</label>
+          {type === 'programme'
+            ? <div className="fld2"><input className="fld" type="time" value={v('time')} onChange={y => set('time', y.target.value)} aria-label="Début" /><input className="fld" type="time" value={v('heureFin')} onChange={y => set('heureFin', y.target.value || undefined)} aria-label="Fin" /></div>
+            : <input className="fld" type="time" value={v('time')} onChange={y => set('time', y.target.value)} />}
+        </div>)
+      case 'responsable': return <div key={k}><label className="lbl"><Icone nom="users" taille={18} />Qui s’en occupe</label><input className="fld" value={v('responsable')} onChange={y => set('responsable', y.target.value || undefined)} placeholder="Facultatif" autoComplete="off" /></div>
       case 'note': return <input key={k} className="fld" value={v('note')} onChange={y => set('note', y.target.value)} placeholder="Précision (facultatif)" />
       case 'price': return <input key={k} className="fld" type="number" step="0.01" min="0" inputMode="decimal" value={d.price ?? ''} onChange={y => set('price', y.target.value === '' ? undefined : +y.target.value)} placeholder="Montant en €" />
       case 'nb': return <div key={k}><label className="lbl"><Icone nom="users" taille={18} />Nombre de personnes</label><input className="fld" type="number" min="1" inputMode="numeric" value={d.nb ?? 1} onChange={y => set('nb', +y.target.value || 1)} /></div>
+      case 'filtre': return (
+        <div key={k}><label className="lbl"><Icone nom="sparkle" taille={18} />Filtre</label>
+          <input className="fld" list="filtres-idees" value={v('filtre')} onChange={y => set('filtre', y.target.value || undefined)} placeholder="Déco, gâteau, tenues… (facultatif)" autoComplete="off" />
+          <datalist id="filtres-idees">{FILTRES_SUGGERES.map(f => <option key={f} value={f} />)}</datalist>
+        </div>)
       case 'link': return <input key={k} className="fld" value={v('link')} onChange={y => set('link', y.target.value)} placeholder="Lien (Vinted, Pinterest…)" inputMode="url" />
       case 'st': return <div key={k}><label className="lbl">Étape</label><select className="fld" value={d.st ?? 0} onChange={y => set('st', +y.target.value)}>{(type === 'invites' ? STI : STP).map((s, i) => <option key={s} value={i}>{s}</option>)}</select></div>
       case 'paid': return <button key={k} type="button" className={`toggle${d.done ? ' on' : ''}`} onClick={() => set('done', !d.done)}><span style={{ fontWeight: 700 }}>Déjà payé</span><span className="sw" /></button>
@@ -386,25 +510,26 @@ function FeuilleElement({ e, type, x, fermer }: { e: Evenement; type: TypeElemen
     return null
   }
   const CHAMPS: Record<TypeElementEvenement, string[]> = {
-    valises: ['texte'], prep: ['texte', 'date', 'st'], invites: ['texte', 'nb', 'st'], idees: ['photo', 'texte', 'note', 'link'],
-    programme: ['texte', 'note', 'date', 'time'], budget: ['texte', 'price', 'paid'],
+    valises: ['texte'], prep: ['texte', 'date', 'st'], invites: ['texte', 'nb', 'st'], idees: d.recetteId ? ['note'] : ['photo', 'texte', 'filtre', 'note', 'link'],
+    programme: ['texte', 'date', 'time', 'responsable', 'note'], budget: ['texte', 'price', 'paid'],
   }
   async function enregistrer(y: React.FormEvent) {
     y.preventDefault(); if (!d.texte?.trim()) return
-    if (x) await modifierElement(x.id, { ...d, texte: d.texte.trim() })
+    if (x?.id) await modifierElement(x.id, { ...d, texte: d.texte.trim() })
     else await ajouterElement(e.id, type, { ...d, texte: d.texte })
     fermer()
   }
   return (
     <Feuille fermer={fermer} label={MODULES[type].libelle}>
-      <h2>{x ? 'Modifier' : 'Ajouter'} · {MODULES[type].libelle}</h2>
+      <h2>{d.recetteId ? d.texte : `${x?.id ? 'Modifier' : 'Ajouter'} · ${MODULES[type].libelle}`}</h2>
       <form onSubmit={enregistrer}>
         {url && type === 'idees' && <img src={url} alt="" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', borderRadius: 16, marginBottom: 10 }} />}
         {CHAMPS[type].map(champ)}
         {type === 'idees' && d.link && /^https:\/\//.test(d.link) && <a href={d.link} target="_blank" rel="noopener noreferrer" className="link" style={{ marginBottom: 6, color: 'var(--accent)', fontWeight: 700 }}>Ouvrir le lien ›</a>}
         <button className="go press">Enregistrer</button>
-        {x && type === 'idees' && <button type="button" className="go soft press" onClick={async () => { await ideeEnTache(e, x); fermer(); toast('Ajouté à la checklist') }}>Transformer en tâche</button>}
-        {x && <button type="button" className="danger-link" onClick={async () => { const a = await supprimer('elementsEvenement', x.id); fermer(); toast('Supprimé', a) }}>Supprimer</button>}
+        {d.recetteId && <button type="button" className="go soft press" onClick={() => { fermer(); navigate('/cuisine', { state: { openRecette: d.recetteId } }) }}>Voir la recette dans Cuisine</button>}
+        {x?.id && type === 'idees' && !d.recetteId && <button type="button" className="go soft press" onClick={async () => { await ideeEnTache(e, x); fermer(); toast('Ajouté aux préparatifs') }}>Transformer en tâche</button>}
+        {x?.id && <button type="button" className="danger-link" onClick={async () => { const a = await supprimer('elementsEvenement', x.id); fermer(); toast(d.recetteId ? 'Retirée du menu' : 'Supprimé', a) }}>{d.recetteId ? 'Retirer du menu' : 'Supprimer'}</button>}
       </form>
     </Feuille>
   )

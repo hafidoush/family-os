@@ -7,6 +7,8 @@ import type { Evenement, ModuleEvenement, Tache } from '../../shared/types'
 import { evenementService } from '../../modules/famille/services/evenementService'
 import { ajouterAchat, ajouterElement, ajouterTache, elementsDuType, euros, modulesDe, supprimer, type ContenuEvenement } from './ficheEvenement'
 import type { Routage } from './routageAjout'
+import { trierProgramme } from './programme'
+import { estMenu } from './inspirations'
 
 export interface Carte {
   /** Grand chiffre (« 3 », « 64 € ») et son total éventuel (« / 5 ») */
@@ -18,12 +20,20 @@ export interface Carte {
   lignes: string[]
   /** Programme : étapes « 15:00 Accueil » */
   etapes?: { heure: string; texte: string }[]
+  /** Inspirations : vignettes (photoId de la bibliothèque ou de l'appareil) */
+  photos?: string[]
 }
 
 const pl = (n: number, s: string, p = `${s}s`) => `${n} ${n > 1 ? p : s}`
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
-export function carteModule(m: ModuleEvenement, c: ContenuEvenement, e: Pick<Evenement, 'budget'>): Carte {
+const jour = (d: Date | string | undefined) => {
+  if (!d) return undefined
+  const x = new Date(d)
+  return Number.isNaN(x.getTime()) ? undefined : `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+}
+
+export function carteModule(m: ModuleEvenement, c: ContenuEvenement, e: Pick<Evenement, 'budget'>, aujourdhui = jour(new Date())!): Carte {
   switch (m) {
     case 'checklist': {
       const n = c.taches.length, f = c.taches.filter(t => t.statut === 'fait').length
@@ -40,11 +50,15 @@ export function carteModule(m: ModuleEvenement, c: ContenuEvenement, e: Pick<Eve
     case 'courses': {
       const n = c.courses.length, r = c.courses.filter(i => !i.coche).length
       if (!n) return { lignes: ['Liste vide'] }
-      return { grand: String(r), lignes: [r ? `${pl(r, 'article')} à acheter` : 'Tout est acheté', ...(n - r ? [`${pl(n - r, 'acheté')}`] : [])] }
+      const plusTard = c.courses.filter(i => !i.coche && i.activerLe && i.activerLe > aujourdhui).length
+      return {
+        grand: String(r),
+        lignes: [r ? `${pl(r, 'article')} à acheter` : 'Tout est acheté', ...(plusTard ? [`dont ${plusTard} plus tard`] : n - r ? [`${pl(n - r, 'acheté')}`] : [])],
+      }
     }
     case 'programme': {
-      const it = [...elementsDuType(c, 'programme')].sort((a, b) =>
-        (a.ordre ?? 1e9) - (b.ordre ?? 1e9) || (a.date ?? '').localeCompare(b.date ?? '') || (a.time ?? '99').localeCompare(b.time ?? '99'))
+      // Même ordre que l'écran Programme : par jour, puis l'ordre choisi, puis l'heure
+      const it = trierProgramme(elementsDuType(c, 'programme')).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
       if (!it.length) return { lignes: ['À construire'] }
       return { etapes: it.slice(0, 3).map(x => ({ heure: x.time ?? '', texte: x.texte })), lignes: it.length > 3 ? [`+${pl(it.length - 3, 'étape')}`] : [] }
     }
@@ -62,8 +76,13 @@ export function carteModule(m: ModuleEvenement, c: ContenuEvenement, e: Pick<Eve
       return { grand: euros(s), pourcent: e.budget ? Math.min(100, pct(s, e.budget)) : undefined, lignes: [e.budget ? `sur ${euros(e.budget)} prévus` : 'dépensés'] }
     }
     case 'idees': {
-      const it = elementsDuType(c, 'idees')
-      return it.length ? { grand: String(it.length), lignes: it.slice(0, 2).map(x => x.texte) } : { lignes: ['Aucune idée'] }
+      const it = elementsDuType(c, 'idees'), menu = it.filter(estMenu), idees = it.filter(x => !estMenu(x))
+      if (!it.length) return { lignes: ['Aucune idée'] }
+      const photos = idees.filter(x => x.photoId).slice(0, 3).map(x => x.photoId!)
+      return {
+        grand: idees.length ? String(idees.length) : undefined, photos: photos.length ? photos : undefined,
+        lignes: [...(photos.length ? [] : idees.slice(0, 1).map(x => x.texte)), ...(menu.length ? [`Menu : ${pl(menu.length, 'recette')}`] : [])],
+      }
     }
     case 'valises': {
       const it = elementsDuType(c, 'valises'), f = it.filter(x => x.done).length
@@ -81,11 +100,6 @@ export function echeanceRelative(echeance: string, debut: string): string {
   return 'Après l’événement'
 }
 
-const jour = (d: Date | string | undefined) => {
-  if (!d) return undefined
-  const x = new Date(d)
-  return Number.isNaN(x.getTime()) ? undefined : `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
-}
 
 /** Prochaine action : le préparatif non fait à l'échéance la plus proche (sans échéance en dernier). */
 export function prochaineAction(taches: Tache[]): { tache: Tache; echeance?: string } | null {

@@ -16,6 +16,7 @@ import { CATEGORIES_EVENEMENT, CATEGORIES_LEGERES, MODULES, categorieEvenement, 
 import { F, Icone, Page, add, cap, dd, iso, plage, tIso, toast, useContenu, usePhoto } from './commun'
 import { FeuilleCouverture } from './Couverture'
 import { FeuilleEdition, FeuilleModules } from './Feuilles'
+import { FeuilleJourJ } from './JourJ'
 
 export function FicheEvenement() {
   const { id } = useParams<{ id: string }>()
@@ -30,6 +31,7 @@ export function FicheEvenement() {
   const [orga, setOrga] = useState(false)
   const [saisie, setSaisie] = useState('')
   const [dest, setDest] = useState<Destination | null>(null)
+  const [jourJ, setJourJ] = useState(false)
 
   if (e === undefined) return null
   if (!e || e.deletedAt) return <Page><div className="card empty" style={{ marginTop: 24 }}>Cet événement est dans la corbeille (Paramètres › Données).</div></Page>
@@ -101,6 +103,12 @@ export function FicheEvenement() {
         </>
       ) : (
         <>
+          {contenu && modules.includes('programme') && t >= debut && t <= fin && (
+            <button type="button" className="fe-jj press" onClick={() => setJourJ(true)}>
+              <Icone nom="sparkle" taille={22} />
+              <span style={{ flex: 1 }}><b>C’est le jour J</b><small>L’étape en cours, la suivante et ce qu’il reste</small></span>
+            </button>
+          )}
           {action && (
             <button type="button" className="fe-next card press" onClick={() => navigate(`/agenda/evenement/${e.id}/checklist?date=${debut}`)}>
               <span className="fe-ck" aria-hidden="true" />
@@ -123,6 +131,7 @@ export function FicheEvenement() {
                 <button key={m} type="button" className="card bx press" onClick={() => navigate(`/agenda/evenement/${e.id}/${m}?date=${debut}`)}>
                   <span className="bh"><span className="mi" style={styleTeinte(t2.teinte)}><Icone nom={t2.icone} taille={17} /></span>{t2.libelle}</span>
                   {k.grand && <span className="big2">{k.grand}{k.sur && <span> {k.sur}</span>}</span>}
+                  {k.photos && <span className="bph">{k.photos.map(p => <Vignette key={p} id={p} />)}</span>}
                   {k.etapes && <span className="bprog">{k.etapes.map((x, i) => <span key={i}><b>{x.heure}</b>{x.texte}</span>)}</span>}
                   {k.pourcent !== undefined && <span className="bar"><i style={{ width: `${k.pourcent}%` }} /></span>}
                   {k.lignes.map((l, i) => <small key={i}>{l}</small>)}
@@ -163,8 +172,14 @@ export function FicheEvenement() {
         </>
       )}
 
+      {jourJ && contenu && <FeuilleJourJ c={contenu} jour={t} fermer={() => setJourJ(false)} />}
       {feuille === 'edition' && <FeuilleEdition e={e} fermer={() => setFeuille(null)} apresSuppression={() => navigate('/agenda', { replace: true })} />}
       {feuille === 'modules' && <FeuilleModules e={e} contenu={contenu} fermer={() => setFeuille(null)} />}
     </Page>
   )
+}
+
+function Vignette({ id }: { id: string }) {
+  const url = usePhoto(id, 'calendrier')
+  return url ? <img src={url} alt="" loading="lazy" /> : null
 }
