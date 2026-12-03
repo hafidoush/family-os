@@ -42,7 +42,7 @@ export function JournalDrive({ journal, onRelier, onFermer }: Props) {
       {journal.arret && <div className="drive-journal__arret">Arrêté avant la fin : {journal.arret}</div>}
       <div className="drive-journal__actions">
         {journal.aRelier > 0 && <button onClick={onRelier}>Relier les {journal.aRelier}</button>}
-        <a href="https://www.intermarche.com/panier" target="_blank" rel="noreferrer">Ouvrir le panier</a>
+        <a href="https://www.intermarche.com/commandes/panier" target="_blank" rel="noreferrer">Ouvrir le panier</a>
         <button onClick={() => setOuvert((o) => !o)}>{ouvert ? 'Masquer le détail' : 'Voir le détail'}</button>
         <button onClick={onFermer}>Effacer</button>
       </div>

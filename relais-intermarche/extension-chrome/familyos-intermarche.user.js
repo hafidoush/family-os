@@ -666,7 +666,7 @@
       s.arret ? el('p', { class: 'avert' }, `Arrêté avant la fin : ${s.arret}`) : null,
       el('p', { class: 's' }, 'Vérifie le panier, choisis ton créneau et paie sur le site : Family OS ne le fait jamais.'),
       el('button', { class: 'btn btn1', onclick: () => { const u = urlRetour(s); sessionStorage.removeItem(CLE_SESSION); location.href = u; } }, 'Revenir à Family OS'),
-      el('button', { class: 'btn btn2', onclick: () => { location.href = '/panier'; } }, 'Voir mon panier'));
+      el('button', { class: 'btn btn2', onclick: () => { location.href = '/commandes/panier'; } }, 'Voir mon panier'));
   }
 
   function arreter(s, e) {
