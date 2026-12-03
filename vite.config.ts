@@ -49,7 +49,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // B-03 : navigateFallback obligatoire pour iOS standalone et GitHub Pages
         navigateFallback: '/family-os/index.html',
-        navigateFallbackDenylist: [/\/api\//],
+        // /drive/ : page d'installation du relais et fichier du relais, pas l'app
+        navigateFallbackDenylist: [/\/api\//, /\/drive\//],
         runtimeCaching: [
           {
             // Bibliothèque de photos de l'Agenda : hors précache (.webp n'est pas

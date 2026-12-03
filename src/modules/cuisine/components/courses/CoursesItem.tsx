@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { CoursesService } from '../../services/CoursesService';
 import type { CoursesItem as CoursesItemType } from '../../../../shared/types';
 import './CoursesItem.css';
+import './EnvoyerDriveSheet.css';
 
 interface Props {
   item: CoursesItemType;
@@ -103,6 +104,11 @@ export function CoursesItemRow({ item }: Props) {
           )}
           {item.notes && (
             <span className="courses-item__notes">{item.notes}</span>
+          )}
+          {item.auPanierDrive && !item.coche && (
+            <span className="courses-item__drive">
+              Au panier du drive{item.auPanierDrive.quantite > 1 ? ` × ${item.auPanierDrive.quantite}` : ''}
+            </span>
           )}
           {item.recetteId && (
             <span className="courses-item__origine">Depuis un menu</span>

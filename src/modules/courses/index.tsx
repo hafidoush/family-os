@@ -25,6 +25,11 @@ export default function CoursesPage() {
     if (state?.tab) setActiveTab(state.tab)
   }, [location.state]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Retour du drive : le compte rendu s'affiche dans la liste de courses
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('drive')) setActiveTab('liste')
+  }, [location.search]) // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
       <nav style={{

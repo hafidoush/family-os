@@ -4,6 +4,7 @@
  */
 
 import type { AuditFields, DeviceField } from './audit';
+import type { LienIntermarche } from './index';
 
 // ─── TÂCHE ────────────────────────────────────────────────────────────────────
 
@@ -105,6 +106,8 @@ export interface Produit extends AuditFields, DeviceField {
   frequenceAchat?: number; // incrémenté à chaque ajout aux courses
   notes?: string;
   tags?: string[];
+  intermarche?: LienIntermarche;
+  envoiDrive?: boolean;
   archive: boolean;
 }
 

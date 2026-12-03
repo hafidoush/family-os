@@ -221,6 +221,24 @@ export interface Evenement extends AuditWithDevice {
 
 export type TypeProduit = 'consommable' | 'achat_ponctuel'
 
+/**
+ * Lien d'un produit du catalogue vers un produit Intermarché Drive, choisi une
+ * fois par l'utilisateur parmi 3 propositions. Sert à l'envoi au panier.
+ */
+export interface LienIntermarche {
+  itemId: string // identifiant Intermarché de l'article (ex. '6315')
+  libelle: string // ex. « Lait demi-écrémé stérilisé UHT »
+  marque?: string
+  conditionnement?: string // ex. « les 6 briques de 1l - 6l »
+  /** Contenance d'un article dans `uniteMesure` (ex. 6000 ml) */
+  contenance?: number
+  uniteMesure?: 'g' | 'ml'
+  image?: string
+  prix?: number
+  magasin: string // n° du magasin où le lien a été fait (ex. '01197')
+  relieLe: string // ISO
+}
+
 export interface Produit extends AuditWithDevice {
   id: string
   nom: string
@@ -238,6 +256,10 @@ export interface Produit extends AuditWithDevice {
   frequenceAchat?: number // incrémenté à chaque ajout aux courses
   notes?: string
   tags?: string[] // Tag.id[]
+  /** Produit relié à Intermarché Drive */
+  intermarche?: LienIntermarche
+  /** false = ne pas l'envoyer au drive (basique du placard), choix retenu */
+  envoiDrive?: boolean
   archive: boolean
 }
 
@@ -568,6 +590,8 @@ export interface CoursesItem extends AuditWithDevice {
   evenementId?: string // Evenement.id — courses d'un événement (Agenda)
   /** Refonte Agenda v2 : achat prévu, n'entre dans la liste du quotidien qu'à partir de cette date ("AAAA-MM-JJ") */
   activerLe?: string
+  /** Mis dans le panier du drive (pas encore acheté : `coche` reste false) */
+  auPanierDrive?: { le: string; quantite: number }
 }
 
 export type EtatGeneral = 'tres_propre' | 'propre' | 'a_entretenir' | 'urgent'

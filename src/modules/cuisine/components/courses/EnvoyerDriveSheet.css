@@ -1,0 +1,316 @@
+/* ============================================================
+   ENVOYER AU DRIVE — écran de confirmation
+   ============================================================ */
+
+.ed-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 600;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ed-sheet {
+  width: 100%;
+  max-width: 640px;
+  max-height: 88vh;
+  background: var(--surface-1, #fff);
+  color: var(--text-primary, #1A1825);
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ed-monte 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes ed-monte {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.ed-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-default, rgba(0, 0, 0, 0.12));
+  margin: 10px auto 0;
+}
+
+.ed-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+}
+
+.ed-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-2, rgba(0, 0, 0, 0.06));
+  color: var(--text-secondary, #6B6880);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.ed-header__title {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ed-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ed-info {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-secondary, #6B6880);
+  margin: 0 0 12px;
+}
+
+.ed-info--fort {
+  color: var(--text-primary, #1A1825);
+  font-weight: 600;
+}
+
+.ed-info a {
+  color: var(--text-link, #5B52C4);
+}
+
+.ed-lignes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ed-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.05));
+}
+
+.ed-ligne--off .ed-ligne__nom {
+  color: var(--text-tertiary, #A9A6B8);
+}
+
+.ed-case {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong, #D2ADEB);
+  background: transparent;
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ed-case--on {
+  background: var(--color-periwinkle, #6F7ED6);
+  border-color: var(--color-periwinkle, #6F7ED6);
+  color: #fff;
+}
+
+.ed-ligne__texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.ed-ligne__nom {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ed-ligne__qte {
+  font-weight: 400;
+  color: var(--text-secondary, #6B6880);
+}
+
+.ed-ligne__sous {
+  font-size: 12.5px;
+  color: var(--text-secondary, #6B6880);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-ligne__doute {
+  font-size: 12.5px;
+  color: var(--ag-ambre-encre, #92600A);
+}
+
+.ed-nombre {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2, #F4F2F8);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.ed-nombre button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface-1, #fff);
+  color: var(--text-primary, #1A1825);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ed-nombre button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ed-nombre span {
+  min-width: 18px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ed-footer {
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ed-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ed-btn--primary {
+  background: var(--color-periwinkle, #6F7ED6);
+  color: #fff;
+}
+
+.ed-btn--primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ed-btn--ghost {
+  background: transparent;
+  color: var(--text-secondary, #6B6880);
+}
+
+.ed-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-secondary, #6B6880);
+  text-align: center;
+}
+
+/* ── Journal du dernier envoi (liste de courses) ── */
+.drive-journal {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card, 16px);
+  background: var(--ag-lavande-fond, rgba(167, 139, 250, 0.12));
+  border: 1px solid var(--ag-lavande-bord, rgba(167, 139, 250, 0.3));
+  font-size: 14px;
+}
+
+.drive-journal__titre {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.drive-journal__date {
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--text-secondary, #6B6880);
+}
+
+.drive-journal__compteurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 6px;
+}
+
+.drive-journal__arret {
+  margin-top: 6px;
+  color: var(--ag-ambre-encre, #92600A);
+}
+
+.drive-journal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.drive-journal__actions button,
+.drive-journal__actions a {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--surface-1, #fff);
+  color: var(--text-primary, #1A1825);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.drive-journal__details {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.drive-journal__details span {
+  color: var(--text-secondary, #6B6880);
+}
+
+.courses-item__drive {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ag-lavande-encre, #5B52C4);
+}

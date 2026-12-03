@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer le relais Intermarché — Family OS</title>
+<style>
+  body { margin: 0; background: #FAF8F4; color: #1A1825; font: 16px/1.55 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { color: #3F3B52; }
+  .carte { background: #fff; border: 1px solid rgba(167,139,250,.35); border-radius: 16px; padding: 16px 18px; margin: 12px 0; }
+  .bouton { display: inline-block; margin: 6px 0; padding: 12px 18px; border-radius: 12px; background: #6F7ED6; color: #fff; font-weight: 700; text-decoration: none; }
+  .petit { font-size: 14px; color: #6B6880; }
+  ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le relais Intermarché</h1>
+  <p>
+    Quand tu touches « Envoyer au drive » dans Family OS, Intermarché s'ouvre avec ta liste.
+    Le relais est un petit programme qui tourne <b>uniquement sur le site Intermarché</b>, dans ton navigateur :
+    il met les articles dans ton panier, rien d'autre.
+  </p>
+  <div class="carte">
+    <b>Ce qu'il ne fait jamais</b>
+    <ul>
+      <li>choisir un créneau, commander ou payer : c'est toi qui le fais sur le site ;</li>
+      <li>lire ou retenir ton mot de passe ;</li>
+      <li>agir tout seul : il attend que tu touches « Remplir mon panier » ;</li>
+      <li>passer une vérification anti-robot : si Intermarché en affiche une, il s'arrête et te le dit.</li>
+    </ul>
+  </div>
+
+  <h2>Sur l'iPhone (Safari)</h2>
+  <ol>
+    <li>Installe l'app gratuite <b>Userscripts</b> depuis l'App Store (éditeur : Justin Wasack).</li>
+    <li>Réglages de l'iPhone → Apps → Safari → Extensions → <b>Userscripts</b> : active-la, et autorise-la sur « www.intermarche.com ».</li>
+    <li>Ouvre l'app Userscripts une fois et choisis le dossier proposé.</li>
+    <li>Dans Safari, ouvre ce lien, touche l'icône <b>aA</b> (ou l'icône puzzle) → Userscripts → <b>Installer</b> :<br>
+      <a class="bouton" href="familyos-intermarche.user.js">Le relais Family OS</a></li>
+  </ol>
+  <p class="petit">
+    Si Family OS est sur ton écran d'accueil, Intermarché peut s'ouvrir dans une petite fenêtre où le relais ne tourne pas.
+    Touche alors l'icône Safari (en bas à droite) pour l'ouvrir dans Safari.
+  </p>
+
+  <h2>Sur le Mac</h2>
+  <ol>
+    <li>Installe l'extension gratuite <b>Tampermonkey</b> (Chrome, Firefox) ou l'app <b>Userscripts</b> (Safari).</li>
+    <li>Ouvre ce lien et confirme l'installation :<br>
+      <a class="bouton" href="familyos-intermarche.user.js">Le relais Family OS</a></li>
+  </ol>
+
+  <h2>Ensuite</h2>
+  <ol>
+    <li>Connecte-toi une fois à ton compte sur intermarche.com, dans ce même navigateur.</li>
+    <li>Dans Family OS : Courses → « Envoyer au drive » → « Envoyer ».</li>
+    <li>Sur Intermarché, le panneau Family OS apparaît : « Remplir mon panier ».</li>
+    <li>À la fin : « Revenir à Family OS » pour voir ce qui a été ajouté.</li>
+  </ol>
+</main>
+</body>
+</html>

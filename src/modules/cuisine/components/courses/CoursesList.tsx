@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useCoursesByCategorie } from '../../hooks/useCoursesByCategorie';
 import { useCourses } from '../../hooks/useCourses';
 import { CoursesItemRow } from './CoursesItem';
@@ -8,6 +9,10 @@ import { EmptyState } from '../../../../shared/components/ui/EmptyState';
 import { genererCoursesDepuisMenus } from '../../../../core/services/genererCoursesService';
 import { PartageSheet } from '../../../../modules/partage/PartageSheet';
 import { IconStarShine, IconInboxOut } from '@shared/components/ui/Icon/Icon';
+import { EnvoyerDriveSheet } from './EnvoyerDriveSheet';
+import { JournalDrive } from './JournalDrive';
+import { appliquerRetour, effacerJournal, lireJournal } from '../../../../core/drive/driveService';
+import { decoderPaquet, lireRetour, type JournalDrive as Journal } from '../../../../core/drive/envoiDrive';
 import './CoursesList.css';
 
 const CATEGORIE_CONFIG: Record<string, { icon: string; color: string; bg: string }> = {
@@ -44,6 +49,31 @@ export function CoursesList() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [genMessage, setGenMessage] = useState<string | null>(null);
   const [partageOpen, setPartageOpen] = useState(false);
+  const [driveOpen, setDriveOpen] = useState(false);
+  const [journal, setJournal] = useState<Journal | null>(() => lireJournal());
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Retour du relais Intermarché : #/courses?drive=<compte rendu>
+  useEffect(() => {
+    const paquet = searchParams.get('drive');
+    if (!paquet) return;
+    let retour = null;
+    try {
+      retour = lireRetour(decoderPaquet(paquet));
+    } catch {
+      retour = null;
+    }
+    const suite = new URLSearchParams(searchParams);
+    suite.delete('drive');
+    setSearchParams(suite, { replace: true });
+    if (!retour) {
+      setGenMessage('Compte rendu du drive illisible : rien n\'a été modifié.');
+      return;
+    }
+    appliquerRetour(retour)
+      .then(({ journal: j }) => setJournal(j))
+      .catch(() => setGenMessage('Le compte rendu du drive n\'a pas pu être enregistré.'));
+  }, [searchParams, setSearchParams]);
 
   const handleGenererCourses = async () => {
     if (isGenerating) return;
@@ -124,10 +154,25 @@ export function CoursesList() {
         >
           {isGenerating ? '…' : <><IconStarShine size={14} style={{ marginRight: 4, verticalAlign: 'middle' }} /> Générer depuis les menus</>}
         </button>
+        {nbTotal > nbCochés && (
+          <button className="courses-list__gen-btn" onClick={() => setDriveOpen(true)}>
+            Envoyer au drive
+          </button>
+        )}
         {genMessage && (
           <span className="courses-list__gen-msg">{genMessage}</span>
         )}
       </div>
+
+      {journal && (
+        <div className="courses-list__journal">
+          <JournalDrive
+            journal={journal}
+            onRelier={() => setDriveOpen(true)}
+            onFermer={() => { effacerJournal(); setJournal(null); }}
+          />
+        </div>
+      )}
 
       {/* Liste vide */}
       {nbTotal === 0 && (
@@ -202,6 +247,8 @@ export function CoursesList() {
 
       {/* Drawer ajout */}
       <CoursesForm isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} />
+
+      {driveOpen && <EnvoyerDriveSheet onClose={() => setDriveOpen(false)} />}
 
       {/* Partage avec Élies */}
       {partageOpen && (

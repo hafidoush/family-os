@@ -273,3 +273,7 @@
   background: var(--fx-b-f7f6f4-90, rgba(247, 246, 244, 0.9));
   border-radius: 10px;
 }
+
+.courses-list__journal {
+  padding: 0 20px;
+}

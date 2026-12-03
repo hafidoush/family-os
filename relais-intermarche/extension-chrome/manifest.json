@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Family OS → panier Intermarché",
+  "version": "1.0.0",
+  "description": "Remplit ton panier Intermarché avec la liste envoyée par Family OS. Ne choisit jamais de créneau, ne commande pas, ne paie pas.",
+  "content_scripts": [
+    {
+      "matches": ["https://www.intermarche.com/*"],
+      "js": ["familyos-intermarche.user.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    }
+  ]
+}
