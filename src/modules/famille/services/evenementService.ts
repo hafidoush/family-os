@@ -31,6 +31,14 @@ export const evenementService = {
       ...(data.categorie ? { categorie: data.categorie } : {}),
       ...(data.modulesActifs ? { modulesActifs: data.modulesActifs } : {}),
       ...(data.heureDebut ? { heureDebut: data.heureDebut } : {}),
+      ...(data.heureFin ? { heureFin: data.heureFin } : {}),
+      // Refonte Agenda v2 : enregistrés seulement s'ils sont fournis
+      ...(data.theme ? { theme: data.theme } : {}),
+      ...(data.photoCadrage ? { photoCadrage: data.photoCadrage } : {}),
+      ...(data.parentId ? { parentId: data.parentId } : {}),
+      ...(data.routinePendant ? { routinePendant: data.routinePendant } : {}),
+      ...(data.estModele ? { estModele: true } : {}),
+      ...(data.modeleSource ? { modeleSource: data.modeleSource } : {}),
     });
     await db.evenements.add(evenement);
 
@@ -52,6 +60,14 @@ export const evenementService = {
     if (data.modulesActifs !== undefined) patch.modulesActifs = data.modulesActifs;
     if (data.budget !== undefined) patch.budget = data.budget;
     if (data.heureDebut !== undefined) patch.heureDebut = data.heureDebut || undefined;
+    if (data.heureFin !== undefined) patch.heureFin = data.heureFin || undefined;
+    // Refonte Agenda v2 : sans ces lignes, les nouveaux champs seraient ignorés sans message
+    if (data.theme !== undefined) patch.theme = data.theme || undefined;
+    if (data.photoCadrage !== undefined) patch.photoCadrage = data.photoCadrage ?? undefined;
+    if (data.parentId !== undefined) patch.parentId = data.parentId || undefined;
+    if (data.routinePendant !== undefined) patch.routinePendant = data.routinePendant || undefined;
+    if (data.estModele !== undefined) patch.estModele = data.estModele || undefined;
+    if (data.modeleSource !== undefined) patch.modeleSource = data.modeleSource || undefined;
     if (data.description !== undefined) patch.description = data.description;
     if (data.type !== undefined) patch.type = data.type;
     if (data.couleur !== undefined) patch.couleur = data.couleur;

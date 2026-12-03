@@ -57,6 +57,14 @@ export interface EvenementFormData {
   modulesActifs?: Evenement['modulesActifs'];
   budget?: number;
   heureDebut?: string;
+  heureFin?: string;
+  // Refonte Agenda v2 (étape 1). null ou chaîne vide = retirer la valeur.
+  theme?: string | null;
+  photoCadrage?: Evenement['photoCadrage'] | null;
+  parentId?: string | null;
+  routinePendant?: string | null;
+  estModele?: boolean;
+  modeleSource?: string | null;
 }
 
 export interface ReunionFormData {

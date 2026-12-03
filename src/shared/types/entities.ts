@@ -75,6 +75,10 @@ export interface RegleRecurrence {
   // ── Exceptions ────────────────────────────────────────────
   /** ISO dates (YYYY-MM-DD) à exclure explicitement */
   exceptions?: string[];
+
+  // ── Refonte Agenda v2 (étape 1) ───────────────────────────
+  /** Occurrences déplacées : date prévue (YYYY-MM-DD) → nouvelle date (YYYY-MM-DD) */
+  deplacements?: Record<string, string>;
 }
 
 /** Définition unique dans ./index (une seule copie, pour qu'elles ne divergent plus). */

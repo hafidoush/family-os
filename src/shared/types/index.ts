@@ -59,6 +59,10 @@ export interface Tache extends AuditWithDevice {
   enfantAssocie?: string // Enfant.id
   parentTache?: string // Tache.id
   evenementAssocie?: string // Evenement.id
+  /** Refonte Agenda v2 : occurrence d'un événement répété à laquelle la tâche appartient ("AAAA-MM-JJ") */
+  occurrence?: string
+  /** Refonte Agenda v2 : échéance relative, en jours avant l'événement (7 = J-7) */
+  echeanceRelative?: number
   /** Nouvelles origines seulement (ex. checklist d'un événement) ; moduleOrigine reste la référence */
   origineType?: OrigineTache
   projetAssocie?: string // ProjetMaison.id
@@ -144,6 +148,23 @@ export interface ElementEvenement extends AuditWithDevice {
   link?: string
   photoId?: string
   archive?: boolean
+  // ── Refonte Agenda v2 (étape 1) : tous facultatifs ──
+  /** Programme : ordre choisi à la main (sinon tri par date et heure) */
+  ordre?: number
+  /** Programme : heure de fin "HH:mm" */
+  heureFin?: string
+  /** Prénom du membre qui s'en occupe */
+  responsable?: string
+  /** Inspirations : filtre (ex. « déco », « gâteau ») */
+  filtre?: string
+  /** Menu de l'événement : recette de Cuisine (Recette.id) */
+  recetteId?: string
+}
+
+/** Point d'intérêt d'une photo, en pourcentage (0 à 100) de la largeur et de la hauteur. */
+export interface CadragePhotoLibre {
+  x: number
+  y: number
 }
 
 export interface Evenement extends AuditWithDevice {
@@ -180,6 +201,20 @@ export interface Evenement extends AuditWithDevice {
   discret?: boolean
   /** Modules activés sur la fiche de l'événement */
   modulesActifs?: ModuleEvenement[]
+  // ── Refonte Agenda v2 (étape 1) : tous facultatifs, aucun élément existant réécrit ──
+  // Les dates ajoutées ici restent des chaînes "AAAA-MM-JJ" : la synchro ne les convertit pas.
+  /** Thème photo (« cinema », « bibliotheque »…) : choisit la photo et les espaces suggérés */
+  theme?: string
+  /** Cadrage libre de la couverture ; remplace photoFocus, qui reste lu */
+  photoCadrage?: CadragePhotoLibre
+  /** Événement parent (séjour…) : Evenement.id */
+  parentId?: string
+  /** Ma semaine pendant la période : 'habituel', 'masquer' ou l'id d'un modèle de journée */
+  routinePendant?: string
+  /** Événement gardé comme modèle réutilisable */
+  estModele?: boolean
+  /** Modèle d'origine (Evenement.id) quand l'événement a été créé depuis un modèle */
+  modeleSource?: string
 }
 
 export type TypeProduit = 'consommable' | 'achat_ponctuel'
@@ -529,6 +564,8 @@ export interface CoursesItem extends AuditWithDevice {
   recetteId?: string // Recette.id — si généré depuis une recette
   archive?: boolean
   evenementId?: string // Evenement.id — courses d'un événement (Agenda)
+  /** Refonte Agenda v2 : achat prévu, n'entre dans la liste du quotidien qu'à partir de cette date ("AAAA-MM-JJ") */
+  activerLe?: string
 }
 
 export type EtatGeneral = 'tres_propre' | 'propre' | 'a_entretenir' | 'urgent'
