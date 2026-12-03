@@ -5,6 +5,9 @@
  *   4. La semaine en un coup d'œil  5. Prochain événement
  *   6. À ne pas oublier (3 tâches)  6 bis. À anticiper  7. Activité du jour (mercredi et vacances)
  *
+ * Accueil (03/12) : carte Maintenant / Ensuite en deux parties, flèches pour
+ * changer de semaine au-dessus de la bande, carte Prochain événement avec photo.
+ *
  * Refonte Agenda v2, étape 9 : la bande de la semaine est celle de la vue
  * Semaine (photos comprises) et ouvre le panneau du jour commun ; « À anticiper »
  * montre les préparatifs d'événement des 7 prochains jours.
@@ -16,17 +19,24 @@ import { db } from '../../../core/db/database'
 import { ajouterJours, getAgendaItems, itemsDuJour, jourISO } from '../../../core/agenda/agendaItems'
 import { getInfoJour } from '../../../shared/utils/calendrierScolaire'
 import { TacheService } from '../../maison/services/TacheService'
-import { Thumb } from '../../agenda/commun'
+import { F, Thumb, cap } from '../../agenda/commun'
+import { Icone } from '../../../shared/components/IconeAgenda/IconeAgenda'
+import { styleTeinte } from '../../../shared/utils/categoriesEvenement'
+import type { BlocJournee } from '../../../shared/types'
 import { BandeSemaine } from '../../agenda/Semaine'
 import { PanneauJour } from '../../agenda/PanneauJour'
 import { aAnticiper, quandAnticiper } from '../../../core/evenements/anticiper'
 import '../../agenda/agenda.css'
-import { useModeleDuJour, useMaintenant } from '../../agenda/Frise'
+import { TEINTE_FAMILLE, useModeleDuJour, useMaintenant } from '../../agenda/Frise'
 import { blocEnCours, heureAffichee, minutes } from '../../../core/maSemaine/modeles'
 import { ProchainePriereAccueil } from '../../../shared/components/Prieres/Prieres'
 import './AccueilAgenda.css'
 
-/** « Maintenant : Travail jusqu'à 11 h 45 · Ensuite : Midi avec eux ». Toucher ouvre la page du jour. */
+/**
+ * Carte « Maintenant / Ensuite » : à gauche le bloc en cours (plus de place),
+ * à droite le suivant. Couleurs et icônes = celles des blocs de Ma semaine.
+ * Toucher ouvre la page du jour.
+ */
 function LigneMaintenant({ aujourdhui }: { aujourdhui: string }) {
   const navigate = useNavigate()
   const { modele } = useModeleDuJour(aujourdhui)
@@ -36,13 +46,42 @@ function LigneMaintenant({ aujourdhui }: { aujourdhui: string }) {
   const en = blocEnCours(b, m)
   const ensuite = b.find(x => minutes(x.debut) > m)
   if (!en && !ensuite) return null
+  const teinte = (x: BlocJournee) => styleTeinte(TEINTE_FAMILLE[x.famille])
   return (
-    <button type="button" className="accueil-maintenant" onClick={() => navigate(`/agenda/jour/${aujourdhui}`)}>
-      {en && <span><b>Maintenant :</b> {en.titre}{en.fin ? ` jusqu'à ${heureAffichee(en.fin)}` : ''}</span>}
-      {en && ensuite && <span aria-hidden="true"> · </span>}
-      {ensuite && <span><b>Ensuite :</b> {ensuite.titre}</span>}
+    <button type="button" className="accueil-carte accueil-mx" onClick={() => navigate(`/agenda/jour/${aujourdhui}`)}>
+      {en && (
+        <span className="accueil-mx__now">
+          <span className="accueil-mx__rond" style={teinte(en)}><Icone nom={en.icone} taille={20} /></span>
+          <span className="accueil-mx__texte">
+            <span className="accueil-mx__haut">
+              <span className="accueil-mx__pastille" style={teinte(en)}>Maintenant</span>
+              {en.fin && <span className="accueil-mx__heure">jusqu'à {heureAffichee(en.fin)}</span>}
+            </span>
+            <span className="accueil-mx__titre">{en.titre}</span>
+          </span>
+        </span>
+      )}
+      {en && ensuite && <span className="accueil-mx__sep" aria-hidden="true" />}
+      {ensuite && (
+        <span className="accueil-mx__next">
+          <span className="accueil-mx__haut">
+            <span className="accueil-mx__mini" style={{ color: teinte(ensuite).color }}><Icone nom={ensuite.icone} taille={15} /></span>
+            <span className="accueil-mx__pastille" style={teinte(ensuite)}>Ensuite</span>
+          </span>
+          <span className="accueil-mx__titre accueil-mx__titre--next">{ensuite.titre}</span>
+        </span>
+      )}
     </button>
   )
+}
+
+/** « Semaine du 3 au 9 décembre », « du 28 décembre au 3 janvier », années si elles diffèrent. */
+function libelleSemaine(debut: string, fin: string): string {
+  const [a1, m1, j1] = debut.split('-').map(Number)
+  const [a2, m2] = fin.split('-').map(Number)
+  const annees = a1 !== a2
+  const d = (k: string) => F.dm(k) + (annees ? ` ${k.slice(0, 4)}` : '')
+  return m1 === m2 && !annees ? `Semaine du ${j1} au ${F.dm(fin)}` : `Semaine du ${d(debut)} au ${d(fin)}`
 }
 
 function dansNJours(n: number): string {
@@ -73,6 +112,11 @@ export function AccueilAgenda() {
     return aAnticiper(taches, evenements.filter(e => !!e) as NonNullable<typeof evenements[number]>[], aujourdhui).slice(0, 3)
   }, [aujourdhui])
   const [panneau, setPanneau] = useState<string | null>(null)
+  // Navigation entre les semaines : 0 = les 7 jours à partir d'aujourd'hui
+  const [decalage, setDecalage] = useState(0)
+  const debutBande = ajouterJours(aujourdhui, 7 * decalage)
+  const finBande = ajouterJours(debutBande, 6)
+  const bande = useLiveQuery(() => getAgendaItems(debutBande, finBande), [debutBande])
 
   const info = getInfoJour(new Date())
   const jourActivite = info.vacances || new Date().getDay() === 3
@@ -86,9 +130,14 @@ export function AccueilAgenda() {
       <ProchainePriereAccueil ouvrir={() => navigate(`/agenda/jour/${aujourdhui}`)} />
 
       {/* 4. La semaine en un coup d'œil : même bande que la vue Semaine, toucher un jour ouvre son panneau */}
-      {semaine && (
+      <div className="accueil-semnav">
+        <button type="button" className="accueil-semnav__fleche" onClick={() => setDecalage(d => d - 1)} aria-label="Sept jours précédents"><Icone nom="left" taille={18} trait={2} /></button>
+        <span className="accueil-semnav__libelle" aria-live="polite">{libelleSemaine(debutBande, finBande)}</span>
+        <button type="button" className="accueil-semnav__fleche" onClick={() => setDecalage(d => d + 1)} aria-label="Sept jours suivants"><Icone nom="right" taille={18} trait={2} /></button>
+      </div>
+      {bande && (
         <section className="ag accueil-bande" aria-label="La semaine">
-          <BandeSemaine debut={aujourdhui} items={semaine} choisi={panneau ?? ''} choisir={setPanneau} />
+          <BandeSemaine debut={debutBande} items={bande} choisi={panneau ?? ''} choisir={setPanneau} />
         </section>
       )}
       {panneau && <PanneauJour k={panneau} fermer={() => setPanneau(null)} />}
@@ -96,13 +145,19 @@ export function AccueilAgenda() {
       {/* 5. Prochain événement */}
       {prochain && (
         <button type="button" className="accueil-carte accueil-prochain" onClick={() => navigate(`/agenda/evenement/${prochain.evt.sourceId}?date=${prochain.evt.date}`)}>
-          {prochain.evt.categorie && <Thumb className="accueil-prochain__visuel" o={{ categorie: prochain.evt.categorie, photoId: prochain.evt.photoId, photoFocus: prochain.evt.photoFocus }} taille={22} />}
+          {prochain.evt.categorie && <Thumb className="accueil-prochain__visuel" o={{ categorie: prochain.evt.categorie, photoId: prochain.evt.photoId, photoFocus: prochain.evt.photoFocus }} taille={26} />}
           <span className="accueil-prochain__texte">
             <span className="accueil-carte__etiquette">Prochain événement</span>
             <span className="accueil-prochain__titre">{prochain.evt.titre}</span>
-            <span className="accueil-prochain__quand">
-              {dansNJours(Math.round((+new Date(`${prochain.evt.date}T00:00:00`) - +new Date(`${aujourdhui}T00:00:00`)) / 86400000))}
-              {prochain.preparatifs > 0 && ` · ${prochain.preparatifs} préparatif${prochain.preparatifs > 1 ? 's' : ''} restant${prochain.preparatifs > 1 ? 's' : ''}`}
+            <span className="accueil-prochain__date">
+              <Icone nom="cal" taille={14} />
+              {cap(F.long(prochain.evt.date))}{prochain.evt.heure ? ` · ${heureAffichee(prochain.evt.heure)}` : ''}
+            </span>
+            <span className="accueil-prochain__bas">
+              <span className="accueil-prochain__pastille">
+                {dansNJours(Math.round((+new Date(`${prochain.evt.date}T00:00:00`) - +new Date(`${aujourdhui}T00:00:00`)) / 86400000))}
+              </span>
+              {prochain.preparatifs > 0 && <span className="accueil-prochain__quand">{prochain.preparatifs} préparatif{prochain.preparatifs > 1 ? 's' : ''} restant{prochain.preparatifs > 1 ? 's' : ''}</span>}
             </span>
           </span>
         </button>
