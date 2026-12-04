@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Family OS → panier Intermarché
 // @namespace    https://hafidoush.github.io/family-os/
-// @version      1.0.0
+// @version      1.0.1
 // @description  Remplit ton panier Intermarché avec la liste envoyée par Family OS. Ne choisit jamais de créneau, ne commande pas, ne paie pas.
 // @match        https://www.intermarche.com/*
 // @run-at       document-start
@@ -425,9 +425,19 @@
   `;
 
   let racine = null;
+  let hote = null;
+
+  // Le site Intermarché reconstruit toute la page juste après son ouverture
+  // (et parfois en naviguant) : notre panneau est alors retiré. On le remet.
+  function garderPanneau() {
+    if (hote && !hote.isConnected) (document.body || document.documentElement).appendChild(hote);
+  }
+  setInterval(garderPanneau, 500);
+  new MutationObserver(garderPanneau).observe(document.documentElement, { childList: true, subtree: true });
+
   function panneau() {
     if (racine) return racine;
-    const hote = document.createElement('div');
+    hote = document.createElement('div');
     hote.id = 'familyos-drive';
     (document.body || document.documentElement).appendChild(hote);
     const ombre = hote.attachShadow({ mode: 'open' });
@@ -460,7 +470,8 @@
     if (s && s.etat === 'ajout') return; // ne pas interrompre au milieu
     if (s && s.resultats && s.resultats.length && !confirm('Fermer sans revenir à Family OS ? Le compte rendu ne sera pas enregistré.')) return;
     sessionStorage.removeItem(CLE_SESSION);
-    if (racine) racine.getRootNode().host.remove();
+    if (hote) hote.remove();
+    hote = null;
     racine = null;
   }
 
