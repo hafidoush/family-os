@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Family OS → panier Intermarché
 // @namespace    https://hafidoush.github.io/family-os/
-// @version      1.0.2
+// @version      1.0.3
 // @description  Remplit ton panier Intermarché avec la liste envoyée par Family OS. Ne choisit jamais de créneau, ne commande pas, ne paie pas.
 // @match        https://www.intermarche.com/*
 // @run-at       document-start
@@ -26,7 +26,7 @@
   const RETOURS_PERMIS = [/^https:\/\/hafidoush\.github\.io\/family-os\//, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//];
   const PAUSE_MS = 1000;
   const PAUSE_ALEA_MS = 600;
-  const VERSION = '1.0.2';
+  const VERSION = '1.0.3';
 
   // ─── Outils sans effet (testés à part) ─────────────────────────────────────
 
@@ -269,11 +269,38 @@
 
   // ─── Sur la page Intermarché ───────────────────────────────────────────────
 
+  // 0. Petit journal de ce qui arrive au panneau, gardé sur cet appareil
+  //    (sans rien de personnel). Lisible en ouvrant intermarche.com/#familyos-diag
+  const CLE_TRACE = 'familyos-drive-trace';
+  let derniereTrace = '';
+  function trace(m) {
+    if (m === derniereTrace) return;
+    derniereTrace = m;
+    try {
+      const t = JSON.parse(localStorage.getItem(CLE_TRACE) || '[]');
+      const d = new Date();
+      t.push(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${m}`);
+      localStorage.setItem(CLE_TRACE, JSON.stringify(t.slice(-60)));
+    } catch (e) { /* rien */ }
+  }
+  if (/[#&]familyos-diag\b/.test(location.hash)) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const montrer = () => setTimeout(() => {
+      let t = [];
+      try { t = JSON.parse(localStorage.getItem(CLE_TRACE) || '[]'); } catch (e) { /* rien */ }
+      alert(`Family OS v${VERSION} — journal du panneau\n\n${t.slice(-25).join('\n') || '(vide : le relais n\'a jamais démarré avec une liste)'}`);
+    }, 500);
+    if (document.readyState === 'complete') montrer(); else window.addEventListener('load', montrer, { once: true });
+  }
+
   // 1. Une liste arrive de Family OS (après « # ») : on la garde pour cet onglet
   //    et on la retire aussitôt de l'adresse.
   try {
     const m = location.hash.match(new RegExp(`[#&]${CLE_ENVOI}=([A-Za-z0-9_-]+)`));
     if (m) {
+      localStorage.removeItem(CLE_TRACE);
+      derniereTrace = '';
+      trace(`liste reçue sur ${location.pathname}`);
       const envoi = lireEnvoi(decoderPaquet(m[1]));
       history.replaceState(history.state, '', location.pathname + location.search);
       if (envoi) sessionStorage.setItem(CLE_SESSION, JSON.stringify({ envoi, etat: 'accueil', resultats: [] }));
@@ -295,6 +322,12 @@
 
   // Pas de liste en attente dans cet onglet : le relais ne fait rien du tout.
   if (!lireSession()) return;
+
+  trace(`v${VERSION} démarre sur ${location.pathname} (${document.readyState})`);
+  window.addEventListener('pagehide', (e) => trace(`page quittée${e.persisted ? ' (mise de côté)' : ''}`));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) trace('page reprise'); });
+  document.addEventListener('visibilitychange', () => trace(document.visibilityState === 'hidden' ? 'onglet caché' : 'onglet visible'));
+  window.addEventListener('load', () => trace('page chargée'), { once: true });
 
   function lirePersiste(cle) {
     try {
@@ -430,21 +463,52 @@
 
   // Le site Intermarché reconstruit toute la page juste après son ouverture
   // (et parfois en naviguant) : notre panneau est alors retiré. On le remet.
+  function decrire(n) {
+    if (!n || !n.tagName) return '?';
+    const cls = typeof n.className === 'string' && n.className.trim() ? `.${n.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '';
+    return `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : ''}${cls}`.slice(0, 60);
+  }
+  const STYLE_HOTE = [['position', 'fixed'], ['top', '0'], ['left', '0'], ['right', '0'], ['bottom', 'auto'],
+    ['z-index', '2147483647'], ['display', 'block'], ['visibility', 'visible'], ['opacity', '1'], ['transform', 'none']];
+  function imposerStyle() {
+    for (const [k, v] of STYLE_HOTE) if (hote.style.getPropertyValue(k) !== v || hote.style.getPropertyPriority(k) !== 'important') hote.style.setProperty(k, v, 'important');
+  }
+  let chemin = location.pathname;
   function garderPanneau() {
+    if (location.pathname !== chemin) { chemin = location.pathname; trace(`le site change de page : ${chemin}`); }
     if (!hote) return;
     const parent = document.body || document.documentElement;
     // Retiré par le site, ou recouvert par une fenêtre ajoutée après lui : on le remet au-dessus
+    if (!hote.isConnected) trace('panneau retiré par le site, remis');
+    else if (hote.parentNode !== parent) trace('panneau déplacé par le site, remis');
+    else if (hote.nextElementSibling) trace(`élément ajouté après le panneau : ${decrire(hote.nextElementSibling)}`);
     if (!hote.isConnected || hote.parentNode !== parent || hote.nextElementSibling) parent.appendChild(hote);
+    imposerStyle();
   }
-  setInterval(garderPanneau, 500);
-  new MutationObserver(garderPanneau).observe(document.documentElement, { childList: true, subtree: true });
+  // Vérifie aussi que le panneau se voit vraiment (rien ne le cache ni ne le recouvre)
+  function verifierVisible() {
+    if (!hote || !racine || !hote.isConnected) return;
+    const cs = getComputedStyle(hote);
+    if (cs.display === 'none' || cs.visibility !== 'visible' || Number(cs.opacity) < 0.5) return trace(`panneau caché (display ${cs.display}, visibility ${cs.visibility}, opacity ${cs.opacity})`);
+    const r = racine.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return trace(`panneau de taille nulle (${Math.round(r.width)}×${Math.round(r.height)})`);
+    if (r.bottom < 0 || r.top > innerHeight) return trace(`panneau hors de l'écran (haut ${Math.round(r.top)})`);
+    const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
+    const y = Math.min(innerHeight - 1, Math.max(0, r.top + Math.min(20, r.height / 2)));
+    const dessus = document.elementFromPoint(x, y);
+    if (dessus && dessus !== hote) return trace(`panneau recouvert par ${decrire(dessus)}`);
+    trace('panneau visible');
+  }
+  setInterval(() => { garderPanneau(); verifierVisible(); }, 500);
+  new MutationObserver(garderPanneau).observe(document, { childList: true, subtree: true });
 
   function panneau() {
     if (racine) return racine;
     hote = document.createElement('div');
     hote.id = 'familyos-drive';
-    hote.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:2147483647;display:block;';
+    imposerStyle();
     (document.body || document.documentElement).appendChild(hote);
+    trace('panneau affiché');
     const ombre = hote.attachShadow({ mode: 'open' });
     ombre.innerHTML = `<style>${STYLE}</style><div class="p" role="dialog" aria-label="Family OS"></div>`;
     racine = ombre.querySelector('.p');
@@ -475,6 +539,7 @@
     if (s && s.etat === 'ajout') return; // ne pas interrompre au milieu
     if (s && s.resultats && s.resultats.length && !confirm('Fermer sans revenir à Family OS ? Le compte rendu ne sera pas enregistré.')) return;
     sessionStorage.removeItem(CLE_SESSION);
+    trace('panneau fermé avec ×');
     if (hote) hote.remove();
     hote = null;
     racine = null;
@@ -720,6 +785,7 @@
 
   function lancer() {
     const s = lireSession();
+    trace(`affichage de l'écran « ${s && s.etat} »`);
     if (!s || !s.envoi) return;
     if (s.etat === 'fini') return ecranFin(s);
     if (s.etat === 'arret' || s.etat === 'ajout' || s.etat === 'recherche') {
