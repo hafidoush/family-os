@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Family OS → panier Intermarché
 // @namespace    https://hafidoush.github.io/family-os/
-// @version      1.0.1
+// @version      1.0.2
 // @description  Remplit ton panier Intermarché avec la liste envoyée par Family OS. Ne choisit jamais de créneau, ne commande pas, ne paie pas.
 // @match        https://www.intermarche.com/*
 // @run-at       document-start
@@ -26,6 +26,7 @@
   const RETOURS_PERMIS = [/^https:\/\/hafidoush\.github\.io\/family-os\//, /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//];
   const PAUSE_MS = 1000;
   const PAUSE_ALEA_MS = 600;
+  const VERSION = '1.0.2';
 
   // ─── Outils sans effet (testés à part) ─────────────────────────────────────
 
@@ -396,7 +397,7 @@
   const STYLE = `
     :host { all: initial; }
     .p { position: fixed; top: 12px; right: 12px; left: 12px; margin-left: auto; max-width: 440px; max-height: calc(100vh - 24px);
-      overflow: auto; z-index: 2147483646; background: #fff; color: #1A1825; border-radius: 18px;
+      overflow: auto; z-index: 2147483647; background: #fff; color: #1A1825; border-radius: 18px;
       box-shadow: 0 12px 40px rgba(26,24,37,.25); border: 1px solid rgba(167,139,250,.45);
       font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }
     .t { display:flex; align-items:center; gap:8px; padding:14px 16px; background: hsl(255,70%,96%); border-bottom:1px solid rgba(167,139,250,.3); }
@@ -430,7 +431,10 @@
   // Le site Intermarché reconstruit toute la page juste après son ouverture
   // (et parfois en naviguant) : notre panneau est alors retiré. On le remet.
   function garderPanneau() {
-    if (hote && !hote.isConnected) (document.body || document.documentElement).appendChild(hote);
+    if (!hote) return;
+    const parent = document.body || document.documentElement;
+    // Retiré par le site, ou recouvert par une fenêtre ajoutée après lui : on le remet au-dessus
+    if (!hote.isConnected || hote.parentNode !== parent || hote.nextElementSibling) parent.appendChild(hote);
   }
   setInterval(garderPanneau, 500);
   new MutationObserver(garderPanneau).observe(document.documentElement, { childList: true, subtree: true });
@@ -439,6 +443,7 @@
     if (racine) return racine;
     hote = document.createElement('div');
     hote.id = 'familyos-drive';
+    hote.style.cssText = 'position:fixed;inset:0 0 auto 0;z-index:2147483647;display:block;';
     (document.body || document.documentElement).appendChild(hote);
     const ombre = hote.attachShadow({ mode: 'open' });
     ombre.innerHTML = `<style>${STYLE}</style><div class="p" role="dialog" aria-label="Family OS"></div>`;
@@ -460,7 +465,7 @@
   function afficher(titre, ...contenu) {
     const p = panneau();
     p.replaceChildren(
-      el('div', { class: 't' }, el('b', {}, titre), el('button', { class: 'x', 'aria-label': 'Fermer', onclick: fermer }, '×')),
+      el('div', { class: 't' }, el('b', {}, titre), el('span', { class: 's' }, `v${VERSION}`), el('button', { class: 'x', 'aria-label': 'Fermer', onclick: fermer }, '×')),
       el('div', { class: 'c' }, ...contenu),
     );
   }
@@ -727,6 +732,8 @@
     return ecranAccueil(s);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer, { once: true });
-  else lancer();
+  // On attend que le site ait fini de construire sa page avant d'afficher le panneau.
+  function lancerApresChargement() { setTimeout(lancer, 800); }
+  if (document.readyState === 'complete') lancerApresChargement();
+  else window.addEventListener('load', lancerApresChargement, { once: true });
 })();
